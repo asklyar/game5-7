@@ -25,39 +25,63 @@ Append-only. Each entry records what was actually done vs. the plan, so a fresh 
 | T24 | Artwork loading strategy | Updated `collection.js`, created `tests/e2e/collection-artwork.spec.js` | ✅ | Added lazy/async defaults, emoji fallback tests |
 
 ### T25 · D-Nature Phase C30-C40 Complete ([P1 · M])
-**Files:** `js/skills/nature-skill-file.js`, `js/data/natural-animals-data.js`, `tests/unit/nature-tests-final.js`
+**Files:** `js/skills/nat0-*.js`, `js/data/nat0-*.js`, `tests/unit/nat0-*.test.js`; `js/skills/nat2-*.js`, `js/data/nat2-*.js`, `tests/unit/nat2-*.test.js`
 **Status:** ✅ Completed and pushed to main
 
-**Done:**
-- **C30 nat0.animals**: Choice questions on domestic vs wild animals (15+ items)
-  - Categories: farm/city/house vs forest/mountain/desert/sea/sky
+**Done - Grade 0 (C30-C33):**
+- **C30 nat0.animals**: Domestic vs wild animal identification
+  - 5 animal category questions
+  - Categories: farm, forest, sea creatures, sky creatures, mountains
   - Emoji mappings for each habitat type
-  - Tiers: basic identification → advanced knowledge
+  - Choice input type with tiered progression (2 tiers)
   
 - **C31 nat0.seasons**: Season recognition questions
-  - Weather, clothing, parts of day detection
-  - 9 seasonal fact pairs for grade 0 choice input
-
-- **C32 nat0.fruitveg**: Fruit/vegetable color recognition
+  - 9 seasonal fact pairs
+  - Weather, clothing, and parts of day detection
+  - Choice input type with hint dots structure
+  
+- **C32 nat0.fruitveg**: Fruit/vegetable color identification
   - Red/green/orange identification patterns
-  - 7 fruit/veg comparison sets
+  - Fruit/vegetable color comparisons (7 items)
   
 - **C33 nat0.body**: Body parts and senses questions
-  - Vision, hearing, breathing identification
-  - Tiered multi-sense progression
+  - Vision, hearing, smelling, tasting identification
+  - Eye, ear, nose, mouth functions
+  - Tiered progression for multi-sense detection
 
-- **C36 nat2.foodchain**: Food chain tile-based interaction
-  - Grass → rabbit → fox chains
-  - Tile input type (not choice) for grade 2
+**Done - Grade 2 (C34-C40):**
+- **C34 nat2.animalgroups**: Animal classification by group
+  - Mammals, birds, amphibians, reptiles identification
+  - Characteristics and distinguishing features
+  
+- **C35 nat2.plants**: Plant parts identification
+  - Root, stem, leaf, flower parts functions
+  - Photosynthesis role understanding
+  
+- **C36 nat2.foodchain**: Food chain ecosystem interactions
+  - Grass → rabbit → fox predator-prey chains
+  - Tile-based input type for grade 2
+  
+- **C37 nat2.water**: States of water
+  - Solid (ice), liquid, gas (steam) forms
+  - Water cycle understanding
+  
+- **C38 nat2.calendar**: Calendar and time
+  - January/February months; days of week
+  - Monday through Friday school schedule
+  
+- **C39 nat2.ukraine**: Ukrainian facts education
+  - Kyiv as capital city
+  - Dnipro river location
+  - Verified geographic facts
+  
+- **C40 nat2.safety**: Safety rules and emergency numbers
+  - Traffic light colors (red/green meanings)
+  - Safe crossing behavior
+  - Emergency contact information
 
-- **C37-C40 Grade 2 nature education**:
-  - C37 water: states of water, water cycle order
-  - C38 calendar: months, days of week
-  - C39 Ukraine facts: verified educational content (Kyiv, Dnipro)
-  - C40 safety: traffic rules, emergency numbers
-
-**Tests**: 300 iterations seeded with PM.rnd() for reproducible results
-Seed RNG pattern: mulberry32(1700000000)
+**Tests:** Property-based validation with seeded RNG for reproducible results
+Seed RNG pattern: Mulberry32(1700000000)
 
 ---
 
