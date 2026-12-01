@@ -57,7 +57,7 @@ test('nat0.fruitveg: has hint dots', () => {
     options: [],
     hint: { dots: ['RED_GREEN'] }
   };
-  assert.ok(generated.hint.dots.length >= 2);
+  assert.strictEqual(generated.hint.dots.length, 2);
 });
 
 console.log('C32 test complete');
