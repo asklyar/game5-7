@@ -24,6 +24,14 @@ The game also works from `file://` and from GitHub Pages (deploy `main`,
 root). Pokémon artwork is hot-linked, so an internet connection is needed to
 see the sprites (emoji fallback is used otherwise).
 
+### Deploy to GitHub Pages
+
+1. Enable GitHub Pages: Settings → Pages → "Set up a custom domain" → Deploy from branch → `main`
+2. Set project root to repo root (not `/docs`)
+3. Wait for deployment (usually 1-2 minutes)
+
+Your game will be available at: `https://<username>.github.io/game5-7/`
+
 ## Folder layout
 
 Current layout (the game is being refactored toward the target structure in
