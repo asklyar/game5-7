@@ -23,6 +23,7 @@
         { label: 'RED', emoji: '🔴' },
         { label: 'YELLOW', emoji: '🟡' }
       ],
+      hint: { dots: ['RED_GREEN'] },
       tier1: [],
       tier2: []
     });
@@ -37,6 +38,7 @@
         { label: 'GREEN', emoji: '🟢' },
         { label: 'RED', emoji: '🔴' }
       ],
+      hint: { dots: ['RED_GREEN'] },
       tier1: [],
       tier2: []
     });
@@ -51,6 +53,7 @@
         { label: 'ORANGE', emoji: '🟠' },
         { label: 'YELLOW', emoji: '🟡' }
       ],
+      hint: { dots: ['RED_GREEN'] },
       tier1: [],
       tier2: []
     });
