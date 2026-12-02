@@ -8,7 +8,7 @@
     { id: 'nat0.body.1', label: 'EYE_SEE', question: 'What do we use to SEE?', answer: 'eye', options: ['EYE_SEE', 'EAR_LISTEN'] },
     { id: 'nat0.body.2', label: 'EAR_HEAR', question: 'What do we use to HEAR?', answer: 'ear', options: ['EAR_LISTEN', 'EYE_SEE'] },
     { id: 'nat0.body.3', label: 'NOSE_SMELL', question: 'What do we use to SMELL?', answer: 'nose', options: ['NOSE_SMELL', 'MOUTH_TASTE'] },
-    { id: 'nat0.body.4', label: 'MOUTH_TASTE', question: 'What do we use to TASTE?', answer: 'mouth', options: ['MOUTH_TASTE', 'EYE_SEE'] },
+    { id: 'nat0.body.4', label: 'MOUTH_TASTE', question: 'What do we use to TASTE?', answer: 'mouth', options: ['MOUTH_TASTE', 'HAND_TOUCH'] },
     { id: 'nat0.body.5', label: 'HAND_TOUCH', question: 'What do we use to TOUCH?', answer: 'hand', options: ['HAND_TOUCH', 'FOOT_WALK'] }
   ];
 
@@ -25,6 +25,7 @@
         { label: 'EYE_SEE', emoji: '👀' },
         { label: 'EAR_LISTEN', emoji: '👂' }
       ],
+      hint: { dots: ['EYE', 'EAR'] },
       tier1: [],
       tier2: []
     });
@@ -39,6 +40,7 @@
         { label: 'EAR_LISTEN', emoji: '👂' },
         { label: 'EYE_SEE', emoji: '👀' }
       ],
+      hint: { dots: ['EYE', 'EAR'] },
       tier1: [],
       tier2: []
     });
@@ -53,6 +55,7 @@
         { label: 'NOSE_SMELL', emoji: '👃' },
         { label: 'MOUTH_TASTE', emoji: '👄' }
       ],
+      hint: { dots: ['NOSE', 'MOUTH'] },
       tier1: [],
       tier2: []
     });
@@ -67,6 +70,7 @@
         { label: 'MOUTH_TASTE', emoji: '👄' },
         { label: 'HAND_TOUCH', emoji: '✋' }
       ],
+      hint: { dots: ['MOUTH', 'HAND'] },
       tier1: [],
       tier2: []
     });
@@ -81,6 +85,7 @@
         { label: 'HAND_TOUCH', emoji: '✋' },
         { label: 'FOOT_WALK', emoji: '🦶' }
       ],
+      hint: { dots: ['HAND', 'FOOT'] },
       tier1: [],
       tier2: []
     });
