@@ -82,7 +82,7 @@ Statuses: `TODO`, `DOING`, `BLOCKED`, `PARTIAL`, `READY FOR REVIEW` (needs Andre
 
 | ID | Title | Pri | Size | Depends on | Parallel-safe with | Status |
 |---|---|---|---|---|---|---|
-| R01 | Fix Nature cards on menu | P0 | S | - | R04, R06, S04 | DOING (2026-12-03) |
+| R01 | Fix Nature cards on menu | P0 | S | - | R04, R06, S04 | READY FOR REVIEW (2026-12-03, db6c6eb) |
 | R02 | Wire Nature gameplay | P0 | M | R01 | R04, R06 | TODO |
 | R03 | Load nature data, fix skill bugs, delete leftovers | P0 | M | R02 | R04, R06 | TODO |
 | R04 | Green tests & CI | P0 | S | - | R01, R05, R06 | TODO |
@@ -119,7 +119,16 @@ Template fields: **Context / Files / Steps / AC / Tests / Out of scope / Notes**
 **Context:** Nature cards render as "English"/Math text because they use wrong i18n keys. User sees only Math and English.
 **Files:** `index.html`, `js/core/strings.js`.
 **Steps:** On the Nature cards (grade 0 and grade 2) set `data-i18n="menu.nature"` and `data-i18n-html="menu.nature0.desc"` / `"menu.nature2.desc"` (audit: grade 0 card ~l.31 used `menu.eng` + `menu.eng0.desc`; grade 2 card ~l.45-46 used `menu.eng` + `menu.math0.desc`). Remove duplicate `menu.nature0.desc` key in `strings.js` (~l.21 and l.24). Check the card's button `data-arg` value.
-**AC:** [ ] Grade 0 and grade 2 menus show a Nature card titled "Я досліджую світ" / agreed existing string with correct description. [ ] Math and English cards unchanged. [ ] strings tests pass.
+**AC:** [x] Grade 0 and grade 2 menus show a Nature card titled "🌿 Природа" (existing `menu.nature` string) with existing descriptions; wording needs Andrew's review. [x] Math and English cards unchanged. [x] strings tests pass.
+**Notes for next agents (R01, 2026-12-03, db6c6eb):**
+- Title is the existing `menu.nature` string "🌿 Природа", not "Я досліджую світ". Andrew to confirm the wording.
+- Descriptions: grade 0 `menu.nature0.desc` = "Тварини, час, плоди<br>українською"; grade 2 `menu.nature2.desc` = "Категорії рослин, природа<br>українською". Andrew to review both.
+- Removed the earlier duplicate `menu.nature0.desc` key ("Животні, сезони, врожа…", typo). The later key already won, so visible text is unchanged.
+- Grade 2 menu has no English card; `menu.eng2.desc` exists but is unused. Not in R01 scope; Andrew to decide.
+- Nature buttons still send `data-arg="5,nature"` / `"7,nature"`. Whether they start Nature or Math is R02 (not checked here).
+- Verified: headless Chromium on a staged copy of this branch. Card titles/descriptions as above, no console or page errors on load, screenshot checked. Full `npx playwright test` not run (no browsers on the user's machine).
+- Unit: 118 tests, 110 pass. The same 8 pre-existing failures as baseline (fonts x3, hint dots x3, nat2.ukraine facts, no-hardcoded-text).
+- Git: Task.md was untracked on origin/main, so the R01 start commit adds it to this branch. TASKS.md deletion is still an uncommitted working-tree change (R09). Stale `.git/stale-HEAD-lock-r01` and git lock files need deleting by Andrew.
 **Tests:** unit assertion that every `data-i18n*` key in `index.html` exists in strings (add to strings test); smoke e2e checks card text.
 **Out of scope:** making Nature playable (R02).
 
@@ -237,6 +246,7 @@ Template fields: **Context / Files / Steps / AC / Tests / Out of scope / Notes**
 
 ## 9. Progress log (append-only, newest last; one line per agent)
 - 2026-12-03: Audit + research done; Task.md written. Decisions 1-4 recorded. No code changed.
+- 2026-12-03: R01 (Nature menu cards) implemented on branch r01-nature-menu, db6c6eb. READY FOR REVIEW (Ukrainian copy). Push: see final report.
 
 ## Appendix A — Research sources
 Common Sense Media (Khan Academy Kids, Duolingo ABC, Prodigy); Android Central (Pokémon Smile); kmu.gov.ua ("Вивчаю - не чекаю"); arXiv 2512.17819 (dark patterns in kids' apps); deceptive.design "evil bird" article; PMC10950551 (spacing effect); NN/g "Children's UX: physical development"; readium.org Web Speech notes; FRA GDPR child consent; LevelUp (Pokémon Company fan projects). Not verified: COPPA/Ukrainian law, official Pokémon fan policy, uk-UA TTS availability.
