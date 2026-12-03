@@ -1,6 +1,6 @@
 # PokeMath — Agent Handbook, PRD & Task Tracker
 
-> **If you are an agent that was told "implement <ID>": read sections 0-4 fully, then ONLY your task block in section 7, implement it, update this file (section 0 step 8), and exit.** Do not start other tasks.
+> **If you are an agent that was told "implement `ID`": read sections 0-4 fully, then ONLY your task block in section 7, implement it, update this file (section 0 step 8), and exit.** Do not start other tasks.
 
 Owner: Andrew (delivery director, not a developer; writes English/Ukrainian). Last updated: 2026-12-03.
 
