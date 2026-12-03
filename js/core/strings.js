@@ -118,7 +118,22 @@ window.PM = window.PM || {};
       "detail.ability": "⚡ {ability}",
       "detail.next": "→ Наступна форма: {name}",
       "detail.strongest": "Найсильніша форма!",
-      "detail.chainTitle": "Еволюції"
+      "detail.chainTitle": "Еволюції",
+
+      // E01 daily session
+      "session.start": "⚡ Грати сьогодні",
+      "session.sizeLabel": "Питань:",
+      "session.sizeAria": "Скільки питань у грі",
+      "session.label": " · Сьогодні",
+      "session.progress": "Питання {n} з {total}",
+      "session.endTitle": "Гарна робота!",
+      "session.endCorrect": "Правильно з першого разу: {correct} з {total}",
+      "session.endCaught": "Спіймано покемонів: {caught}",
+      "session.endNext": "Далі",
+      "session.byeTitle": "До завтра!",
+      "session.byeText": "Сьогодні ти добре попрацював. Завтра на тебе чекатимуть нові покемони!",
+      "session.again": "Ще раз",
+      "session.exit": "Вихід"
     }
   };
 

@@ -305,3 +305,18 @@
   .pd-chain .evo-stage.current { outline: 3px solid #ff7a18; outline-offset: 2px; }
   .pd-chain .pd-emoji { display: block; width: 72px; font-size: 40px; text-align: center; }
   .poke-detail .btn { min-height: 64px; }
+
+/* ===== E01 daily session ===== */
+.session-box { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 14px 0 6px; }
+.btn.big { font-size: 28px; padding: 16px 28px; min-height: 64px; }
+.session-size { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: center; }
+.session-size-label { font-size: 20px; font-weight: bold; }
+.size-btn { min-width: 64px; min-height: 64px; }
+.size-btn.selected { outline: 4px solid #ff7a18; outline-offset: 2px; }
+.session-dots { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 6px 0 0; }
+.session-dot { width: 18px; height: 18px; border-radius: 50%; border: 3px solid #ff7a18; background: #fff; box-sizing: border-box; }
+.session-dot.done { background: #ff7a18; }
+.session-dot.current { box-shadow: 0 0 0 4px rgba(255, 122, 24, 0.35); }
+.session-result { font-size: 26px; font-weight: bold; }
+.session-caught { list-style: none; padding: 0; margin: 8px auto; max-width: 420px; font-size: 22px; text-align: center; }
+.session-caught li { padding: 6px 0; }

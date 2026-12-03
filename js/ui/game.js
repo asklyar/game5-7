@@ -10,9 +10,11 @@ function newQuestion(){
   renderHint(null);
   document.getElementById("englishArea").style.display = "block";
 
-  if (MODE === "en"){ newEnglishQuestion(); return; }
-  if (MODE === "nature"){ newChoiceQuestion("nature", 0); return; }
-  if (MODE === "ukr"){ newChoiceQuestion("ukr", 0); return; }
+  // In a daily session (E01) the subject comes from the session plan.
+  var subject = (MODE === "session") ? PM.sessionUI.currentSubject() : MODE;
+  if (subject === "en"){ newEnglishQuestion(); return; }
+  if (subject === "nature"){ newChoiceQuestion("nature", 0); return; }
+  if (subject === "ukr"){ newChoiceQuestion("ukr", 0); return; }
   newMathQuestion();
 }
 
@@ -31,7 +33,9 @@ function newEnglishQuestion(){
   var options = item.options.map(function(o){ return o.label; });
 
   question = { uk: item.prompt.text, en: item.answer, options: options };
-  if (PM.noRepeat.check(question, 'en')) {
+  var seenInSession = PM.sessionUI.isSeen("en", item.key);
+  if (!seenInSession && PM.noRepeat.check(question, 'en')) {
+    PM.sessionUI.markSeen("en", item.key);
     document.getElementById("question").textContent = item.prompt.text;
     var box = document.getElementById("enOptions");
     box.innerHTML = "";
@@ -63,8 +67,10 @@ function checkEnglish(opt){
     score++;
     caught++;
     updateStats();
+    PM.sessionUI.onCorrect();
     catchPokemon();
   } else {
+    PM.sessionUI.onWrong();
     for (var k=0;k<buttons.length;k++){
       if (buttons[k].textContent === opt.toUpperCase()) buttons[k].classList.add("wrong");
     }
@@ -154,6 +160,7 @@ function catchPokemon(){
     evoEl.style.color = "#c0392b";
   }
   document.getElementById("overlay").classList.add("active");
+  PM.sessionUI.onCatch(st.name, st.dex);
   if (PM && PM.emit) PM.emit("catch:done", { evolved: evolved });
   saveGame();
   refreshStrip(cur === -1 ? p.id : null);
@@ -176,10 +183,12 @@ function showCollectionComplete(){
 
 function closeModal(){
   document.getElementById("overlay").classList.remove("active");
+  if (PM.sessionUI.active()) { PM.sessionUI.afterCatch(); return; }
   newQuestion();
 }
 function closeModalOpenCatalog(){
   document.getElementById("overlay").classList.remove("active");
+  if (PM.sessionUI) PM.sessionUI.abort();
   openCatalog();
 }
 
@@ -201,10 +210,12 @@ function newChoiceFromIds(ids, subject, tries){
   var item = PM.skills.next(ids, { tier: 0 });
   var bucket = CHOICE_BUCKET[subject];
   var repeatArg = (subject === "math") ? { text: item.prompt.text } : { key: item.key };
-  if (tries < NATURE_MAX_TRIES && !PM.noRepeat.check(repeatArg, bucket)) {
+  var seenInSession = PM.sessionUI.isSeen(subject, item.key);
+  if (tries < NATURE_MAX_TRIES && (seenInSession || !PM.noRepeat.check(repeatArg, bucket))) {
     return newChoiceFromIds(ids, subject, tries + 1);
   }
   PM.noRepeat.record(repeatArg, bucket);
+  PM.sessionUI.markSeen(subject, item.key);
   question = { key: item.key, answer: String(item.answer) };
 
   renderPromptEmoji(item.prompt.emoji);
@@ -261,8 +272,10 @@ function checkChoice(label, btn){
     score++;
     caught++;
     updateStats();
+    PM.sessionUI.onCorrect();
     catchPokemon();
   } else {
+    PM.sessionUI.onWrong();
     btn.classList.add("wrong");
     fb(PM.t("game.retry"), "bad");
     if (PM && PM.emit) PM.emit("answer:wrong");
