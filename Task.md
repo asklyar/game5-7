@@ -105,7 +105,7 @@ Statuses: `TODO`, `DOING`, `BLOCKED`, `PARTIAL`, `READY FOR REVIEW` (needs Andre
 | E01 | Daily session (8-10 questions) + "до завтра" | P1 | M | R02, E04 | S-tasks | TODO |
 | E02 | Pokédex silhouettes, evolution, daily badge | P1 | M | E01 | E03 | TODO |
 | E03 | Gentle weekly streak | P1 | S | E01, E04 | E02 | TODO |
-| E11 | Caught-Pokémon strip on menu and game | P1 | S | E04, R02 | E02, E03 | TODO |
+| E11 | Caught-Pokémon strip on menu and game | P1 | S | E04, R02 | E02, E03 | DONE (2026-12-03, branch e11-pokemon-strip) |
 | E05 | Spaced review (Leitner-lite) | P2 | M | E04 | E06 | TODO |
 | E06 | Audio prompts + TTS fallback | P2 | M | R05 | E05 | TODO |
 | E07 | Parent area + JSON backup | P2 | M | E04 | E06 | TODO |
@@ -285,9 +285,9 @@ Template fields: **Context / Files / Steps / AC / Tests / Out of scope / Notes**
 6. Strip data is per active kid profile (E04). Switching kids re-renders the strip.
 7. Wraps; no horizontal scroll at 360 px width. If more than 30 icons, the row keeps wrapping and the strip scrolls vertically inside its own box (max height ~ 30% of the screen); open question for Andrew on the cap.
 **AC:**
-- [ ] Caught Pokémon appear in the strip on the menu and on the game screen, in catch order.
-- [ ] A new catch adds exactly one icon at the end, without a page reload.
-- [ ] Strip never overlaps answer tiles, keypad, 💡 or ⚙ at 360×640 and 768×1024 (checked by screenshot).
+- [x] Caught Pokémon appear in the strip on the menu and on the game screen, in catch order.
+- [x] A new catch adds exactly one icon at the end, without a page reload.
+- [x] Strip never overlaps answer tiles, keypad, 💡 or ⚙ at 360×640 and 768×1024 (checked by screenshot).
 - [ ] Two kids on the same device see their own strips (depends on E04).
 - [ ] No `innerHTML` used; names rendered with `textContent`.
 - [ ] Animation respects the animations setting and reduced motion.
@@ -300,6 +300,15 @@ Template fields: **Context / Files / Steps / AC / Tests / Out of scope / Notes**
 **Notes for next agents:** this is a requirement added on 2026-12-03 by Andrew; the placement and the cap are assumptions (see Open questions). Do not start until E04 is DONE on `origin/main`.
 
 ---
+- Notes for next agents (E11, 2026-12-03, branch e11-pokemon-strip):
+  - Placement deviates from step 3: the strip sits in the page flow at the bottom-left of the menu and game screens, not `position: fixed`. A fixed strip covers the keypad whenever the page is not scrolled to the bottom (found by e2e at 360x640). Fixed placement with reserved padding cannot meet "never overlaps" at every scroll position. Andrew may ask for fixed placement; then the layout needs a compact game screen first.
+  - Catch order is stored per kid as `order` (array of ids) in the profile record (`js/core/profiles.js`). JS object keys for numeric ids lose insertion order, so a separate array is needed. Old saves have no order: their caught Pokémon follow in numeric id order and are placed before the first new catch.
+  - Files: `js/ui/strip.js` (pure `orderIds`/`model`, DOM `render`), containers `#caughtStripMenu` and `#caughtStripGame` in `index.html`, `refreshStrip()` in `js/game.js`, catch hook in `js/ui/game.js`.
+  - Icons use the same PokeAPI sprite URL as the Pokédex, so they load from raw.githubusercontent.com until S01. The e2e third-party check was not added here.
+  - Pop-in animation is off with `body.no-anim` and under `prefers-reduced-motion`.
+  - Open for Andrew: icon cap. Currently the strip wraps and scrolls inside a box of at most 30% of the screen height, with no hard cap.
+  - Verified: unit 109/109 pass (`tests/unit/strip.test.js` adds 6). E2E: full suite 27 passed, 4 skipped (the pre-existing placeholder). Run with system Chrome in a cloud sandbox, not on the user machine. Screenshots checked at 360x640 and 768x1024.
+
 ## 8. Open questions (Andrew)
 - Branch/merge preference: agents push branch `<id>-<slug>`; you merge via GitHub PR (default assumed).
 - Number of Pokémon and art scope for Pokédex growth (E02).
@@ -318,6 +327,8 @@ Template fields: **Context / Files / Steps / AC / Tests / Out of scope / Notes**
 - 2026-12-03: R08 READY FOR REVIEW on branch r04-r09-batch: 4 grade-0 and 5 grade-2 Ukrainian skills, review table in docs/R08-ukr-review.md.
 - 2026-12-03: R09 DONE on branch r04-r09-batch: _archive and TASKS.md removed, README rewritten, junk untracked.
 - 2026-12-03: E11 (caught-Pokémon strip, bottom-left row on menu and game) added as a new requirement, TODO, deps E04 + R02. Branch e11-pokemon-strip from origin/main. No code changed.
+
+- 2026-12-03: E11 DONE on branch e11-pokemon-strip (on top of origin/main with E04): in-flow caught strip on menu and game, catch order per kid, 6 unit and 5 e2e tests. Placement deviates from fixed (see notes).
 
 ## Appendix A — Research sources
 Common Sense Media (Khan Academy Kids, Duolingo ABC, Prodigy); Android Central (Pokémon Smile); kmu.gov.ua ("Вивчаю - не чекаю"); arXiv 2512.17819 (dark patterns in kids' apps); deceptive.design "evil bird" article; PMC10950551 (spacing effect); NN/g "Children's UX: physical development"; readium.org Web Speech notes; FRA GDPR child consent; LevelUp (Pokémon Company fan projects). Not verified: COPPA/Ukrainian law, official Pokémon fan policy, uk-UA TTS availability.

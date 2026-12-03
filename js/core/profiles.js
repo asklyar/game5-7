@@ -1,7 +1,8 @@
 /* ============ PER-KID PROFILES (E04) ============
    Local only. Nothing leaves the device.
    pokemath_profiles = { version:1, order:[id..], active:id|null, migrated:bool }
-   pokemath_p_<id>   = { name, avatar, grade:0|2, collection, score, caught, stats }
+   pokemath_p_<id>   = { name, avatar, grade:0|2, collection, order, score, caught, stats }
+   order = caught Pokémon ids in catch order (oldest first); used by the caught strip (E11).
    Legacy keys pokemath_profile_g0 / _g2 are never modified (rollback safety).
    Depends on PM.store (js/core/store.js). No DOM access, so unit tests run in Node. */
 window.PM = window.PM || {};
@@ -38,6 +39,19 @@ window.PM = window.PM || {};
     return out;
   }
 
+  // Catch order: ids as strings, de-duplicated, capped. Unknown ids are
+  // dropped later by the strip, which knows the catalogue.
+  var ORDER_MAX = 500;
+  function cleanOrder(o){
+    var out = [];
+    if (!Array.isArray(o)) return out;
+    for (var i = 0; i < o.length && out.length < ORDER_MAX; i++){
+      var id = o[i];
+      if (typeof id === "string" && POKE_RE.test(id) && out.indexOf(id) === -1) out.push(id);
+    }
+    return out;
+  }
+
   function count(v){
     return (typeof v === "number" && isFinite(v) && v >= 0) ? Math.floor(v) : 0;
   }
@@ -54,6 +68,7 @@ window.PM = window.PM || {};
       avatar: avatar,
       grade: grade,
       collection: cleanCollection(r.collection),
+      order: cleanOrder(r.order),
       score: count(r.score),
       caught: count(r.caught),
       stats: isObj(r.stats) ? r.stats : {}
@@ -105,7 +120,7 @@ window.PM = window.PM || {};
   function get(id){
     var r = readRecord(id);
     return r ? { id: id, name: r.name, avatar: r.avatar, grade: r.grade,
-                  collection: r.collection, score: r.score, caught: r.caught, stats: r.stats } : null;
+                  collection: r.collection, order: r.order, score: r.score, caught: r.caught, stats: r.stats } : null;
   }
 
   function activeId(){
@@ -131,7 +146,7 @@ window.PM = window.PM || {};
     while (idx.order.indexOf(id) !== -1) id = newId();
     P.store.set("p_" + id, {
       name: name, avatar: opts.avatar, grade: opts.grade,
-      collection: {}, score: 0, caught: 0, stats: {}
+      collection: {}, order: [], score: 0, caught: 0, stats: {}
     });
     idx.order.push(id);
     idx.active = id;
@@ -157,6 +172,7 @@ window.PM = window.PM || {};
     P.store.set("p_" + id, {
       name: r.name, avatar: r.avatar, grade: r.grade,
       collection: cleanCollection(data.collection !== undefined ? data.collection : r.collection),
+      order: cleanOrder(data.order !== undefined ? data.order : r.order),
       score: count(data.score !== undefined ? data.score : r.score),
       caught: count(data.caught !== undefined ? data.caught : r.caught),
       stats: isObj(data.stats) ? data.stats : r.stats
@@ -180,6 +196,7 @@ window.PM = window.PM || {};
         avatar: AVATARS[entry[0] === 0 ? 0 : 1],
         grade: entry[0],
         collection: isObj(legacy) ? legacy.collection : {},
+        order: [],
         score: isObj(legacy) ? legacy.score : 0,
         caught: isObj(legacy) ? legacy.caught : 0
       });

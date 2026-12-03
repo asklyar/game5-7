@@ -107,7 +107,10 @@ window.PM = window.PM || {};
       "profiles.gradeError": "Обери свій клас.",
       "profiles.switch": "👤 {name} · Змінити",
       "profiles.legacy0": "Гравець 0 клас",
-      "profiles.legacy2": "Гравець 2 клас"
+      "profiles.legacy2": "Гравець 2 клас",
+      // E11 caught strip
+      "strip.label": "Мої покемони",
+      "strip.empty": "Спіймай першого покемона, і він з'явиться тут!"
     }
   };
 

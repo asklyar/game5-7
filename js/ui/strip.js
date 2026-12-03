@@ -1,0 +1,121 @@
+/* ============ CAUGHT STRIP (E11) ============
+   A row of the active kid's caught Pokémon, bottom-left on the menu and game
+   screens. model/orderIds are pure (Node-testable). render touches the DOM
+   only through createElement, textContent and attributes, never innerHTML.
+   Icons are decorative: they are not tappable. */
+window.PM = window.PM || {};
+(function(P){
+  var CONTAINER_IDS = ["caughtStripMenu", "caughtStripGame"];
+
+  function has(obj, key){ return Object.prototype.hasOwnProperty.call(obj, key); }
+
+  // Shorter ids first, then by value, so "9" sorts before "10".
+  function cmpId(a, b){
+    if (a.length !== b.length) return a.length - b.length;
+    return a < b ? -1 : (a > b ? 1 : 0);
+  }
+
+  // Ordered list of caught ids that exist in the catalogue.
+  // Saved catch order comes first. Caught ids missing from it (saves made
+  // before E11) follow in id order, since their real catch order is unknown.
+  // Unknown, duplicate or out-of-range entries are dropped.
+  function orderIds(collection, catalog, order){
+    var byId = {};
+    (catalog || []).forEach(function(p){ byId[p.id] = p; });
+    var coll = (collection && typeof collection === "object") ? collection : {};
+
+    function isCaught(id){
+      if (!has(byId, id) || !has(coll, id)) return false;
+      var cur = coll[id];
+      return typeof cur === "number" && isFinite(cur) && cur >= 0 &&
+        cur < byId[id].stages.length && Math.floor(cur) === cur;
+    }
+
+    var out = [];
+    var seen = {};
+    function take(id){
+      if (seen[id] || !isCaught(id)) return;
+      seen[id] = true;
+      out.push(id);
+    }
+    (Array.isArray(order) ? order : []).forEach(function(id){
+      if (typeof id === "string") take(id);
+    });
+    Object.keys(coll).sort(cmpId).forEach(take);
+    return out;
+  }
+
+  // Icon data: current stage of each caught Pokémon, in catch order.
+  function model(collection, catalog, order){
+    var byId = {};
+    (catalog || []).forEach(function(p){ byId[p.id] = p; });
+    return orderIds(collection, catalog, order).map(function(id){
+      var p = byId[id];
+      var st = p.stages[collection[id]];
+      return { id: id, name: st.name, dex: st.dex, emoji: st.emoji || p.emoji || "⭐" };
+    });
+  }
+
+  function artUrl(dex){
+    return (P.data && P.data.artUrl) ? P.data.artUrl(dex) : "";
+  }
+
+  function makeIcon(item, isNew){
+    var wrap = document.createElement("span");
+    wrap.className = "strip-icon" + (isNew ? " strip-new" : "");
+    wrap.setAttribute("role", "img");
+    wrap.setAttribute("aria-label", item.name);
+    wrap.setAttribute("data-pokemon-id", item.id);
+
+    var emoji = document.createElement("span");
+    emoji.className = "strip-emoji";
+    emoji.textContent = item.emoji;
+    emoji.setAttribute("aria-hidden", "true");
+
+    var url = artUrl(item.dex);
+    if (url){
+      var img = document.createElement("img");
+      img.className = "strip-img";
+      img.alt = "";
+      img.src = url;
+      img.loading = "lazy";
+      // Same fallback idea as the Pokédex: show the emoji when the sprite fails.
+      img.addEventListener("error", function(){
+        img.style.display = "none";
+        emoji.style.display = "block";
+      });
+      emoji.style.display = "none";
+      wrap.appendChild(img);
+    }
+    wrap.appendChild(emoji);
+    return wrap;
+  }
+
+  // Renders items into the strip on the menu and on the game screen.
+  // opts.newId marks the icon that was just caught (pop-in animation).
+  function render(items, opts){
+    var newId = opts && opts.newId;
+    CONTAINER_IDS.forEach(function(cid){
+      var el = document.getElementById(cid);
+      if (!el) return;
+      el.setAttribute("aria-label", P.t("strip.label"));
+      el.innerHTML = "";
+      if (!items || items.length === 0){
+        var empty = document.createElement("p");
+        empty.className = "strip-empty";
+        empty.textContent = P.t("strip.empty");
+        el.appendChild(empty);
+      } else {
+        items.forEach(function(item){
+          el.appendChild(makeIcon(item, item.id === newId));
+        });
+      }
+    });
+  }
+
+  P.strip = {
+    orderIds: orderIds,
+    model: model,
+    render: render
+  };
+})(window.PM);

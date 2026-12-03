@@ -219,6 +219,11 @@ function catchPokemon(){
     newStage = cur + 1;          // always < stages.length-1 here, so it always evolves
     evolved = (newStage > cur);
   }
+  // Catch order (E11): backfill older saves in id order, then append the new catch.
+  if (cur === -1){
+    caughtOrder = PM.strip.orderIds(collection, POKEMON, caughtOrder);
+    caughtOrder.push(p.id);
+  }
   collection[p.id] = newStage;
 
   var st = stageOf(p, newStage);
@@ -245,6 +250,7 @@ function catchPokemon(){
   document.getElementById("overlay").classList.add("active");
   if (PM && PM.emit) PM.emit("catch:done", { evolved: evolved });
   saveGame();
+  refreshStrip(cur === -1 ? p.id : null);
 }
 
 function showCollectionComplete(){

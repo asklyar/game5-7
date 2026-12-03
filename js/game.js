@@ -13,6 +13,8 @@ var score = 0;
 var caught = 0;
 // collection: id -> current stage index (0-based). -1 / undefined = not caught
 var collection = {};
+// caught Pokémon ids in catch order (E11 strip); saved per kid
+var caughtOrder = [];
 
 function show(id){
   var screens = document.querySelectorAll(".screen");
@@ -25,16 +27,17 @@ function gradeForLevel(level){ return level === 5 ? 0 : 2; }
 /* ============ PERSISTENCE (per-kid profiles, E04) ============ */
 // Progress belongs to the active kid (PM.profiles), not to the grade.
 function saveGame(){
-  PM.profiles.saveActive({ collection: collection, score: score, caught: caught });
+  PM.profiles.saveActive({ collection: collection, order: caughtOrder, score: score, caught: caught });
 }
 function loadGame(){
   var p = PM.profiles.active();
   if (p){
     collection = p.collection;
+    caughtOrder = p.order || [];
     score = p.score;
     caught = p.caught;
   } else {
-    collection = {}; score = 0; caught = 0;
+    collection = {}; caughtOrder = []; score = 0; caught = 0;
   }
 }
 // Called by the profile screens after a kid is chosen or created.
@@ -42,6 +45,14 @@ function onProfileChanged(){
   loadGame();
   updateLevelLabel();
   updateStats();
+  refreshStrip(null);
+}
+
+/* ============ CAUGHT STRIP (E11) ============ */
+// Re-renders the strip from the active kid's collection. newId marks a fresh catch.
+function refreshStrip(newId){
+  if (!PM.strip) return;
+  PM.strip.render(PM.strip.model(collection, POKEMON, caughtOrder), { newId: newId });
 }
 
 /* ============ THEME (day / night) ============ */
@@ -81,6 +92,7 @@ function startGame(level, mode){
   updateLevelLabel();
   updateStats();
   show("game");
+  refreshStrip(null);
   newQuestion();
 }
 function updateLevelLabel(){
