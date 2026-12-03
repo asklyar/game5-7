@@ -88,12 +88,12 @@ Statuses: `TODO`, `DOING`, `BLOCKED`, `PARTIAL`, `READY FOR REVIEW` (needs Andre
 | R01 | Fix Nature cards on menu | P0 | S | - | R04, R06, S04 | DONE (2026-12-03, db6c6eb) |
 | R02 | Wire Nature gameplay | P0 | M | R01 | R04, R06 | DONE (2026-12-03, c849299) |
 | R03 | Load nature data, fix skill bugs, delete leftovers | P0 | M | R02 | R04, R06 | DONE (2026-12-03, c849299; content reviewed by Andrew) |
-| R04 | Green tests & CI | P0 | S | - | R01, R05, R06 | TODO |
-| R05 | Reachable settings, sound off by default | P0 | S | - | R04, R06 | TODO |
-| R06 | Fix 404.html | P0 | S | - | all | TODO |
-| R07 | E2E regression: all subjects playable | P0 | S | R02, R08* | - | TODO |
-| R08 | Ukrainian-language subject (content + wiring) | P0 | L | R02 | R04, S-tasks | TODO |
-| R09 | Repo hygiene & README | P0 | S | R03, R04 | - | TODO |
+| R04 | Green tests & CI | P0 | S | - | R01, R05, R06 | DOING (2026-12-03, batch branch r04-r09) |
+| R05 | Reachable settings, sound off by default | P0 | S | - | R04, R06 | DOING (2026-12-03, batch branch r04-r09) |
+| R06 | Fix 404.html | P0 | S | - | all | DOING (2026-12-03, batch branch r04-r09) |
+| R07 | E2E regression: all subjects playable | P0 | S | R02, R08* | - | DOING (2026-12-03, batch branch r04-r09) |
+| R08 | Ukrainian-language subject (content + wiring) | P0 | L | R02 | R04, S-tasks | DOING (2026-12-03, batch branch r04-r09) |
+| R09 | Repo hygiene & README | P0 | S | R03, R04 | - | DOING (2026-12-03, batch branch r04-r09) |
 | E04 | Per-kid profiles + migration | P1 | M | R02 | R08 | TODO |
 | S01 | Self-host sprites, zero third-party requests | P1 | M | R02 | E04 | TODO |
 | S02 | Meta CSP, no inline handlers | P1 | S | S01 | - | TODO |
