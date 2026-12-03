@@ -55,6 +55,7 @@ Owner: Andrew (delivery director, not a developer; writes English/Ukrainian). La
 - Smallest, most maintainable solution. Reuse existing patterns (skill contract, strings module, store).
 - Skill contract: each skill registers with `PM.skills` (see `js/skills/registry.js`) and `generate(ctx)` returns `{key, prompt, input, answer, options, hint}`; registry validates (e.g. choice items need non-empty `options` containing the answer). Add a unit test per skill (see `tests/unit/skill-*.test.js` / `nat*.test.js` for the pattern).
 - Content correctness matters more than volume: facts must be right for NUS grade 0/2; list assumptions in Notes; Andrew reviews.
+- Data-driven skills (R03 pattern): Ukrainian text lives in `js/data/*` banks (`PM.data.<area>[skillId]`); skill registration files stay free of Cyrillic. Choice items: options are `[label, emoji]` in data and `{label, emoji}` in items; the answer must equal one label.
 - localStorage: always via `PM` store (try/catch, in-memory fallback); validate shape on load.
 - Accessibility: visible focus styles, aria labels on icon buttons, contrast, large text, `lang="uk"`.
 - Tests are part of the task. New logic = unit test. New screen/flow = e2e assertion.
@@ -66,14 +67,16 @@ Owner: Andrew (delivery director, not a developer; writes English/Ukrainian). La
 - Unit: `node --test tests/unit/*.test.js` (Node 20 in CI; Node 22 breaks the directory form). E2E: `npx playwright test` (config `playwright.config.js`, helpers `tests/e2e/devices.js`).
 - CI: `.github/workflows/test.yml` (unit + e2e on push/PR to main).
 - Baseline 2026-12-03: 116 unit tests, 108 pass, 8 fail (3 font tests: `fonts/` missing; hint-dot tests for nat0.fruitveg, nat2.calendar, nat2.ukraine; nat2.ukraine >=3 facts; no-hardcoded-text). Fixing is task R04.
+- After R02/R03 (c849299): 69 unit tests, 65 pass, 4 fail: 3 font tests (`fonts/` missing) and no-hardcoded-text (`index.html:9`, Ukrainian meta description). The 8 nature hint-dot/fact tests were removed with the old nature files (they tested local copies, not the code).
 
 ---
 ## 5. Architecture (audit 2026-12-03; verify before relying)
 - **Entry:** `index.html` (~161 lines). Menu is **static HTML** with `data-i18n` / `data-i18n-html` attributes; `PM.applyStrings` (`js/core/strings.js`) overwrites text at load. Script order: data (`js/data/pokemon.js`, `words-en.js`) -> core (`00-pm.js`, `store.js`, `rng.js`, `settings.js`, `strings.js`) -> `skills/registry.js` -> skill files -> `features/no-repeat.js`, `features/sound.js` -> `js/game.js` -> `js/ui/game.js`, `js/ui/catalog.js`.
 - **Data flow:** `PM.skills.next(...)` picks a skill via seeded `PM.rnd` -> `generate(ctx)` -> validated item -> `js/ui/game.js` renders it (currently only math keypad and English choices) -> `no-repeat` filter -> correct answer calls `catchPokemon()` (`js/game.js`) -> `collection` + `PM.progress.save` -> `js/ui/catalog.js` renders the Pokédex.
 - **Storage:** `pokemath_*` keys; progress currently **one profile per grade** (`pokemath_profile_g0` / `_g2`). `js/core/00-pm.js` is a "foundation shim" (event bus, duplicate guarded `store`, settings UI) that loads before `store.js`; possible shadowing of `store.js` (unverified).
-- **Skills present:** math (`math-add20`, `math-addsub60`, `math-times10`), English (`eng-vocab` + `data/words-en.js`), nature grade 0 (`nat0-animals`, `-body`, `-fruitveg`, `-seasons`), nature grade 2 (`nat2-calendar`, `-plants`, `-foodchain`, `-safety`, `-ukraine`, `-animalgroups`, `-water`). Data in `js/data/nat*-data.js`. No Ukrainian-language skills.
-- **Known structural problems:** UI hard-wired to modes `math`/`en` (`js/game.js` ~l.62; `js/ui/game.js newQuestion()`); nature data files not loaded by `index.html`; shared `window.PlantData` overwritten by several data files; unused `js/skills/nature-skill-file-final.js`, `js/data/natural-animals-data-final.js`, `tests/unit/nature-tests-final.js`; Pokémon sprites hot-linked from `raw.githubusercontent.com` (`js/data/pokemon.js` ~l.7); `404.html` broken text/path; `_archive/` tracked; README layout stale.
+- **Skills present:** math (`math-add20`, `math-addsub60`, `math-times10`), English (`eng-vocab` + `data/words-en.js`, grades 0 and 2), nature (11 skills registered in `js/skills/nature.js`: grade 0 `nat0.animals|seasons|fruitveg|body`, grade 2 `nat2.animalgroups|plants|foodchain|water|calendar|ukraine|safety`). Nature content: `js/data/nature-grade0.js` and `js/data/nature-grade2.js` as `PM.data.nature[skillId] = [{q, a, o:[[label, emoji]...]}]`. No Ukrainian-language (grammar) skills yet.
+- **Mode routing (R02):** `js/game.js` mode is `math|en|nature`; `js/ui/game.js` has a keypad path (math), a choice path (English, nature) and `newNatureQuestion()`.
+- **Known structural problems:** (fixed in R02/R03: mode routing and the old nat*.js / nat*-data.js / `-final` leftovers and `window.PlantData` dependency;) Pokémon sprites hot-linked from `raw.githubusercontent.com` (`js/data/pokemon.js` ~l.7); `404.html` broken text/path; `_archive/` tracked; README layout stale.
 - **Security posture:** no eval/new Function; innerHTML used for static strings and own data (`strings.js` ~l.87, `catalog.js` ~l.74); inline `onerror=` in catalog; no CSP; CI has no `permissions:` block; no secrets found in git history.
 
 ---
@@ -82,9 +85,9 @@ Statuses: `TODO`, `DOING`, `BLOCKED`, `PARTIAL`, `READY FOR REVIEW` (needs Andre
 
 | ID | Title | Pri | Size | Depends on | Parallel-safe with | Status |
 |---|---|---|---|---|---|---|
-| R01 | Fix Nature cards on menu | P0 | S | - | R04, R06, S04 | READY FOR REVIEW (2026-12-03, db6c6eb) |
-| R02 | Wire Nature gameplay | P0 | M | R01 | R04, R06 | TODO |
-| R03 | Load nature data, fix skill bugs, delete leftovers | P0 | M | R02 | R04, R06 | TODO |
+| R01 | Fix Nature cards on menu | P0 | S | - | R04, R06, S04 | DONE (2026-12-03, db6c6eb) |
+| R02 | Wire Nature gameplay | P0 | M | R01 | R04, R06 | DONE (2026-12-03, c849299) |
+| R03 | Load nature data, fix skill bugs, delete leftovers | P0 | M | R02 | R04, R06 | READY FOR REVIEW (2026-12-03, c849299) |
 | R04 | Green tests & CI | P0 | S | - | R01, R05, R06 | TODO |
 | R05 | Reachable settings, sound off by default | P0 | S | - | R04, R06 | TODO |
 | R06 | Fix 404.html | P0 | S | - | all | TODO |
@@ -109,6 +112,7 @@ Statuses: `TODO`, `DOING`, `BLOCKED`, `PARTIAL`, `READY FOR REVIEW` (needs Andre
 | E10 | Math content review vs NUS | P2 | M | R02 | R08 | TODO |
 
 Recommended order: R01+R04+R05+R06 in parallel -> R02 -> R03 + R08 -> R07, R09 -> E04 -> S01,S03 -> E01 -> E02,E03 -> rest.
+Next unblocked: R04 (tests), R05 (settings), R06 (404), R08 (Ukrainian, needs R02 DONE: now unblocked), E04 (profiles, needs R02: unblocked). Andrew review queue: R03 content, R08 when built.
 
 ---
 ## 7. Task blocks
@@ -139,6 +143,7 @@ Template fields: **Context / Files / Steps / AC / Tests / Out of scope / Notes**
 **AC:** [ ] Nature playable end-to-end in grade 0 and grade 2 with questions from the matching skills. [ ] Correct answer catches a Pokémon, collection saves. [ ] No console errors. [ ] English and Math behave as before. [ ] No-repeat does not throw on nature items.
 **Tests:** unit for mode->skill mapping and no-repeat with choice items; e2e starts Nature in both grades and answers one question.
 **Out of scope:** loading nature data/fixing skill internals (R03) — if skills return empty items before R03 lands, coordinate: R03 may be done right after; note outcome.
+**Notes (2026-12-03, c849299):** Done together with R03 in one commit. Keyboard only for math. Nature re-roll is bounded (10 tries). Verified headless: nature grade 0 and 2 start with a Nature label, keypad hidden, wrong answer gives retry text, correct answer catches; no page errors. English and math paths re-checked only for load and layout, not a full run. Not run: `npx playwright test` (no browsers on the user machine).
 
 ### R03 — Load nature data, fix nature skills, delete leftovers  [P0·M·dep R02]
 **Context:** `js/data/nat*-data.js` and `natural-animals-data-final.js` not loaded; skills fall back to empty stubs (`options: []`). `window.PlantData` shared and overwritten by several data files; `nat2-ukraine.js` reads typo `PlantData.ugrainefacts`; `nat0-animals.js` uses undefined `NATURAL_ANIMALS_DATA`; `nat0-body.js` reads `PlantData.plantParts`. Code looks generated (duplicate IIFEs, stub English text).
@@ -146,6 +151,16 @@ Template fields: **Context / Files / Steps / AC / Tests / Out of scope / Notes**
 **Steps:** One namespace per data file (e.g. `PM.data.nat0Body`), update each skill to its own namespace; fix typo; remove undefined globals; ensure every skill returns a valid item with non-empty options containing the answer, Ukrainian text from data/strings. Add a test that calls `generate` 200x per skill with seeds and validates via registry.
 **AC:** [ ] All 11 nature skills generate valid items (200 seeded runs each). [ ] No console errors on load. [ ] Leftover files removed. [ ] Facts in data checked for correctness; doubtful ones listed in Notes for Andrew.
 **Out of scope:** adding new nature content.
+**Notes (2026-12-03, c849299):** Old nat*.js skills and nat*-data.js files deleted (they produced 0/200 valid items). New content: `js/data/nature-grade0.js` (4 skills, 36 questions) and `js/data/nature-grade2.js` (7 skills, 52 questions); skills in `js/skills/nature.js`; tests in `tests/unit/nature.test.js`.
+**For Andrew to check (Ukrainian content and facts), priority order:**
+- nat2.safety: emergency numbers 101 (fire), 102 (police), 103 (ambulance), 112 (single number). Confirm 102 for police.
+- nat2.ukraine: state symbols (blue and yellow flag, trident on the coat of arms, Kyiv is the capital, Ukrainian is the state language), Hoverla is the highest mountain, Carpathians are in the west, Dnipro flows through Kyiv.
+- nat2.water: "salty sea, fresh river", evaporation, melting ice into water.
+- nat2.animalgroups: whale (Кит) as mammal, bat not used, spider (Павук) as not an insect.
+- nat2.plants: root, stem, leaf, flower, fruit with seeds. Option labels have no pictures on purpose.
+- nat0.fruitveg: tomato, cucumber and strawberry are left out as ambiguous.
+- nat0.animals: domestic vs wild only. Sea and sky animals from the old skill are dropped (no content kept).
+- Ukrainian labels: grade 0 uses pictures plus a single word; please check the wording of each question for a 5-year-old.
 
 ### R04 — Green tests & CI  [P0·S·no deps]
 **Context:** baseline 8 failing unit tests; `npm run test:unit` = `node --test tests/unit` fails on Node 22.
@@ -247,6 +262,7 @@ Template fields: **Context / Files / Steps / AC / Tests / Out of scope / Notes**
 ## 9. Progress log (append-only, newest last; one line per agent)
 - 2026-12-03: Audit + research done; Task.md written. Decisions 1-4 recorded. No code changed.
 - 2026-12-03: R01 (Nature menu cards) implemented on branch r01-nature-menu, db6c6eb. READY FOR REVIEW (Ukrainian copy). Push: see final report.
+- 2026-12-03: R02 DONE and R03 READY FOR REVIEW on branch r02-nature-gameplay (on top of r01), c849299. Nature playable in both grades with Ukrainian choice questions; R01 marked DONE. Grade 2 English card added. Push blocked in this environment: see final report.
 
 ## Appendix A — Research sources
 Common Sense Media (Khan Academy Kids, Duolingo ABC, Prodigy); Android Central (Pokémon Smile); kmu.gov.ua ("Вивчаю - не чекаю"); arXiv 2512.17819 (dark patterns in kids' apps); deceptive.design "evil bird" article; PMC10950551 (spacing effect); NN/g "Children's UX: physical development"; readium.org Web Speech notes; FRA GDPR child consent; LevelUp (Pokémon Company fan projects). Not verified: COPPA/Ukrainian law, official Pokémon fan policy, uk-UA TTS availability.
