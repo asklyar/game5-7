@@ -47,6 +47,8 @@
   <section id="menu" class="screen active">
     <h1 data-i18n="app.title"></h1>
     <p class="center muted" data-i18n="app.description"></p>
+    <!-- Caught-Pokémon strip (E11): right under the title so it is visible without scrolling -->
+    <div class="caught-strip" id="caughtStripMenu" role="group"></div>
     <div class="row">
       <button class="btn small" id="profileSwitch" type="button" data-testid="profile-switch" hidden></button>
     </div>
@@ -101,8 +103,6 @@
     <div class="row">
       <button class="btn" data-action="open-catalog" data-i18n="menu.catalog"></button>
     </div>
-    <!-- Caught-Pokémon strip (E11): bottom-left of the screen, in the page flow -->
-    <div class="caught-strip" id="caughtStripMenu" role="group"></div>
     <div class="menu-theme-row">
       <button class="theme-toggle" id="menuThemeBtn" data-action="toggle-theme" data-i18n="theme.night"></button>
     </div>
@@ -117,6 +117,9 @@
       <button class="theme-toggle small" id="gameThemeBtn" data-action="toggle-theme">🌙</button>
       <button class="btn small red" data-action="go-menu" data-i18n="game.menu"></button>
     </div>
+
+    <!-- Caught-Pokémon strip (E11): under the top bar so it is visible without scrolling -->
+    <div class="caught-strip" id="caughtStripGame" role="group"></div>
 
     <div class="question-box">
       <div class="question-label" data-i18n="game.question.math"></div>
@@ -149,8 +152,6 @@
       <div class="hint-text" id="hintText" style="display:none;"></div>
       <div class="en-options" id="enOptions"></div>
     </div>
-    <!-- Caught-Pokémon strip (E11): bottom-left of the screen, in the page flow -->
-    <div class="caught-strip" id="caughtStripGame" role="group"></div>
   </section>
 
   <!-- ===== CATALOG ===== -->

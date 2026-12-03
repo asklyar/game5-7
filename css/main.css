@@ -297,12 +297,12 @@
   .profile-error { min-height: 1.5em; color: #c0392b; font-weight: bold; margin: 10px 0 0; }
 
   /* ===== CAUGHT STRIP (E11) =====
-     Bottom-left of the menu and game screens, in the page flow (never covers
-     the question, answers, keypad or buttons). */
+     Under the title (menu) and under the top bar (game), in the page flow, so it
+     is visible without scrolling and never covers the question, answers, keypad or buttons. */
   .caught-strip {
     display: flex; flex-wrap: wrap; align-content: flex-start; gap: 6px;
     width: fit-content; max-width: 100%; max-height: 30vh; overflow-y: auto;
-    margin: 18px 0 0; padding: 8px;
+    margin: 8px 0 12px; padding: 6px 8px;
     background: #fff; border: 3px solid #2b2b2b; border-radius: 16px;
     box-shadow: 0 4px 0 rgba(0,0,0,.15);
   }
