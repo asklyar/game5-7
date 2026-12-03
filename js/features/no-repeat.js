@@ -13,7 +13,8 @@
 
   var config = {
     math: { window: 5, compare: true },
-    en: { window: 2, compare: false }
+    en: { window: 2, compare: false },
+    nat: { window: 3, compare: false }
   };
 
   // Helper to normalize math questions
@@ -37,7 +38,7 @@
       const op = parts[1];
       identity = normalizeMath(a, b, op).nums;
     } else {
-      identity = q.en;
+      identity = (q.key !== undefined) ? q.key : q.en;
     }
 
     var win = config[type].window;
@@ -62,7 +63,7 @@
       const op = parts[1];
       identity = normalizeMath(a, b, op).nums;
     } else {
-      identity = q.en;
+      identity = (q.key !== undefined) ? q.key : q.en;
     }
     history.push({ identity: identity, type: type });
     if (history.length > 50) history.shift();

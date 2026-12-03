@@ -25,6 +25,9 @@ window.PM = window.PM || {};
 
       "game.level": "Рівень {level}{suffix}",
       "game.english": " · English",
+      // R02 nature
+      "game.nature": " · Природа",
+      "game.question.nature": "Обери правильну відповідь",
       "game.score": "Стикування:",
       "game.caught": "Знайдено:",
       "game.menu": "🏠 Меню",

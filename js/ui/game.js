@@ -18,6 +18,15 @@ function newQuestion(){
     return;
   }
 
+  if (MODE === "nature"){
+    keypad.style.display = "none";
+    answerArea.style.display = "none";
+    enArea.style.display = "block";
+    if (label) label.textContent = PM.t("game.question.nature");
+    newNatureQuestion(0);
+    return;
+  }
+
   // math mode
   keypad.style.display = "grid";
   answerArea.style.display = "block";
@@ -251,3 +260,48 @@ function closeModalOpenCatalog(){
   openCatalog();
 }
 
+
+/* ============ NATURE QUESTION (R02) ============
+   Choice question drawn from the nature skills of the current grade.
+   Wrong answer: gentle retry, nothing is lost. Correct: normal catch flow. */
+var NATURE_MAX_TRIES = 10;  // bounded re-roll when no-repeat keeps matching
+
+function newNatureQuestion(tries){
+  var ids = PM.skills.list({ subject: "nature", grade: gradeForLevel(LEVEL) })
+    .map(function(s){ return s.id; });
+  var item = PM.skills.next(ids, { tier: 0 });
+  if (tries < NATURE_MAX_TRIES && !PM.noRepeat.check({ key: item.key }, "nat")) {
+    return newNatureQuestion(tries + 1);
+  }
+  PM.noRepeat.record({ key: item.key }, "nat");
+  question = { key: item.key, answer: item.answer };
+
+  document.getElementById("question").textContent = item.prompt.text;
+  var box = document.getElementById("enOptions");
+  box.innerHTML = "";
+  item.options.forEach(function(o){
+    var btn = document.createElement("button");
+    btn.className = "en-option";
+    btn.textContent = (o.emoji ? o.emoji + " " : "") + o.label;
+    btn.onclick = function(){ checkNature(o.label, btn); };
+    box.appendChild(btn);
+  });
+}
+
+function checkNature(label, btn){
+  if (label === question.answer){
+    var buttons = document.getElementById("enOptions").querySelectorAll(".en-option");
+    for (var i = 0; i < buttons.length; i++) buttons[i].onclick = null;
+    btn.classList.add("correct");
+    fb(PM.t("game.praise"), "good");
+    if (PM && PM.emit) PM.emit("answer:correct");
+    score++;
+    caught++;
+    updateStats();
+    catchPokemon();
+  } else {
+    btn.classList.add("wrong");
+    fb(PM.t("game.retry"), "bad");
+    if (PM && PM.emit) PM.emit("answer:wrong");
+  }
+}

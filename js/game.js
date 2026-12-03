@@ -6,7 +6,7 @@ var EN_WORDS_7 = PM.data.words.grade2.map(function(w){ return [w.uk, w.en]; });
 
 /* ============ STATE ============ */
 var LEVEL = 5;
-var MODE = "math";       // "math" or "en"
+var MODE = "math";       // "math", "en" or "nature"
 var question = null;     // math: {text, correct}   en: {uk, en, options:[...]}
 var inputStr = "";
 var score = 0;
@@ -70,7 +70,7 @@ updateLevelLabel();
 /* ============ MENU / NAV ============ */
 function startGame(level, mode){
   LEVEL = level;
-  MODE = (mode === "en") ? "en" : "math";
+  MODE = (mode === "en" || mode === "nature") ? mode : "math";
   loadGame(level);
   updateLevelLabel();
   updateStats();
@@ -80,8 +80,13 @@ function startGame(level, mode){
 function updateLevelLabel(){
   document.getElementById("levelLabel").textContent = PM.t("game.level", {
     level: LEVEL,
-    suffix: MODE === "en" ? PM.t("game.english") : ""
+    suffix: modeSuffix()
   });
+}
+function modeSuffix(){
+  if (MODE === "en") return PM.t("game.english");
+  if (MODE === "nature") return PM.t("game.nature");
+  return "";
 }
 function goMenu(){ show("menu"); }
 function openCatalog(){ buildCatalog(); show("catalog"); }
@@ -93,7 +98,7 @@ function updateStats(){
 
 /* ============ KEYBOARD SUPPORT (for desktop, math mode only) ============ */
 document.addEventListener("keydown", function(e){
-  if (MODE === "en") return;
+  if (MODE !== "math") return;
   if (!document.getElementById("game").classList.contains("active")) return;
   if (e.key >= "0" && e.key <= "9") pressKey(e.key);
   else if (e.key === "Backspace") delKey();
