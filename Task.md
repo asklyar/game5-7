@@ -1,0 +1,252 @@
+# PokeMath — Agent Handbook, PRD & Task Tracker
+
+> **If you are an agent that was told "implement <ID>": read sections 0-4 fully, then ONLY your task block in section 7, implement it, update this file (section 0 step 8), and exit.** Do not start other tasks.
+
+Owner: Andrew (delivery director, not a developer; writes English/Ukrainian). Last updated: 2026-12-03.
+
+---
+## 0. Agent workflow (follow exactly)
+
+1. `cd` to the repo root. `git fetch origin && git status`. Start from fresh `origin/main`: `git checkout -b <id-lower>-<slug> origin/main` (e.g. `r01-nature-menu`). Never work directly on `main`.
+2. Read sections 1-4 of this file, then your task block (section 7). Check its **Status** and **Depends on**: if a dependency is not DONE on `origin/main`, stop and report BLOCKED (set Status: BLOCKED + reason). Do not implement the dependency yourself.
+3. If Status is not TODO (someone else is DOING it), stop and report.
+4. Set your task's Status to `DOING (<date>)` in this file and commit that first (`<ID>: start`). Keep edits in this file limited to: your task block's Status/Notes, and one appended line in section 9.
+5. **Verify before trusting.** Line numbers and file facts below came from an audit on 2026-12-03 and may be stale; confirm in the code. Reproduce the bug/gap first (run it, or write the failing test).
+6. Implement the smallest change that satisfies the acceptance criteria (AC). Follow section 3 rules. Do not refactor unrelated code. Do not touch files outside your task's "Files" list unless necessary; if so, say why in your final report.
+7. Test: `node --test tests/unit/*.test.js` (note: `npm run test:unit` is currently broken on Node 22, task R04) and, if you touched UI, Playwright e2e (`npx playwright test`) when browsers are available. If tests that were already failing before you started still fail, list them, do not hide them. Never delete or weaken a test to make it pass (exception: R04 may fix tests, with justification).
+8. Update this file: Status -> `DONE (<date>, <commit sha>)` or `PARTIAL`/`BLOCKED` with a one-line reason; tick AC boxes you verified; add "Notes for next agents" under your task if you learned something; append ONE line to section 9. Update section 5 (architecture) only if you changed it.
+9. Commit with message `<ID>: <what>` (one logical commit or a few; no unrelated changes; do not commit `node_modules`, `.DS_Store`, `test-results/`, secrets).
+10. Push: `git fetch origin && git rebase origin/main && git push -u origin <branch>`. If rebase conflicts in this file, keep both sides (other agents' status lines + yours). **If push fails** (e.g. 403 "Cowork blocked this request: only git clone, git fetch ... not git push"), do NOT try workarounds or other hosts; leave the commits on your local branch, and say so in your final report so Andrew can push from his own computer. Never push to `main`; Andrew merges.
+11. Final report (short): what changed, files touched, test results (pass/fail counts), anything unverified, follow-ups. Facts separated from assumptions.
+
+### Parallel-work rules
+- One task per agent, one branch per task. Tasks marked `Parallel-safe` touch disjoint files. Hot-spot files (merge conflicts likely): `index.html`, `js/game.js`, `js/ui/game.js`, `js/core/strings.js`, `Task.md`. Keep edits there minimal and localised (add, don't reformat).
+- New UI strings go in `js/core/strings.js` only, as new keys appended in a clearly named block (e.g. `// R05 settings`) to limit conflicts.
+- Never reformat/rename existing code you don't need to change.
+
+---
+## 1. Background
+
+**What:** a free, no-account Pokémon-themed learning game for two Ukrainian kids: grade 0 and grade 2 (ages ~5-7). Subjects: **Math, Ukrainian language, Nature ("Я досліджую світ"), English**. A correct answer helps "catch" a Pokémon (collection/Pokédex).
+**Users:** two kids (primary), parent Andrew (settings, progress). **Goal:** both kids want to play ~10 min every day and genuinely learn.
+**Hosting:** public static site on GitHub Pages. Repo `https://github.com/asklyar/game5-7` (branch `main`). Assumed URL `https://asklyar.github.io/game5-7/` (unverified, task S06). Anyone on the internet can open it.
+**Success metrics (local only):** days played/week per kid (>=5), sessions finished (>=80%), no subject <15% of questions, weak-topic accuracy rising.
+
+### Decisions made by Andrew (2026-12-03) — binding
+1. **Profiles are per kid** (name + avatar, local), not per grade.
+2. **Sound is OFF by default**; everything annoying is opt-in and switchable.
+3. **Keep official Pokémon sprites/names** (self-hosting them is fine; see S03 for the unofficial-fan notice).
+4. **Andrew personally reviews all Ukrainian-language content** (grade 0/2) before it counts as DONE: content tasks end at `READY FOR REVIEW`, not DONE.
+
+---
+## 2. Hard product rules (never violate)
+- All UI text in Ukrainian. No hardcoded Ukrainian in code outside `js/core/strings.js` and `js/data/*` (enforced by `tests/unit/no-hardcoded-text.test.js`).
+- Big tap targets (>=2 cm / ~64 px CSS), tap-based; no precise drag-and-drop required.
+- **No punishment for wrong answers**: no red failure screens, no lives, no score loss, no failing timers. Wrong answer = gentle "спробуй ще" and the right answer can be retried/shown.
+- Sound, voice, hints and animations can each be switched off. Default sound OFF. Respect `prefers-reduced-motion`.
+- **Nothing leaves the device**: no analytics, no CDN scripts/fonts, no third-party requests, no accounts, no ads, no purchases. All data in localStorage under the `pokemath_` prefix.
+- No dark patterns: no guilt/urgency text, streaks never reset to zero (weekly goal + pause day), always a natural stopping point.
+- Pre-readers (grade 0): every question must be answerable from pictures/audio, not only text.
+- Public site: assume hostile visitors; never commit secrets; never write user-controlled data to `innerHTML`.
+
+---
+## 3. Engineering rules
+- Vanilla JS, **no build step, no new runtime dependencies**. ES5-style IIFEs on the global `window.PM` namespace (match existing style; no ES modules unless a task says so). devDependency only: `@playwright/test`.
+- Smallest, most maintainable solution. Reuse existing patterns (skill contract, strings module, store).
+- Skill contract: each skill registers with `PM.skills` (see `js/skills/registry.js`) and `generate(ctx)` returns `{key, prompt, input, answer, options, hint}`; registry validates (e.g. choice items need non-empty `options` containing the answer). Add a unit test per skill (see `tests/unit/skill-*.test.js` / `nat*.test.js` for the pattern).
+- Content correctness matters more than volume: facts must be right for NUS grade 0/2; list assumptions in Notes; Andrew reviews.
+- localStorage: always via `PM` store (try/catch, in-memory fallback); validate shape on load.
+- Accessibility: visible focus styles, aria labels on icon buttons, contrast, large text, `lang="uk"`.
+- Tests are part of the task. New logic = unit test. New screen/flow = e2e assertion.
+- Language: code/comments English; UI Ukrainian; this file English.
+
+---
+## 4. How to run
+- Local: `python3 -m http.server 8000` in repo root, open `http://localhost:8000` (the page does not work from `file://` reliably).
+- Unit: `node --test tests/unit/*.test.js` (Node 20 in CI; Node 22 breaks the directory form). E2E: `npx playwright test` (config `playwright.config.js`, helpers `tests/e2e/devices.js`).
+- CI: `.github/workflows/test.yml` (unit + e2e on push/PR to main).
+- Baseline 2026-12-03: 116 unit tests, 108 pass, 8 fail (3 font tests: `fonts/` missing; hint-dot tests for nat0.fruitveg, nat2.calendar, nat2.ukraine; nat2.ukraine >=3 facts; no-hardcoded-text). Fixing is task R04.
+
+---
+## 5. Architecture (audit 2026-12-03; verify before relying)
+- **Entry:** `index.html` (~161 lines). Menu is **static HTML** with `data-i18n` / `data-i18n-html` attributes; `PM.applyStrings` (`js/core/strings.js`) overwrites text at load. Script order: data (`js/data/pokemon.js`, `words-en.js`) -> core (`00-pm.js`, `store.js`, `rng.js`, `settings.js`, `strings.js`) -> `skills/registry.js` -> skill files -> `features/no-repeat.js`, `features/sound.js` -> `js/game.js` -> `js/ui/game.js`, `js/ui/catalog.js`.
+- **Data flow:** `PM.skills.next(...)` picks a skill via seeded `PM.rnd` -> `generate(ctx)` -> validated item -> `js/ui/game.js` renders it (currently only math keypad and English choices) -> `no-repeat` filter -> correct answer calls `catchPokemon()` (`js/game.js`) -> `collection` + `PM.progress.save` -> `js/ui/catalog.js` renders the Pokédex.
+- **Storage:** `pokemath_*` keys; progress currently **one profile per grade** (`pokemath_profile_g0` / `_g2`). `js/core/00-pm.js` is a "foundation shim" (event bus, duplicate guarded `store`, settings UI) that loads before `store.js`; possible shadowing of `store.js` (unverified).
+- **Skills present:** math (`math-add20`, `math-addsub60`, `math-times10`), English (`eng-vocab` + `data/words-en.js`), nature grade 0 (`nat0-animals`, `-body`, `-fruitveg`, `-seasons`), nature grade 2 (`nat2-calendar`, `-plants`, `-foodchain`, `-safety`, `-ukraine`, `-animalgroups`, `-water`). Data in `js/data/nat*-data.js`. No Ukrainian-language skills.
+- **Known structural problems:** UI hard-wired to modes `math`/`en` (`js/game.js` ~l.62; `js/ui/game.js newQuestion()`); nature data files not loaded by `index.html`; shared `window.PlantData` overwritten by several data files; unused `js/skills/nature-skill-file-final.js`, `js/data/natural-animals-data-final.js`, `tests/unit/nature-tests-final.js`; Pokémon sprites hot-linked from `raw.githubusercontent.com` (`js/data/pokemon.js` ~l.7); `404.html` broken text/path; `_archive/` tracked; README layout stale.
+- **Security posture:** no eval/new Function; innerHTML used for static strings and own data (`strings.js` ~l.87, `catalog.js` ~l.74); inline `onerror=` in catalog; no CSP; CI has no `permissions:` block; no secrets found in git history.
+
+---
+## 6. Index (status at a glance)
+Statuses: `TODO`, `DOING`, `BLOCKED`, `PARTIAL`, `READY FOR REVIEW` (needs Andrew), `DONE`.
+
+| ID | Title | Pri | Size | Depends on | Parallel-safe with | Status |
+|---|---|---|---|---|---|---|
+| R01 | Fix Nature cards on menu | P0 | S | - | R04, R06, S04 | READY FOR REVIEW (2026-12-03, db6c6eb) |
+| R02 | Wire Nature gameplay | P0 | M | R01 | R04, R06 | TODO |
+| R03 | Load nature data, fix skill bugs, delete leftovers | P0 | M | R02 | R04, R06 | TODO |
+| R04 | Green tests & CI | P0 | S | - | R01, R05, R06 | TODO |
+| R05 | Reachable settings, sound off by default | P0 | S | - | R04, R06 | TODO |
+| R06 | Fix 404.html | P0 | S | - | all | TODO |
+| R07 | E2E regression: all subjects playable | P0 | S | R02, R08* | - | TODO |
+| R08 | Ukrainian-language subject (content + wiring) | P0 | L | R02 | R04, S-tasks | TODO |
+| R09 | Repo hygiene & README | P0 | S | R03, R04 | - | TODO |
+| E04 | Per-kid profiles + migration | P1 | M | R02 | R08 | TODO |
+| S01 | Self-host sprites, zero third-party requests | P1 | M | R02 | E04 | TODO |
+| S02 | Meta CSP, no inline handlers | P1 | S | S01 | - | TODO |
+| S03 | Unofficial-fan notice + privacy note | P1 | S | R01 | most | TODO |
+| S04 | CI hardening | P1 | S | R04 | most | TODO |
+| S05 | Validate stored data | P1 | S | E04 | - | TODO |
+| S06 | Confirm Pages URL | P1 | S | - | all | TODO |
+| E01 | Daily session (8-10 questions) + "до завтра" | P1 | M | R02, E04 | S-tasks | TODO |
+| E02 | Pokédex silhouettes, evolution, daily badge | P1 | M | E01 | E03 | TODO |
+| E03 | Gentle weekly streak | P1 | S | E01, E04 | E02 | TODO |
+| E05 | Spaced review (Leitner-lite) | P2 | M | E04 | E06 | TODO |
+| E06 | Audio prompts + TTS fallback | P2 | M | R05 | E05 | TODO |
+| E07 | Parent area + JSON backup | P2 | M | E04 | E06 | TODO |
+| E08 | PWA / offline | P2 | M | S01 | - | TODO |
+| E09 | No-fail mini-game between rounds | P3 | M | E01 | - | TODO |
+| E10 | Math content review vs NUS | P2 | M | R02 | R08 | TODO |
+
+Recommended order: R01+R04+R05+R06 in parallel -> R02 -> R03 + R08 -> R07, R09 -> E04 -> S01,S03 -> E01 -> E02,E03 -> rest.
+
+---
+## 7. Task blocks
+
+Template fields: **Context / Files / Steps / AC / Tests / Out of scope / Notes**. `[ ]` = AC to tick.
+
+### R01 — Fix Nature cards on menu  [P0·S·no deps]
+**Context:** Nature cards render as "English"/Math text because they use wrong i18n keys. User sees only Math and English.
+**Files:** `index.html`, `js/core/strings.js`.
+**Steps:** On the Nature cards (grade 0 and grade 2) set `data-i18n="menu.nature"` and `data-i18n-html="menu.nature0.desc"` / `"menu.nature2.desc"` (audit: grade 0 card ~l.31 used `menu.eng` + `menu.eng0.desc`; grade 2 card ~l.45-46 used `menu.eng` + `menu.math0.desc`). Remove duplicate `menu.nature0.desc` key in `strings.js` (~l.21 and l.24). Check the card's button `data-arg` value.
+**AC:** [x] Grade 0 and grade 2 menus show a Nature card titled "🌿 Природа" (existing `menu.nature` string) with existing descriptions; wording needs Andrew's review. [x] Math and English cards unchanged. [x] strings tests pass.
+**Notes for next agents (R01, 2026-12-03, db6c6eb):**
+- Title is the existing `menu.nature` string "🌿 Природа", not "Я досліджую світ". Andrew to confirm the wording.
+- Descriptions: grade 0 `menu.nature0.desc` = "Тварини, час, плоди<br>українською"; grade 2 `menu.nature2.desc` = "Категорії рослин, природа<br>українською". Andrew to review both.
+- Removed the earlier duplicate `menu.nature0.desc` key ("Животні, сезони, врожа…", typo). The later key already won, so visible text is unchanged.
+- Grade 2 menu has no English card; `menu.eng2.desc` exists but is unused. Not in R01 scope; Andrew to decide.
+- Nature buttons still send `data-arg="5,nature"` / `"7,nature"`. Whether they start Nature or Math is R02 (not checked here).
+- Verified: headless Chromium on a staged copy of this branch. Card titles/descriptions as above, no console or page errors on load, screenshot checked. Full `npx playwright test` not run (no browsers on the user's machine).
+- Unit: 118 tests, 110 pass. The same 8 pre-existing failures as baseline (fonts x3, hint dots x3, nat2.ukraine facts, no-hardcoded-text).
+- Git: Task.md was untracked on origin/main, so the R01 start commit adds it to this branch. TASKS.md deletion is still an uncommitted working-tree change (R09). Stale `.git/stale-HEAD-lock-r01` and git lock files need deleting by Andrew.
+**Tests:** unit assertion that every `data-i18n*` key in `index.html` exists in strings (add to strings test); smoke e2e checks card text.
+**Out of scope:** making Nature playable (R02).
+
+### R02 — Wire Nature gameplay  [P0·M·dep R01]
+**Context:** `js/game.js` ~l.62 `MODE = (mode==="en") ? "en" : "math"`, so `nature` plays Math. `js/ui/game.js newQuestion()` has no nature branch; 11 nature skills never called.
+**Files:** `js/game.js`, `js/ui/game.js`, `index.html` (game screen choice container), `css/main.css`.
+**Steps:** Generalise mode handling so a subject id (`math|ukr|nature|en`) maps to skill-id prefixes (`math.*`, `ukr.*`, `nat0.*`/`nat2.*`, `eng.*` — confirm real prefixes in registry). Add a generic **choice renderer** (text and/or image options, big tiles) reused by English and Nature (and later Ukrainian); keep math keypad path. Wrong answer: gentle retry, no penalty. Correct: existing catch flow. Make `no-repeat.js` work for non-math items (use `item.key`, no `parseInt` on text) and bound the re-roll loop.
+**AC:** [ ] Nature playable end-to-end in grade 0 and grade 2 with questions from the matching skills. [ ] Correct answer catches a Pokémon, collection saves. [ ] No console errors. [ ] English and Math behave as before. [ ] No-repeat does not throw on nature items.
+**Tests:** unit for mode->skill mapping and no-repeat with choice items; e2e starts Nature in both grades and answers one question.
+**Out of scope:** loading nature data/fixing skill internals (R03) — if skills return empty items before R03 lands, coordinate: R03 may be done right after; note outcome.
+
+### R03 — Load nature data, fix nature skills, delete leftovers  [P0·M·dep R02]
+**Context:** `js/data/nat*-data.js` and `natural-animals-data-final.js` not loaded; skills fall back to empty stubs (`options: []`). `window.PlantData` shared and overwritten by several data files; `nat2-ukraine.js` reads typo `PlantData.ugrainefacts`; `nat0-animals.js` uses undefined `NATURAL_ANIMALS_DATA`; `nat0-body.js` reads `PlantData.plantParts`. Code looks generated (duplicate IIFEs, stub English text).
+**Files:** `index.html` (script tags, data before skills), `js/skills/nat*.js`, `js/data/nat*-data.js`, tests; delete `js/skills/nature-skill-file-final.js`, `js/data/natural-animals-data-final.js`, `tests/unit/nature-tests-final.js` (after confirming not referenced).
+**Steps:** One namespace per data file (e.g. `PM.data.nat0Body`), update each skill to its own namespace; fix typo; remove undefined globals; ensure every skill returns a valid item with non-empty options containing the answer, Ukrainian text from data/strings. Add a test that calls `generate` 200x per skill with seeds and validates via registry.
+**AC:** [ ] All 11 nature skills generate valid items (200 seeded runs each). [ ] No console errors on load. [ ] Leftover files removed. [ ] Facts in data checked for correctness; doubtful ones listed in Notes for Andrew.
+**Out of scope:** adding new nature content.
+
+### R04 — Green tests & CI  [P0·S·no deps]
+**Context:** baseline 8 failing unit tests; `npm run test:unit` = `node --test tests/unit` fails on Node 22.
+**Files:** `package.json`, `tests/unit/*`, `docs/T23-instructions.md`, possibly data files.
+**Steps:** Use `node --test "tests/unit/*.test.js"` (works on Node 20/22). For font tests: either add self-hosted Andika woff2 + OFL license under `fonts/` per `docs/T23-instructions.md` (preferred: self-hosting is privacy-friendly; check `css/main.css` @font-face) or, if fonts cannot be downloaded, mark the 3 tests as pending with a TODO referencing this task. Fix hint-dot/facts/no-hardcoded-text failures by fixing the data/code, not the assertion (unless the assertion is wrong; justify). Confirm CI workflow passes (cannot run GitHub from here; reason about it).
+**AC:** [ ] `npm run test:unit` passes on Node 20 and 22. [ ] 0 failing unit tests (pending allowed only for fonts if download impossible, documented). [ ] CI file unchanged unless needed.
+
+### R05 — Reachable settings, sound off by default  [P0·S·no deps]
+**Context:** no settings button found in `index.html`; `js/core/00-pm.js` builds a settings UI and `js/core/settings.js` holds settings; sound default currently on.
+**Files:** `index.html`, `js/core/settings.js`, `js/core/00-pm.js`, `js/features/sound.js`, `css/main.css`, `js/core/strings.js` (block `// R05`).
+**Steps:** Verify in browser how settings open (if at all). Add a clear ⚙ button on menu and game screens (large, aria-label from strings). Toggles: sound, voice, hints, animations (+ respects `prefers-reduced-motion` as default for animations). **Defaults: sound OFF, voice OFF.** Persist via store.
+**AC:** [ ] Settings reachable from menu and game. [ ] 4 toggles work and persist after reload. [ ] Fresh profile has sound off. [ ] Settings test updated. [ ] Existing users: do not silently turn sound on.
+
+### R06 — Fix 404.html  [P0·S·no deps]
+**Files:** `404.html`. **AC:** [ ] Correct Ukrainian text (audit saw "Моливо"/"Доку" typos), [ ] link uses relative path that works at `/game5-7/`, [ ] no external requests. Keep it static; hardcoded text allowed here only if the test excludes it, otherwise follow strings rule.
+
+### R07 — E2E regression: every subject playable  [P0·S·deps R02, R08 (Ukrainian optional if not yet done: skip it with a note)]
+**Files:** `tests/e2e/*`. **AC:** [ ] For grade 0 and 2: menu shows Math, Nature, English (and Ukrainian once R08 DONE); [ ] each starts and shows a question; [ ] answering correctly catches; [ ] no console errors; [ ] zero requests to non-same-origin hosts (once S01 done; before that, allow sprite host explicitly).
+
+### R08 — Ukrainian-language subject  [P0·L·dep R02]
+**Context:** missing completely. Old tracker section "D-Ukrainian language" never done.
+**Files:** new `js/skills/ukr-*.js`, `js/data/ukr-*.js`, `tests/unit/ukr-*.test.js`, `index.html` (card + scripts), `js/core/strings.js` (block `// R08`).
+**Content (verify against NUS programme; list assumptions):**
+- Grade 0: recognise letters (upper/lower), first sound of a picture word, vowel vs consonant, syllable count by clapping/tiles, simple word-picture matching.
+- Grade 2: vowels/consonants, hard/soft, syllables and stress (choose stressed vowel), word endings/gender, simple spelling choice (е/и, і/и basics only if confident), sentences (capital letter, end mark).
+**Steps:** follow the skill contract; choice/tile questions (no typing for grade 0); use picture emoji; each skill >=20 distinct items, hints optional. Keep items strictly correct; omit anything uncertain and list it in Notes.
+**AC:** [ ] 4+ skills for grade 0 and 4+ for grade 2 registered and playable. [ ] 200 seeded generate runs valid. [ ] Menu card visible both grades. [ ] **Status ends at READY FOR REVIEW** with a review checklist of all items (table: prompt, answer, rule) in Notes for Andrew.
+
+### R09 — Repo hygiene & README  [P0·S·deps R03, R04]
+**Files:** `README.md`, `.gitignore`, `_archive/`, `TASKS.md` (deleted in working tree), `test-results/`.
+**Steps:** `git rm -r --cached _archive` (move useful skills to a local note outside the repo or delete; ask Andrew only if unsure), commit the `TASKS.md` deletion (superseded by this file; old content in git history), update README layout/links/test commands/Pages URL, point README to `Task.md`.
+**AC:** [ ] README accurate. [ ] `git ls-files` free of `.DS_Store`, `.obsidian`, `test-results`. [ ] No secrets.
+
+### E04 — Per-kid profiles + migration  [P1·M·dep R02]
+**Decision:** per kid, local only. **Do this early; other engagement tasks depend on the schema.**
+**Context:** progress keyed per grade (`pokemath_profile_g0/_g2`).
+**Files:** `js/core/store.js` (or `00-pm.js` — resolve which store is live first), `js/game.js`, new `js/ui/profiles.js`, `index.html`, `css/main.css`, strings block `// E04`.
+**Design (minimal):** `pokemath_profiles` = `{version:1, order:[id..], active:id}`; `pokemath_p_<id>` = `{name, avatar(emoji/Pokémon id), grade:0|2, collection, stats, settingsOverride?}`. Start screen: pick kid card (big avatar + name) or "+ новий гравець" (name via simple input, max 12 chars, sanitised, grade choice). Profile switcher reachable but not in the way. Max 4 profiles.
+**Migration:** on first load, if `pokemath_profile_g0/g2` exist, create profiles "Гравець 0 клас" / "Гравець 2 клас" with their data; keep old keys untouched (rollback), mark migrated flag.
+**AC:** [ ] Two kids of the same grade have separate collections. [ ] Existing progress preserved. [ ] Names are rendered with `textContent` (no innerHTML). [ ] Unit tests for create/switch/migrate/corrupt data. [ ] e2e: create two kids, catch in one, other unchanged.
+
+### S01 — Self-host sprites, zero third-party requests  [P1·M·dep R02]
+**Context:** sprites hot-linked from `raw.githubusercontent.com/PokeAPI/sprites/...` (`js/data/pokemon.js`); child IP leaks. Andrew decided to keep official sprites.
+**Steps:** download only the sprites actually used by the collection (check `pokemon.js` list), store under `assets/sprites/<id>.png` (or webp), update URLs, keep a fallback emoji/placeholder on load error, note source and licence in `assets/sprites/README.md` (sprites are © Nintendo/Game Freak; non-commercial fan use). Keep total size reasonable (<3 MB; resize if needed).
+**AC:** [ ] No request to any other origin (e2e `page.on('request')` assertion). [ ] Collection art unchanged visually. [ ] Works offline after load.
+**Note:** do the download step with network access; if blocked, report BLOCKED with the exact list of needed files.
+
+### S02 — Meta CSP, no inline handlers  [P1·S·dep S01]
+**Steps:** remove inline `onerror=` (`catalog.js`) and inline styles/scripts as needed; add `<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">` plus `<meta name="referrer" content="no-referrer">`. (Meta CSP cannot do `frame-ancestors`; accept.) Replace inline `style="display:none"` by CSS classes if the policy requires it.
+**AC:** [ ] No CSP violations in console across all screens. [ ] e2e covers menu, game, catalog, settings.
+
+### S03 — Unofficial-fan notice + privacy note  [P1·S·dep R01]
+**Steps:** footer/About screen (Ukrainian, via strings): unofficial non-commercial fan project, not affiliated with or endorsed by Nintendo, Game Freak or The Pokémon Company; Pokémon names/images belong to their owners; no data collected, progress stays on this device. Link from menu; also add to README. No ads/donations/monetisation ever (IP risk).
+**AC:** [ ] Notice reachable in 1 tap from menu. [ ] README matches.
+
+### S04 — CI hardening  [P1·S·dep R04]
+**Steps:** add `permissions: contents: read` to `.github/workflows/test.yml`; pin actions by commit SHA (look up SHAs from the official repos' tags, don't invent); optional `.github/dependabot.yml` for npm and actions. **AC:** [ ] Workflow syntax valid (`python -c "import yaml"` or actionlint if present). [ ] No secrets in workflow. Note: branch protection on `main` must be set by Andrew in GitHub settings; list instructions in Notes.
+
+### S05 — Validate stored data  [P1·S·dep E04]
+**Steps:** schema-check every localStorage object on load (types, ranges, known Pokémon ids, string length caps); on corruption, back up raw string under `pokemath_corrupt_<ts>` (cap 1 backup) and reset that profile safely; never throw. **AC:** [ ] Unit tests with garbage/oversized/wrong-type inputs. [ ] Game still starts with poisoned storage (e2e).
+
+### S06 — Confirm Pages URL  [P1·S·no deps]
+**Steps:** check `https://asklyar.github.io/game5-7/` responds (fetch only) and that paths (`/game5-7/` base) work, README/404 use correct URL. **AC:** [ ] URL documented in section 1 and README. If it does not load, report instead of guessing.
+
+### E01 — Daily session + "до завтра"  [P1·M·deps R02, E04]
+**Design:** "Грати" starts a session of 8 questions (setting: 6/8/10), mixed across subjects of the kid's grade (or the subject picked); progress bar as dots (not a timer); after the last question: catch-reveal screen (the Pokémon earned, count of correct), then "До завтра!" screen with buttons "Ще раз" (optional) and "Вихід". Wrong answers just move on after a retry, session length is fixed regardless; the kid always catches something (no zero-reward sessions).
+**AC:** [ ] Session always ends; [ ] no failure state; [ ] stats saved per profile (sessions, date, correct per subject); [ ] unit tests for session builder (balance across subjects, no repeats); [ ] e2e full session.
+
+### E02 — Pokédex silhouettes, evolution, daily badge  [P1·M·dep E01]
+**Design:** catalog shows uncaught as dark silhouettes with "?"; each finished session today gives one daily badge on the home screen (visible sticker/medal, resets visually each day but history kept); evolution stage tied to number of correct answers (check existing `stage` data in `pokemon.js`). **AC:** [ ] silhouettes, [ ] badge persists per profile/day (local date), [ ] tests for date logic incl. midnight and timezone (use local date).
+
+### E03 — Gentle weekly streak  [P1·S·deps E01, E04]
+**Design:** "Цього тижня: N з 7 днів" as 7 dots; weekly goal 4; one free "pause day" per week auto-applied; no counter reset to zero ever, no "you lost" text; a missed day shows nothing negative. **AC:** [ ] pure function with tests (week boundaries Monday-start, DST), [ ] no negative copy (review strings).
+
+### E05 — Spaced review (Leitner-lite)  [P2·M·dep E04]
+**Design:** per profile per item key: box 1-3; wrong -> box 1 (return within the same/next session), right -> next box (return after 1/3/7 days); session builder mixes ~30% due items. Evidence is from adult studies; keep it simple. **AC:** [ ] deterministic unit tests with injected clock; [ ] storage size bounded (cap items per profile, drop oldest); [ ] parent can see weak topics (feeds E07).
+
+### E06 — Audio prompts + TTS fallback  [P2·M·dep R05]
+**Design:** play button on each question; first try pre-recorded Ukrainian audio `assets/audio/<key>.mp3` if present, else Web Speech `uk-UA` if a matching voice exists, else hide the button (visible "no voice" state in settings). Voice OFF by default. Availability of uk-UA voices is unverified across devices; test on Andrew's tablet(s). Recording audio is a content task for Andrew (list needed phrases first). **AC:** [ ] feature detection never throws; [ ] respects voice toggle; [ ] list of top-N phrases to record exported to Notes.
+
+### E07 — Parent area + JSON backup  [P2·M·dep E04]
+**Design:** hold-for-3-seconds gate (not security, just kid-proofing) -> weekly summary per kid (days played, correct %, per subject, weak topics from E05), settings, **Export** (download JSON of all profiles) and **Import** (validate with S05 schema before applying; confirm dialog in-page, no `alert`). **AC:** [ ] round-trip test export->import; [ ] malicious/oversized file rejected; [ ] no data leaves device.
+
+### E08 — PWA / offline  [P2·M·dep S01]
+**Design:** `manifest.webmanifest` (name, icons, `display: standalone`, `lang: uk`), `sw.js` cache-first for same-origin assets with versioned cache name and cleanup; must work under `/game5-7/` scope; update flow without breaking kids' progress. **AC:** [ ] installable; [ ] offline after first load (e2e `context.setOffline`); [ ] cache bump documented in section 4.
+
+### E09 — No-fail mini-game  [P3·M·dep E01]
+**Design:** optional ~20s tap-to-catch bonus between rounds; no fail state, can be skipped, disabled with animations off. **AC:** [ ] skip always visible; [ ] reduced-motion variant.
+
+### E10 — Math content review vs NUS  [P2·M·dep R02]
+**Scope:** compare existing math skills (add20, addsub60, times10) with NUS grade 0/2 expectations (find sources; do not invent). Output: gap list + proposed skills (word problems, compare numbers, shapes, measurements, time/clock, money). **AC:** [ ] gap table with sources; [ ] new tasks appended as `E10a...` blocks (do not implement).
+
+---
+## 8. Open questions (Andrew)
+- Branch/merge preference: agents push branch `<id>-<slug>`; you merge via GitHub PR (default assumed).
+- Number of Pokémon and art scope for Pokédex growth (E02).
+- Audio: will you record Ukrainian prompts (E06) or prefer TTS only?
+
+## 9. Progress log (append-only, newest last; one line per agent)
+- 2026-12-03: Audit + research done; Task.md written. Decisions 1-4 recorded. No code changed.
+- 2026-12-03: R01 (Nature menu cards) implemented on branch r01-nature-menu, db6c6eb. READY FOR REVIEW (Ukrainian copy). Push: see final report.
+
+## Appendix A — Research sources
+Common Sense Media (Khan Academy Kids, Duolingo ABC, Prodigy); Android Central (Pokémon Smile); kmu.gov.ua ("Вивчаю - не чекаю"); arXiv 2512.17819 (dark patterns in kids' apps); deceptive.design "evil bird" article; PMC10950551 (spacing effect); NN/g "Children's UX: physical development"; readium.org Web Speech notes; FRA GDPR child consent; LevelUp (Pokémon Company fan projects). Not verified: COPPA/Ukrainian law, official Pokémon fan policy, uk-UA TTS availability.
