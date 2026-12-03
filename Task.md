@@ -105,6 +105,7 @@ Statuses: `TODO`, `DOING`, `BLOCKED`, `PARTIAL`, `READY FOR REVIEW` (needs Andre
 | E01 | Daily session (8-10 questions) + "до завтра" | P1 | M | R02, E04 | S-tasks | TODO |
 | E02 | Pokédex silhouettes, evolution, daily badge | P1 | M | E01 | E03 | TODO |
 | E03 | Gentle weekly streak | P1 | S | E01, E04 | E02 | TODO |
+| E11 | Caught-Pokémon strip on menu and game | P1 | S | E04, R02 | E02, E03 | TODO |
 | E05 | Spaced review (Leitner-lite) | P2 | M | E04 | E06 | TODO |
 | E06 | Audio prompts + TTS fallback | P2 | M | R05 | E05 | TODO |
 | E07 | Parent area + JSON backup | P2 | M | E04 | E06 | TODO |
@@ -268,11 +269,39 @@ Template fields: **Context / Files / Steps / AC / Tests / Out of scope / Notes**
 ### E10 — Math content review vs NUS  [P2·M·dep R02]
 **Scope:** compare existing math skills (add20, addsub60, times10) with NUS grade 0/2 expectations (find sources; do not invent). Output: gap list + proposed skills (word problems, compare numbers, shapes, measurements, time/clock, money). **AC:** [ ] gap table with sources; [ ] new tasks appended as `E10a...` blocks (do not implement).
 
+### E11 — Caught-Pokémon strip on menu and game  [P1·S·deps E04, R02]
+**Context:** kids want to see the Pokémon they already caught at all times, not only in the Pokédex. A small row of caught Pokémon icons stays visible on the main menu and during play, so every new catch visibly adds to the row.
+**Decision (assumed, Andrew may change):** placement = bottom-left corner, one horizontal row of icons in catch order (oldest first, new ones appended at the end), wrapping to a new row when full. Not a vertical column.
+**Files:** `index.html` (strip container on menu and game screens), `js/ui/strip.js` (new, render only), `js/ui/game.js` and the menu code (call the renderer on show and after each catch), `css/main.css`, `js/core/strings.js` (block `// E11`), `tests/unit/strip.test.js`, `tests/e2e/strip.spec.js`.
+**Steps:**
+1. Pure function `PM.strip.model(collection, catalog)` returns the ordered list of caught Pokémon (ids that exist in `js/data/pokemon.js`; unknown or duplicate ids dropped). Unit-test it.
+2. Renderer builds icons with `createElement` and `textContent` only (no `innerHTML`). Each icon is the same sprite the Pokédex uses, about 48 px CSS, with `aria-label` = Pokémon name from data. Icons are decorative: not tappable in this task.
+3. Strip is fixed to the bottom-left of the menu and game screens. It must never cover the question, the answer tiles, the keypad or the 💡 / ⚙ buttons. Reserve space in the layout (padding on the content area) rather than overlapping.
+4. Empty state (no catches yet): a single gentle Ukrainian line from strings, e.g. a prompt to catch the first Pokémon. No negative text.
+5. Newly caught icon: short pop-in animation; no animation when the animations setting is off or `prefers-reduced-motion` is set.
+6. Strip data is per active kid profile (E04). Switching kids re-renders the strip.
+7. Wraps; no horizontal scroll at 360 px width. If more than 30 icons, the row keeps wrapping and the strip scrolls vertically inside its own box (max height ~ 30% of the screen); open question for Andrew on the cap.
+**AC:**
+- [ ] Caught Pokémon appear in the strip on the menu and on the game screen, in catch order.
+- [ ] A new catch adds exactly one icon at the end, without a page reload.
+- [ ] Strip never overlaps answer tiles, keypad, 💡 or ⚙ at 360×640 and 768×1024 (checked by screenshot).
+- [ ] Two kids on the same device see their own strips (depends on E04).
+- [ ] No `innerHTML` used; names rendered with `textContent`.
+- [ ] Animation respects the animations setting and reduced motion.
+- [ ] No new third-party requests (sprites come from the same source as the Pokédex; if S01 is not DONE, the strip inherits that open item and must not add a new host).
+**Tests:**
+- Unit: model order, duplicates, unknown ids, empty collection, cap/overflow count.
+- E2E: catch one Pokémon, icon appears on menu and in game; reload keeps it; with two profiles each strip is separate; no console errors.
+- Visual: screenshot at 360×640 on menu and game, checked by eye (no overlap).
+**Out of scope:** tapping an icon to open the Pokémon card; Pokédex silhouettes (E02); daily badge (E02); changing the Pokédex layout.
+**Notes for next agents:** this is a requirement added on 2026-12-03 by Andrew; the placement and the cap are assumptions (see Open questions). Do not start until E04 is DONE on `origin/main`.
+
 ---
 ## 8. Open questions (Andrew)
 - Branch/merge preference: agents push branch `<id>-<slug>`; you merge via GitHub PR (default assumed).
 - Number of Pokémon and art scope for Pokédex growth (E02).
 - Audio: will you record Ukrainian prompts (E06) or prefer TTS only?
+- E11: strip placement assumed bottom-left as one wrapping row in catch order. OK, or prefer a column? Cap on visible icons (currently none, scroll after ~30)?
 
 ## 9. Progress log (append-only, newest last; one line per agent)
 - 2026-12-03: Audit + research done; Task.md written. Decisions 1-4 recorded. No code changed.
@@ -285,6 +314,7 @@ Template fields: **Context / Files / Steps / AC / Tests / Out of scope / Notes**
 - 2026-12-03: R07 DONE on branch r04-r09-batch: e2e for 2 grades × 4 subjects; cloud run 16 passed, 4 skipped placeholder.
 - 2026-12-03: R08 READY FOR REVIEW on branch r04-r09-batch: 4 grade-0 and 5 grade-2 Ukrainian skills, review table in docs/R08-ukr-review.md.
 - 2026-12-03: R09 DONE on branch r04-r09-batch: _archive and TASKS.md removed, README rewritten, junk untracked.
+- 2026-12-03: E11 (caught-Pokémon strip, bottom-left row on menu and game) added as a new requirement, TODO, deps E04 + R02. Branch e11-pokemon-strip from origin/main. No code changed.
 
 ## Appendix A — Research sources
 Common Sense Media (Khan Academy Kids, Duolingo ABC, Prodigy); Android Central (Pokémon Smile); kmu.gov.ua ("Вивчаю - не чекаю"); arXiv 2512.17819 (dark patterns in kids' apps); deceptive.design "evil bird" article; PMC10950551 (spacing effect); NN/g "Children's UX: physical development"; readium.org Web Speech notes; FRA GDPR child consent; LevelUp (Pokémon Company fan projects). Not verified: COPPA/Ukrainian law, official Pokémon fan policy, uk-UA TTS availability.
