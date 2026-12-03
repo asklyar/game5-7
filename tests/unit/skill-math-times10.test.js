@@ -26,6 +26,18 @@ function parse(text) {
   return { a, b, expected, text };
 }
 
+// R10: every choice question shows exactly 4 different numbers, the answer among them.
+function assertFourNumberOptions(item, min, max) {
+  assert.strictEqual(item.options.length, 4, 'exactly 4 options');
+  const labels = item.options.map((o) => o.label);
+  assert.strictEqual(new Set(labels).size, 4, 'options are different');
+  assert.ok(labels.includes(item.answer), 'answer is one of the options');
+  for (const l of labels) {
+    const n = Number(l);
+    assert.ok(Number.isInteger(n) && n >= min && n <= max, 'option in range: ' + l);
+  }
+}
+
 test('math.times10: registered as a grade-2 math skill', () => {
   const PM = load('?seed=1');
   const skill = PM.skills.get('math.times10');
@@ -42,14 +54,14 @@ test('math.times10: 500 seeded questions validate, stay in 1..100, correct multi
     const item = PM.skills.next('math.times10', { tier: 0 });
 
     assert.strictEqual(PM.skills.validate(item), item);
-    assert.strictEqual(item.input, 'keypad');
-    assert.strictEqual(item.options, null);
+    assert.strictEqual(item.input, 'choice');
+    assertFourNumberOptions(item, 1, 100);
     assert.strictEqual(typeof item.key, 'string');
     assert.ok(item.key.length > 0, 'key is a non-empty string');
 
     const q = parse(item.prompt.text);
 
-    assert.strictEqual(item.answer, q.expected, 'answer matches a * b');
+    assert.strictEqual(Number(item.answer), q.expected, 'answer matches a * b');
     assert.ok(q.a >= 1 && q.a <= 10 && q.b >= 1 && q.b <= 10, 'operands in 1..10: ' + q.text);
     assert.ok(item.answer >= 1 && item.answer <= 100, 'answer in 1..100: ' + q.text + ' -> ' + item.answer);
   }

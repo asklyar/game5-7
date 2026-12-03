@@ -57,22 +57,18 @@
         <h2 class="col-title" data-i18n="menu.grade0"></h2>
         <div class="level-card">
           <h2 data-i18n="menu.math"></h2>
-          <div class="desc" data-i18n-html="menu.math0.desc"><br></div>
           <button class="btn green" data-testid="start-math-5" data-action="start" data-arg="5,math" data-i18n="menu.play"></button>
         </div>
         <div class="level-card">
           <h2 data-i18n="menu.ukr">📝 Ukrainian</h2>
-          <div class="desc" data-i18n-html="menu.ukr0.desc"><br></div>
           <button class="btn green" data-testid="start-ukr-5" data-action="start" data-arg="5,ukr" data-i18n="menu.play"></button>
         </div>
         <div class="level-card">
           <h2 data-i18n="menu.eng">🔤 English</h2>
-          <div class="desc" data-i18n-html="menu.eng0.desc"><br></div>
           <button class="btn green" data-testid="start-en-5" data-action="start" data-arg="5,en" data-i18n="menu.play"></button>
         </div>
         <div class="level-card">
           <h2 data-i18n="menu.nature">🌿 Nature</h2>
-          <div class="desc" data-i18n-html="menu.nature0.desc"><br></div>
           <button class="btn green" data-testid="start-nature-5" data-action="start" data-arg="5,nature" data-i18n="menu.play"></button>
         </div>
       </div>
@@ -80,22 +76,18 @@
         <h2 class="col-title" data-i18n="menu.grade2"></h2>
         <div class="level-card">
           <h2 data-i18n="menu.math"></h2>
-          <div class="desc" data-i18n-html="menu.math2.desc"><br></div>
           <button class="btn blue" data-testid="start-math-7" data-action="start" data-arg="7,math" data-i18n="menu.play"></button>
         </div>
         <div class="level-card">
           <h2 data-i18n="menu.ukr">📝 Ukrainian</h2>
-          <div class="desc" data-i18n-html="menu.ukr2.desc"><br></div>
           <button class="btn blue" data-testid="start-ukr-7" data-action="start" data-arg="7,ukr" data-i18n="menu.play"></button>
         </div>
         <div class="level-card">
           <h2 data-i18n="menu.eng">🔤 English</h2>
-          <div class="desc" data-i18n-html="menu.eng2.desc"><br></div>
           <button class="btn blue" data-testid="start-en-7" data-action="start" data-arg="7,en" data-i18n="menu.play"></button>
         </div>
         <div class="level-card">
           <h2 data-i18n="menu.nature">🌿 Nature</h2>
-          <div class="desc" data-i18n-html="menu.nature2.desc"><br></div>
           <button class="btn blue" data-testid="start-nature-7" data-action="start" data-arg="7,nature" data-i18n="menu.play"></button>
         </div>
       </div>
@@ -122,32 +114,15 @@
     <div class="caught-strip" id="caughtStripGame" role="group"></div>
 
     <div class="question-box">
-      <div class="question-label" data-i18n="game.question.math"></div>
       <div class="question-emoji" id="questionEmoji" aria-hidden="true" style="display:none;"></div>
       <div class="question" id="question">2 + 3 = ?</div>
-      <div class="answer-area empty" id="answerArea">?</div>
       <div class="feedback" id="feedback"></div>
     </div>
 
-    <div class="keypad" id="keypad">
-      <button class="key" data-action="press-key" data-arg="7">7</button>
-      <button class="key" data-action="press-key" data-arg="8">8</button>
-      <button class="key" data-action="press-key" data-arg="9">9</button>
-      <button class="key del" data-action="delete-key">⌫</button>
-      <button class="key" data-action="press-key" data-arg="4">4</button>
-      <button class="key" data-action="press-key" data-arg="5">5</button>
-      <button class="key" data-action="press-key" data-arg="6">6</button>
-      <button class="key clear" data-action="clear-key">C</button>
-      <button class="key" data-action="press-key" data-arg="1">1</button>
-      <button class="key" data-action="press-key" data-arg="2">2</button>
-      <button class="key" data-action="press-key" data-arg="3">3</button>
-      <button class="key check" data-action="check-answer">✓</button>
-      <button class="key wide" style="grid-column: span 4;" data-action="press-key" data-arg="0">0</button>
-    </div>
 
     <div class="english-area" id="englishArea" style="display:none;">
       <div class="hint-row">
-        <button class="btn small" id="hintBtn" data-action="show-hint" data-i18n="hint.button" style="display:none;"></button>
+        <button class="btn small hint-btn" id="hintBtn" data-action="show-hint" data-i18n="hint.button" style="display:none;"></button>
       </div>
       <div class="hint-text" id="hintText" style="display:none;"></div>
       <div class="en-options" id="enOptions"></div>

@@ -7,8 +7,7 @@ var EN_WORDS_7 = PM.data.words.grade2.map(function(w){ return [w.uk, w.en]; });
 /* ============ STATE ============ */
 var LEVEL = 5;
 var MODE = "math";       // "math", "en", "nature" or "ukr"
-var question = null;     // math: {text, correct}   en: {uk, en, options:[...]}
-var inputStr = "";
+var question = null;     // choice: {key, answer}   en: {uk, en, options:[...]}
 var score = 0;
 var caught = 0;
 // collection: id -> current stage index (0-based). -1 / undefined = not caught
@@ -115,15 +114,6 @@ function updateStats(){
   document.getElementById("caughtCount").textContent = caught;
 }
 
-/* ============ KEYBOARD SUPPORT (for desktop, math mode only) ============ */
-document.addEventListener("keydown", function(e){
-  if (MODE !== "math") return;
-  if (!document.getElementById("game").classList.contains("active")) return;
-  if (e.key >= "0" && e.key <= "9") pressKey(e.key);
-  else if (e.key === "Backspace") delKey();
-  else if (e.key === "Enter") checkAnswer();
-  else if (e.key === "Escape") clearKey();
-});
 
 
 /* ============ ACTION DELEGATION (T09) ============ */
@@ -133,10 +123,6 @@ document.addEventListener("keydown", function(e){
       var parts = (el.getAttribute("data-arg") || "").split(",");
       startGame(Number(parts[0]), parts[1]);
     },
-    "press-key": function(el){ pressKey(el.getAttribute("data-arg")); },
-    "delete-key": function(){ delKey(); },
-    "clear-key": function(){ clearKey(); },
-    "check-answer": function(){ checkAnswer(); },
     "go-menu": function(){ goMenu(); },
     "open-catalog": function(){ openCatalog(); },
     "toggle-theme": function(){ toggleTheme(); },

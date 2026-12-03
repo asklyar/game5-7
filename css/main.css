@@ -63,7 +63,6 @@
     box-shadow: 0 6px 0 rgba(0,0,0,.15);
   }
   .level-card h2 { font-size: 30px; margin: 4px; }
-  .level-card .desc { font-size: 20px; margin: 10px auto 16px; min-height: 56px; text-align: left; max-width: 520px; }
 
   /* Game screen */
   .topbar {
@@ -77,45 +76,18 @@
     background: #fff; border: 4px solid #2b2b2b; border-radius: 22px;
     padding: 24px; text-align: center; box-shadow: 0 6px 0 rgba(0,0,0,.15);
   }
-  .question-label { font-size: 22px; color: #666; }
   .question { font-size: 64px; font-weight: bold; margin: 10px 0; letter-spacing: 2px; }
   .question-emoji { font-size: 96px; line-height: 1.1; margin: 6px 0 0; }
   .hint-row { text-align: center; margin-top: 12px; }
-  .hint-text { font-size: 24px; text-align: center; background: #fffbe6; border: 3px solid #2b2b2b;
-    border-radius: 16px; padding: 10px 14px; max-width: 520px; margin: 12px auto 0; }
-
-  .answer-area {
-    margin: 16px auto; min-width: 220px;
-    background: #fffbe6; border: 3px solid #2b2b2b; border-radius: 16px;
-    padding: 12px; font-size: 52px; font-weight: bold; min-height: 70px;
-    text-align: center; color: #333;
+  /* Hint (R10): yellow with dark text in every theme, so it reads on night mode too. */
+  .hint-btn, body .hint-btn, body.night .hint-btn {
+    background: #ffe14d; color: #2b2b2b; border: 3px solid #2b2b2b; font-weight: bold;
   }
-  .answer-area.empty { color: #bbb; }
-
-  /* Keypad */
-  .keypad {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 12px;
-    margin: 14px auto;
-    max-width: 520px;
+  .hint-text, body .hint-text, body.night .hint-text {
+    font-size: 24px; font-weight: bold; text-align: center;
+    background: #ffe14d; color: #2b2b2b; border: 3px solid #2b2b2b;
+    border-radius: 16px; padding: 10px 14px; max-width: 520px; margin: 12px auto 0;
   }
-  .key {
-    font-family: inherit;
-    font-size: 34px; font-weight: bold;
-    padding: 22px 0;
-    border: 3px solid #2b2b2b;
-    border-radius: 16px;
-    background: #fff;
-    cursor: pointer;
-    box-shadow: 0 5px 0 #2b2b2b;
-    transition: transform .05s, box-shadow .05s;
-  }
-  .key:active { transform: translateY(5px); box-shadow: 0 0 0 #2b2b2b; }
-  .key.wide { grid-column: span 1; }
-  .key.check { background: #7ed957; }
-  .key.del   { background: #ff9f68; }
-  .key.clear { background: #ff6b6b; color:#fff; }
 
   .feedback { text-align: center; font-size: 28px; font-weight: bold; min-height: 36px; margin-top: 8px; }
   .feedback.good { color: #2e8b2e; }
@@ -245,8 +217,6 @@
   body.night .level-card,
   body.night .topbar,
   body.night .question-box,
-  body.night .answer-area,
-  body.night .key,
   body.night .en-option,
   body.night .catalog-head,
   body.night .poke-card,
@@ -256,14 +226,11 @@
     color: #f0f0f0;
     box-shadow: 0 5px 0 #0a1224;
   }
-  body.night .key,
   body.night .en-option { box-shadow: 0 5px 0 #0a1224; }
   body.night .level-card h2,
   body.night .col-title { color: #9fd0ff; }
   body.night .btn { box-shadow: 0 5px 0 #0a1224; }
   body.night .btn:hover { box-shadow: 0 3px 0 #0a1224; }
-  body.night .question-label { color: #aab; }
-  body.night .answer-area { background: #16203a; border-color: #0a1224; }
   body.night .evo-stage { background: #16203a; border-color: #3a4a6a; }
   body.night .evo-stage.done { background: #1c3a2a; border-color: #3a7a4a; }
   body.night .muted { color: #aab; }
