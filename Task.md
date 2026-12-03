@@ -104,7 +104,7 @@ Statuses: `TODO`, `DOING`, `BLOCKED`, `PARTIAL`, `READY FOR REVIEW` (needs Andre
 | S06 | Confirm Pages URL | P1 | S | - | all | TODO |
 | E01 | Daily session (8-10 questions) + "до завтра" | P1 | M | R02, E04 | S-tasks | DONE (2026-12-03, branch e01-daily-session, commit: see git log) |
 | E02 | Pokédex silhouettes, evolution, daily badge | P1 | M | E01 | E03 | TODO |
-| E03 | Gentle weekly streak | P1 | S | E01, E04 | E02 | TODO |
+| E03 | Gentle weekly streak | P1 | S | E01, E04 | E02 | DOING (2026-12-03) |
 | E11 | Caught-Pokémon strip on menu and game | P1 | S | E04, R02 | E02, E03 | DONE (2026-12-03, branch e11-pokemon-strip) |
 | E12 | Pokémon detail card from the strip | P1 | S | E11 | E02 | DONE (2026-12-03, branch e12-pokemon-detail; commit on that branch) |
 | E05 | Spaced review (Leitner-lite) | P2 | M | E04 | E06 | TODO |
@@ -261,6 +261,7 @@ Template fields: **Context / Files / Steps / AC / Tests / Out of scope / Notes**
 **Design:** catalog shows uncaught as dark silhouettes with "?"; each finished session today gives one daily badge on the home screen (visible sticker/medal, resets visually each day but history kept); evolution stage tied to number of correct answers (check existing `stage` data in `pokemon.js`). **AC:** [ ] silhouettes, [ ] badge persists per profile/day (local date), [ ] tests for date logic incl. midnight and timezone (use local date).
 
 ### E03 — Gentle weekly streak  [P1·S·deps E01, E04]
+**Status:** DOING (2026-12-03)
 **Design:** "Цього тижня: N з 7 днів" as 7 dots; weekly goal 4; one free "pause day" per week auto-applied; no counter reset to zero ever, no "you lost" text; a missed day shows nothing negative. **AC:** [ ] pure function with tests (week boundaries Monday-start, DST), [ ] no negative copy (review strings).
 
 ### E05 — Spaced review (Leitner-lite)  [P2·M·dep E04]
