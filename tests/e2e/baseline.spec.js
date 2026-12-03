@@ -2,6 +2,7 @@
 // These tests lock what `index.html` does today so later refactors (T04–T09)
 // can move code around without changing the child's experience.
 const { test, expect } = require('@playwright/test');
+const { openMenu, activeRecord } = require('./profiles-helper');
 
 // Parse "3 + 4 = ?" / "9 − 2 = ?" / "6 × 7 = ?" and evaluate it.
 function solveQuestion(text) {
@@ -42,7 +43,7 @@ async function answerMath(page, delta = 0) {
 
 test.describe('menu', () => {
   test('shows eight cards: math, Ukrainian, English and Nature for levels 5 and 7', async ({ page }) => {
-    await page.goto('/');
+    await openMenu(page);
 
     await expect(page.locator('#menu')).toBeVisible();
     await expect(page.locator('.level-card')).toHaveCount(8);
@@ -55,7 +56,7 @@ test.describe('menu', () => {
 
 test.describe('math', () => {
   test('level 5: correct answer shows praise', async ({ page }) => {
-    await page.goto('/');
+    await openMenu(page);
     await startGame(page, 'math', 5);
 
     const text = await readQuestion(page);
@@ -68,7 +69,7 @@ test.describe('math', () => {
   });
 
   test('level 5: wrong answer invites another try', async ({ page }) => {
-    await page.goto('/');
+    await openMenu(page);
     await startGame(page, 'math', 5);
 
     const correct = solveQuestion(await readQuestion(page));
@@ -81,7 +82,7 @@ test.describe('math', () => {
 
 test.describe('english', () => {
   test('level 5: choosing the right translation catches a Pokémon', async ({ page }) => {
-    await page.goto('/');
+    await openMenu(page);
     await startGame(page, 'en', 5);
 
     const shown = await readQuestion(page);
@@ -101,15 +102,15 @@ test.describe('english', () => {
 
 test.describe('persistence', () => {
   test('caught count survives a reload via localStorage', async ({ page }) => {
-    await page.goto('/');
+    await openMenu(page);
     await startGame(page, 'math', 5);
     await answerMath(page);
 
     await expect(page.locator('#overlay')).toHaveClass(/active/);
     await page.getByRole('button', { name: 'Далі!' }).click();
 
-    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('pokemath_profile_g0')));
-    expect(saved, 'pokemath_profile_g0 is written').not.toBeNull();
+    const saved = await activeRecord(page);
+    expect(saved, 'the active profile is written').not.toBeNull();
     expect(saved.caught).toBeGreaterThan(0);
     expect(Object.keys(saved.collection).length).toBeGreaterThan(0);
 

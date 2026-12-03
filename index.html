@@ -13,10 +13,43 @@
 <body>
 <div class="wrap">
 
+  <!-- ===== PROFILES (E04) ===== -->
+  <section id="profiles" class="screen">
+    <h1 data-i18n="profiles.title"></h1>
+    <div class="profile-cards" id="profileCards"></div>
+    <div class="row" id="profileAddRow">
+      <button class="btn green" id="profileAdd" type="button" data-i18n="profiles.add"></button>
+    </div>
+    <p class="center muted" id="profileFull" data-i18n="profiles.full" hidden></p>
+    <div class="profile-form" id="profileForm" hidden>
+      <h2 data-i18n="profiles.newTitle"></h2>
+      <label class="profile-label" for="profileName" data-i18n="profiles.nameLabel"></label>
+      <input class="profile-input" id="profileName" type="text" autocomplete="off" spellcheck="false">
+      <div class="profile-label" data-i18n="profiles.avatarLabel"></div>
+      <div class="avatar-grid" id="profileAvatars"></div>
+      <div class="profile-label" data-i18n="profiles.gradeLabel"></div>
+      <div class="row" id="profileGradeRow">
+        <button class="btn green" id="profileGrade0" type="button" aria-pressed="false" data-i18n="profiles.grade0"></button>
+        <button class="btn blue" id="profileGrade2" type="button" aria-pressed="false" data-i18n="profiles.grade2"></button>
+      </div>
+      <p class="profile-error" id="profileError" role="alert"></p>
+      <div class="row">
+        <button class="btn green" id="profileSave" type="button" data-i18n="profiles.save"></button>
+        <button class="btn" id="profileCancel" type="button" data-i18n="profiles.cancel"></button>
+      </div>
+    </div>
+    <div class="row" id="profileBackRow">
+      <button class="btn small" id="profileBack" type="button" data-i18n="game.menu"></button>
+    </div>
+  </section>
+
   <!-- ===== MENU ===== -->
   <section id="menu" class="screen active">
     <h1 data-i18n="app.title"></h1>
     <p class="center muted" data-i18n="app.description"></p>
+    <div class="row">
+      <button class="btn small" id="profileSwitch" type="button" data-testid="profile-switch" hidden></button>
+    </div>
     <div class="menu-columns">
       <div class="menu-col">
         <h2 class="col-title" data-i18n="menu.grade0"></h2>
@@ -152,6 +185,7 @@
 <script src="js/data/words-en.js"></script>
 <script src="js/core/00-pm.js"></script>
 <script src="js/core/store.js"></script>
+<script src="js/core/profiles.js"></script>
 <script src="js/core/rng.js"></script>
 <script src="js/core/settings.js"></script>
 <script src="js/core/strings.js"></script>
@@ -171,6 +205,7 @@
 <script src="js/game.js"></script>
 <script src="js/ui/game.js"></script>
 <script src="js/ui/catalog.js"></script>
+<script src="js/ui/profiles.js"></script>
 
 </body>
 </html>

@@ -3,6 +3,7 @@
 // expect a catch, and check there are no console errors and no third-party requests.
 // Allowed extra host: raw.githubusercontent.com (Pokémon sprites) until S01 self-hosts them.
 const { test, expect } = require('@playwright/test');
+const { openMenu } = require('./profiles-helper');
 
 const ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'raw.githubusercontent.com'];
 const SUBJECTS = ['math', 'ukr', 'en', 'nature'];
@@ -43,7 +44,7 @@ for (const level of GRADES) {
       page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
       page.on('request', (req) => hosts.add(new URL(req.url()).hostname));
 
-      await page.goto('/');
+      await openMenu(page);
       await page.getByTestId(`start-${mode}-${level}`).click();
       await expect(page.locator('#game')).toBeVisible();
 
