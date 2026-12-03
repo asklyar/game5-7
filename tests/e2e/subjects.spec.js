@@ -1,11 +1,11 @@
 // R07: every subject is playable for both grades (5 = grade 0, 7 = grade 2).
 // Each run: start the subject, check a question is shown, answer it correctly,
 // expect a catch, and check there are no console errors and no third-party requests.
-// Allowed extra host: raw.githubusercontent.com (Pokémon sprites) until S01 self-hosts them.
+// Zero third-party hosts: sprites are self-hosted (S01).
 const { test, expect } = require('@playwright/test');
 const { openMenu } = require('./profiles-helper');
 
-const ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'raw.githubusercontent.com'];
+const ALLOWED_HOSTS = ['localhost', '127.0.0.1'];
 const SUBJECTS = ['math', 'ukr', 'en', 'nature'];
 const GRADES = [5, 7];
 

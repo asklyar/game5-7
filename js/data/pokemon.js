@@ -4,7 +4,7 @@
    artwork from PokeAPI sprites. Higher stage => more stars. */
 window.PM = window.PM || {};
 PM.data = PM.data || {};
-var ART = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/";
+var ART = "assets/sprites/";
 
 PM.data.pokemon = [
   { id: "1", emoji: "🌿", stages:[ {name:"Бульбазавр",dex:1,emoji:"🌿",ability:"Переростання"},  {name:"Аівсавр",dex:2,emoji:"🌿",ability:"Переростання"},  {name:"Венозавр",dex:3,emoji:"🌿",ability:"Переростання"}] },
@@ -106,4 +106,4 @@ PM.data.pokemon = [
   { id: "99", emoji: "🔮", stages:[ {name:"Лужіа",dex:249,emoji:"🔮",ability:"Тиск"}] },
   { id: "100", emoji: "🔥", stages:[ {name:"Хо-о",dex:250,emoji:"🔥",ability:"Тиск"}] },
 ];
-PM.data.artUrl = function(dex){ return ART + dex + ".png"; };
+PM.data.artUrl = function(dex){ return ART + dex + ".webp"; };
