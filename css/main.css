@@ -275,15 +275,33 @@
   }
   .caught-strip .strip-empty { margin: 0; font-size: 18px; color: #666; padding: 4px 6px; }
   .strip-icon {
-    position: relative; width: 52px; height: 52px; flex: 0 0 auto;
-    display: inline-flex; align-items: center; justify-content: center;
+    position: relative; width: 64px; height: 64px; flex: 0 0 auto; padding: 0; margin: 0; font: inherit; color: inherit;
+    display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
     background: #fffbe6; border: 2px solid #2b2b2b; border-radius: 12px;
   }
-  .strip-icon .strip-img { width: 44px; height: 44px; object-fit: contain; image-rendering: pixelated; display: block; }
-  .strip-icon .strip-emoji { font-size: 30px; line-height: 1; }
+  .strip-icon:focus-visible { outline: 3px solid #ff7a18; outline-offset: 2px; }
+  .strip-icon .strip-img { width: 52px; height: 52px; object-fit: contain; image-rendering: pixelated; display: block; }
+  .strip-icon .strip-emoji { font-size: 34px; line-height: 1; }
   .strip-icon.strip-new { animation: strip-pop .45s ease; }
   @keyframes strip-pop { from { transform: scale(.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
   @media (prefers-reduced-motion: reduce) { .strip-icon.strip-new { animation: none; } }
   body.night .caught-strip { background: #1f2a44; border-color: #0a1224; }
   body.night .caught-strip .strip-empty { color: #aab; }
   body.night .strip-icon { background: #16203a; border-color: #0a1224; }
+
+  /* ===== POKÉMON DETAIL CARD (E12) ===== */
+  .poke-detail { max-width: 520px; max-height: 90vh; overflow-y: auto; }
+  .poke-detail h2 { font-size: 32px; margin: 4px 0 8px; }
+  .poke-detail h3 { font-size: 22px; color: #ff7a18; margin: 14px 0 8px; }
+  .pd-art { display: flex; align-items: center; justify-content: center; width: 140px; height: 140px; margin: 0 auto; }
+  .pd-art img { width: 140px; height: 140px; object-fit: contain; image-rendering: pixelated; display: block; }
+  .pd-art .pd-emoji { font-size: 90px; line-height: 1; }
+  .pd-stars { font-size: 30px; color: #ffb400; margin-top: 6px; }
+  .pd-ability { font-size: 20px; color: #1f6fb2; font-weight: bold; margin: 6px 0; }
+  .pd-next { font-size: 20px; color: #c0392b; margin: 6px 0; }
+  .pd-chain { display: flex; flex-direction: column; gap: 8px; }
+  .pd-chain .evo-stage { min-height: 64px; }
+  .pd-chain .evo-stage .es-info { flex: 1; }
+  .pd-chain .evo-stage.current { outline: 3px solid #ff7a18; outline-offset: 2px; }
+  .pd-chain .pd-emoji { display: block; width: 72px; font-size: 40px; text-align: center; }
+  .poke-detail .btn { min-height: 64px; }

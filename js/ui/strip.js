@@ -1,8 +1,8 @@
 /* ============ CAUGHT STRIP (E11) ============
-   A row of the active kid's caught Pokémon, bottom-left on the menu and game
-   screens. model/orderIds are pure (Node-testable). render touches the DOM
+   A row of the active kid's caught Pokémon under the title (menu) and the top bar
+   (game). model/orderIds are pure (Node-testable). render touches the DOM
    only through createElement, textContent and attributes, never innerHTML.
-   Icons are decorative: they are not tappable. */
+   Each icon is a button: a tap opens the detail card (E12, data-action open-poke). */
 window.PM = window.PM || {};
 (function(P){
   var CONTAINER_IDS = ["caughtStripMenu", "caughtStripGame"];
@@ -61,11 +61,13 @@ window.PM = window.PM || {};
   }
 
   function makeIcon(item, isNew){
-    var wrap = document.createElement("span");
+    var wrap = document.createElement("button");
+    wrap.type = "button";
     wrap.className = "strip-icon" + (isNew ? " strip-new" : "");
-    wrap.setAttribute("role", "img");
     wrap.setAttribute("aria-label", item.name);
     wrap.setAttribute("data-pokemon-id", item.id);
+    wrap.setAttribute("data-action", "open-poke");
+    wrap.setAttribute("data-arg", item.id);
 
     var emoji = document.createElement("span");
     emoji.className = "strip-emoji";

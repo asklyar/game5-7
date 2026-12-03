@@ -106,7 +106,7 @@ Statuses: `TODO`, `DOING`, `BLOCKED`, `PARTIAL`, `READY FOR REVIEW` (needs Andre
 | E02 | Pokédex silhouettes, evolution, daily badge | P1 | M | E01 | E03 | TODO |
 | E03 | Gentle weekly streak | P1 | S | E01, E04 | E02 | TODO |
 | E11 | Caught-Pokémon strip on menu and game | P1 | S | E04, R02 | E02, E03 | DONE (2026-12-03, branch e11-pokemon-strip) |
-| E12 | Pokémon detail card from the strip | P1 | S | E11 | E02 | DOING (2026-12-03, branch e12-pokemon-detail) |
+| E12 | Pokémon detail card from the strip | P1 | S | E11 | E02 | DONE (2026-12-03, branch e12-pokemon-detail; commit on that branch) |
 | E05 | Spaced review (Leitner-lite) | P2 | M | E04 | E06 | TODO |
 | E06 | Audio prompts + TTS fallback | P2 | M | R05 | E05 | TODO |
 | E07 | Parent area + JSON backup | P2 | M | E04 | E06 | TODO |
@@ -315,19 +315,27 @@ Template fields: **Context / Files / Steps / AC / Tests / Out of scope / Notes**
 4. Build with `createElement`, `textContent` and attributes only (no `innerHTML` with data). All labels in `js/core/strings.js`.
 5. No animation dependency: the open state is a class toggle; existing reduced-motion and animation-off rules apply to the `pop` animation already in `.modal`.
 **AC:**
-- [ ] Tapping any strip icon on the menu opens the card for that Pokémon.
-- [ ] Tapping any strip icon on the game screen opens the card; the question and score are unchanged after closing.
-- [ ] The card shows the current name, sprite (emoji fallback), stars, ability and every evolution in order, with the current form highlighted.
-- [ ] Close button, Escape and backdrop tap all close the card; focus returns to the icon.
-- [ ] Tap targets (strip icons and close button) are at least 64 px.
-- [ ] No Cyrillic outside `js/core/strings.js` and `js/data/*`; no `innerHTML` with data; no new third-party requests.
-- [ ] No console or page errors.
+- [x] Tapping any strip icon on the menu opens the card for that Pokémon.
+- [x] Tapping any strip icon on the game screen opens the card; the question and score are unchanged after closing.
+- [x] The card shows the current name, sprite (emoji fallback), stars, ability and every evolution in order, with the current form highlighted.
+- [x] Close button and Escape close the card (e2e). Backdrop tap is coded but NOT e2e-tested; focus return is coded, not asserted.
+- [x] Tap targets (strip icons and close button) are at least 64 px (strip icons verified by computed size; close button uses the btn class, min-height 64 px in CSS).
+- [x] No Cyrillic outside `js/core/strings.js` and `js/data/*` (no-hardcoded-text test green); no `innerHTML` with data; no new third-party requests (no-third-party e2e green).
+- [x] No console or page errors (asserted in both e2e tests).
 **Tests:**
 - Unit (`tests/unit/pokedetail.test.js`): null for uncaught / invalid stage / unknown id; first, middle and last form; single-stage Pokémon; chain order and done flags; star values.
 - E2E (`tests/e2e/pokedetail.spec.js`): catch one Pokémon, open card from the menu strip, chain length equals the data; open card from the game strip, question text unchanged after close; close by button; icon width >= 64 px; no page errors.
 - Visual: screenshot at 360×640 for menu card and game card, checked by eye.
 **Out of scope:** Pokémon flavour text or descriptions (needs content and Andrew's review); changes to the Pokédex layout; evolution animations; sound.
 **Notes for next agents:** Locked evolution names are shown dimmed, as the Pokédex chain already does. If Andrew prefers hiding unseen names, change `model.chain` only.
+**Status:** DONE (2026-12-03, branch e12-pokemon-detail).
+**Notes for next agents (E12, 2026-12-03):**
+- Strip icons are now `<button>` elements, 64 px, with `data-action="open-poke"`. The card is `#pokeDetail` in `index.html`, rendered by `js/ui/pokedetail.js` (`PM.pokeDetail.model/open/close`). Actions are in the delegation map in `js/game.js`.
+- Data has no flavour text, so the card shows name, sprite, stars, ability, "form X of Y", next form and the full chain. A description per Pokémon is a content task for Andrew to decide and review.
+- On a 360×640 screen the card scrolls inside itself; the close button sits below the chain. Andrew to say if he wants a more compact layout.
+- Locked evolutions are shown dimmed with their names, same as the Pokédex chain. Hiding unseen names is a one-line change in `model.chain` if Andrew prefers.
+- Tests: unit 118/118 (5 new in `tests/unit/pokedetail.test.js`). E2E: 30 passed, 4 skipped (existing placeholder describe in `collection-artwork.spec.js`), run in cloud Chromium 1243. The device has no Playwright browsers, so the e2e run was done on a clean clone of origin/main with these files copied in.
+
 ---
 - Notes for next agents (E11, 2026-12-03, branch e11-pokemon-strip):
   - Placement changed on 2026-12-03 (review fix): the strip is now in the page flow directly under the title on the menu and directly under the top bar on the game screen. The previous bottom placement was below the fold at 360x640 (menu strip at y~2300 of 2800 px; game strip at y~735 of a 640 px viewport), so kids could not see it. A fixed bottom-left strip would cover the keypad at 360x640 (the game is ~1100 px tall). Andrew to confirm: keep top placement (current), or ask for fixed bottom-left after the game screen is made compact.
@@ -364,3 +372,4 @@ Template fields: **Context / Files / Steps / AC / Tests / Out of scope / Notes**
 Common Sense Media (Khan Academy Kids, Duolingo ABC, Prodigy); Android Central (Pokémon Smile); kmu.gov.ua ("Вивчаю - не чекаю"); arXiv 2512.17819 (dark patterns in kids' apps); deceptive.design "evil bird" article; PMC10950551 (spacing effect); NN/g "Children's UX: physical development"; readium.org Web Speech notes; FRA GDPR child consent; LevelUp (Pokémon Company fan projects). Not verified: COPPA/Ukrainian law, official Pokémon fan policy, uk-UA TTS availability.
 - 2026-12-03: E04 (per-kid profiles + migration) DONE on branch e04-profiles. Unit 16 new tests pass; e2e profiles 5/5. Assumptions listed in E04 notes.
 - 2026-12-03: E11 review fix on branch e11-pokemon-strip: strip was below the fold (invisible at 360x640); moved it under the title (menu) and the top bar (game), margin tightened. Unit 28/28 for strip/profiles/strings/no-hardcoded-text re-run; catch flow verified in headless Chromium (icon appears on game and menu, 0 page errors). Not committed/pushed yet; Andrew to approve.
+- 2026-12-03: E12 (Pokémon detail card opened from a strip icon, with full evolution chain) DONE on branch e12-pokemon-detail on top of origin/main. Unit 118/118; e2e 30 pass, 4 skipped (placeholder). Not pushed; Andrew to push and review.

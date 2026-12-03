@@ -110,7 +110,15 @@ window.PM = window.PM || {};
       "profiles.legacy2": "Гравець 2 клас",
       // E11 caught strip
       "strip.label": "Мої покемони",
-      "strip.empty": "Спіймай першого покемона, і він з'явиться тут!"
+      "strip.empty": "Спіймай першого покемона, і він з'явиться тут!",
+
+      // E12 pokemon detail card
+      "detail.close": "Закрити",
+      "detail.form": "Форма {n} з {total}",
+      "detail.ability": "⚡ {ability}",
+      "detail.next": "→ Наступна форма: {name}",
+      "detail.strongest": "Найсильніша форма!",
+      "detail.chainTitle": "Еволюції"
     }
   };
 
