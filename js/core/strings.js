@@ -133,7 +133,19 @@ window.PM = window.PM || {};
       "session.byeTitle": "До завтра!",
       "session.byeText": "Сьогодні ти добре попрацював. Завтра на тебе чекатимуть нові покемони!",
       "session.again": "Ще раз",
-      "session.exit": "Вихід"
+      "session.exit": "Вихід",
+      // E03 weekly streak (gentle: no negative copy, no reset-to-zero)
+      "streak.title": "Цього тижня: {n} з 7 днів",
+      "streak.aria": "Дні цього тижня",
+      "streak.goalMet": "Ціль на тиждень досягнуто. Молодець!",
+      "streak.onWay": "Ти на шляху! Ціль на тиждень: {goal} дні",
+      "streak.d0": "Пн",
+      "streak.d1": "Вт",
+      "streak.d2": "Ср",
+      "streak.d3": "Чт",
+      "streak.d4": "Пт",
+      "streak.d5": "Сб",
+      "streak.d6": "Нд"
     }
   };
 
