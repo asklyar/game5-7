@@ -12,10 +12,7 @@ async function catchOneMath(page) {
   await page.getByTestId('start-math-5').click();
   await expect(page.locator('#game')).toBeVisible();
   const correct = solve((await page.locator('#question').textContent()).trim());
-  for (const d of String(correct)) {
-    await page.locator('#keypad').getByRole('button', { name: d, exact: true }).click();
-  }
-  await page.locator('#keypad .key.check').click();
+  await page.locator('#enOptions .en-option').filter({ hasText: new RegExp('^' + correct + '$') }).click();
   await expect(page.locator('#overlay')).toHaveClass(/active/);
   await page.getByRole('button', { name: 'Далі!' }).click();
 }

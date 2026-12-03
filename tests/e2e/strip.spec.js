@@ -12,10 +12,7 @@ async function catchOneMath(page) {
   await page.getByTestId('start-math-5').click();
   await expect(page.locator('#game')).toBeVisible();
   const correct = solve((await page.locator('#question').textContent()).trim());
-  for (const d of String(correct)) {
-    await page.locator('#keypad').getByRole('button', { name: d, exact: true }).click();
-  }
-  await page.locator('#keypad .key.check').click();
+  await page.locator('#enOptions .en-option').filter({ hasText: new RegExp('^' + correct + '$') }).click();
   await expect(page.locator('#overlay')).toHaveClass(/active/);
   await page.getByRole('button', { name: 'Далі!' }).click();
 }
@@ -63,10 +60,7 @@ test('a new catch appends one icon at the end, without reload', async ({ page })
     if (current.length > before.length) break;
     await page.locator('#question').waitFor();
     const correct = solve((await page.locator('#question').textContent()).trim());
-    for (const d of String(correct)) {
-      await page.locator('#keypad').getByRole('button', { name: d, exact: true }).click();
-    }
-    await page.locator('#keypad .key.check').click();
+    await page.locator('#enOptions .en-option').filter({ hasText: new RegExp('^' + correct + '$') }).click();
     await expect(page.locator('#overlay')).toHaveClass(/active/);
     await page.getByRole('button', { name: 'Далі!' }).click();
   }
@@ -99,7 +93,7 @@ test('strip survives a reload', async ({ page }) => {
   expect(await stripNames(page)).toEqual(before);
 });
 
-test('strip never overlaps the question, answers, keypad or buttons (360x640)', async ({ page }) => {
+test('strip never overlaps the question, answers or buttons (360x640)', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 640 });
   await openMenu(page, { name: 'Аня', grade: 0 });
   await catchOneMath(page);
@@ -109,8 +103,8 @@ test('strip never overlaps the question, answers, keypad or buttons (360x640)', 
 
   const strip = await page.locator('.caught-strip:visible').boundingBox();
   expect(strip).not.toBeNull();
-  const targets = ['#question', '#answerArea', '#keypad', '#gameTopbar', '#hintBtn', '#gameThemeBtn'];
-  // Check at the top and at the bottom of the scrolled page, where the keypad sits.
+  const targets = ['#question', '#enOptions', '#gameTopbar', '#hintBtn', '#gameThemeBtn'];
+  // Check at the top and at the bottom of the scrolled page, where the answer buttons sit.
   for (const where of ['top', 'bottom']) {
     if (where === 'bottom') await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     const now = await page.locator('.caught-strip:visible').boundingBox();

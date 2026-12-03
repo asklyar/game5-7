@@ -1,80 +1,27 @@
-/* ============ QUESTION GENERATION ============ */
+/* ============ QUESTION FLOW (R10) ============
+   Every subject (math, Ukrainian, Nature, English) shows the same thing:
+   the question text, an optional hint, and exactly 4 answer buttons in 2 columns. */
 function rnd(a,b){ return PM.rndInt(a, b); }
 
 function newQuestion(){
-  var keypad = document.getElementById("keypad");
-  var answerArea = document.getElementById("answerArea");
-  var enArea = document.getElementById("englishArea");
-  var label = document.querySelector("#game .question-label");
   document.getElementById("feedback").textContent = "";
   document.getElementById("feedback").className = "feedback";
   renderPromptEmoji(null);
   renderHint(null);
+  document.getElementById("englishArea").style.display = "block";
 
-  if (MODE === "en"){
-    keypad.style.display = "none";
-    answerArea.style.display = "none";
-    enArea.style.display = "block";
-    if (label) label.textContent = PM.t("game.question.en");
-    newEnglishQuestion();
-    return;
-  }
-
-  if (MODE === "nature"){
-    keypad.style.display = "none";
-    answerArea.style.display = "none";
-    enArea.style.display = "block";
-    if (label) label.textContent = PM.t("game.question.nature");
-    newChoiceQuestion("nature", 0);
-    return;
-  }
-
-  if (MODE === "ukr"){
-    keypad.style.display = "none";
-    answerArea.style.display = "none";
-    enArea.style.display = "block";
-    if (label) label.textContent = PM.t("game.question.ukr");
-    newChoiceQuestion("ukr", 0);
-    return;
-  }
-
-  // math mode
-  keypad.style.display = "grid";
-  answerArea.style.display = "block";
-  enArea.style.display = "none";
-  if (label) label.textContent = PM.t("game.question.math");
-  inputStr = "";
-  renderMathQuestion();
-  renderAnswer();
+  if (MODE === "en"){ newEnglishQuestion(); return; }
+  if (MODE === "nature"){ newChoiceQuestion("nature", 0); return; }
+  if (MODE === "ukr"){ newChoiceQuestion("ukr", 0); return; }
+  newMathQuestion();
 }
 
-function renderMathQuestion(){
-  var text, correct;
-  if (LEVEL === 5){
-    // grade 0: ask the skill registry instead of computing the question
-    // inline (T16).
-    var item = PM.skills.next('math.add20', { tier: 0 });
-    text = item.prompt.text;
-    correct = item.answer;
-  } else {
-    // grade 2 (T17): ask the skill registry for math.addsub60 and math.times10.
-    // passing ['math.addsub60', 'math.addsub60', 'math.times10'] preserves
-    // the 1/3 add, 1/3 sub, 1/3 multiplication distribution.
-    var item = PM.skills.next(['math.addsub60', 'math.addsub60', 'math.times10'], { tier: 0 });
-    text = item.prompt.text;
-    correct = item.answer;
-  }
-  question = { text: text, correct: correct };
-  if (PM.noRepeat.check(question, 'math')) {
-    renderQuestion();
-    PM.noRepeat.record(question, 'math');
-  } else {
-    renderMathQuestion();
-  }
-}
-
-function renderQuestion(){
-  document.getElementById("question").textContent = question.text;
+// Math: grade 0 uses math.add20; grade 2 uses math.addsub60 twice and math.times10 once.
+function newMathQuestion(){
+  var ids = (LEVEL === 5)
+    ? ['math.add20']
+    : ['math.addsub60', 'math.addsub60', 'math.times10'];
+  newChoiceFromIds(ids, 'math', 0);
 }
 
 /* ============ ENGLISH QUESTION ============ */
@@ -126,48 +73,7 @@ function checkEnglish(opt){
   }
 }
 
-/* ============ KEYPAD ============ */
-function pressKey(d){
-  if (inputStr.length >= 3) return;       // results max 3 digits (e.g. 10×10=100)
-  inputStr += d;
-  renderAnswer();
-}
-function delKey(){
-  if (inputStr.length === 0) return;
-  inputStr = inputStr.slice(0, -1);
-  renderAnswer();
-}
-function clearKey(){
-  inputStr = "";
-  renderAnswer();
-}
-function renderAnswer(){
-  var el = document.getElementById("answerArea");
-  if (inputStr === ""){ el.textContent = "?"; el.classList.add("empty"); }
-  else { el.textContent = inputStr; el.classList.remove("empty"); }
-}
-
-/* ============ CHECK ============ */
-function checkAnswer(){
-  if (inputStr === ""){
-    fb(PM.t("game.pickAnswer"), "bad");
-    return;
-  }
-  var val = parseInt(inputStr, 10);
-  var fbEl = document.getElementById("feedback");
-  if (val === question.correct){
-    fb(PM.t("game.praise"), "good");
-    if (PM && PM.emit) PM.emit("answer:correct");
-    score++;
-    caught++;
-    updateStats();
-    catchPokemon();
-  } else {
-    fb(PM.t("game.retry"), "bad");
-    if (PM && PM.emit) PM.emit("answer:wrong");
-    // do not advance, let child retry
-  }
-}
+/* ============ FEEDBACK ============ */
 function fb(msg, cls){
   var el = document.getElementById("feedback");
   el.textContent = msg;
@@ -278,24 +184,28 @@ function closeModalOpenCatalog(){
 }
 
 
-/* ============ NATURE QUESTION (R02) ============
-   Choice question drawn from the nature skills of the current grade.
-   Wrong answer: gentle retry, nothing is lost. Correct: normal catch flow. */
+/* ============ CHOICE QUESTIONS (R02, R10) ============ */
 var NATURE_MAX_TRIES = 10;  // bounded re-roll when no-repeat keeps matching
-var CHOICE_BUCKET = { nature: "nat", ukr: "ukr" };  // no-repeat history per subject
+var CHOICE_BUCKET = { math: "math", nature: "nat", ukr: "ukr" };  // no-repeat history per subject
 
-// Shared choice-question flow for every subject that uses skills with
-// 'choice' items (Nature R02, Ukrainian R08).
+// Choice question drawn from the skills of the current grade (Nature, Ukrainian).
 function newChoiceQuestion(subject, tries){
   var ids = PM.skills.list({ subject: subject, grade: gradeForLevel(LEVEL) })
     .map(function(s){ return s.id; });
+  newChoiceFromIds(ids, subject, tries);
+}
+
+// Shared flow for every 4-option choice question (math, Nature, Ukrainian).
+// Wrong answer: gentle retry, nothing is lost. Correct: normal catch flow.
+function newChoiceFromIds(ids, subject, tries){
   var item = PM.skills.next(ids, { tier: 0 });
   var bucket = CHOICE_BUCKET[subject];
-  if (tries < NATURE_MAX_TRIES && !PM.noRepeat.check({ key: item.key }, bucket)) {
-    return newChoiceQuestion(subject, tries + 1);
+  var repeatArg = (subject === "math") ? { text: item.prompt.text } : { key: item.key };
+  if (tries < NATURE_MAX_TRIES && !PM.noRepeat.check(repeatArg, bucket)) {
+    return newChoiceFromIds(ids, subject, tries + 1);
   }
-  PM.noRepeat.record({ key: item.key }, bucket);
-  question = { key: item.key, answer: item.answer };
+  PM.noRepeat.record(repeatArg, bucket);
+  question = { key: item.key, answer: String(item.answer) };
 
   renderPromptEmoji(item.prompt.emoji);
   renderHint(item.hint);
@@ -342,7 +252,7 @@ function showHint(){
 }
 
 function checkChoice(label, btn){
-  if (label === question.answer){
+  if (String(label) === question.answer){
     var buttons = document.getElementById("enOptions").querySelectorAll(".en-option");
     for (var i = 0; i < buttons.length; i++) buttons[i].onclick = null;
     btn.classList.add("correct");

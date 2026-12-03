@@ -24,11 +24,8 @@ async function clickChoice(page, answer) {
 
 async function answerCurrent(page, mode) {
   if (mode === 'math') {
-    const correct = await page.evaluate(() => window.question.correct);
-    for (const digit of String(correct)) {
-      await page.locator('#keypad').getByRole('button', { name: digit, exact: true }).click();
-    }
-    await page.locator('#keypad .key.check').click();
+    const correct = await page.evaluate(() => String(window.question.answer));
+    await clickChoice(page, correct);
     return;
   }
   const answer = await page.evaluate((m) => (m === 'en' ? window.question.en : window.question.answer), mode);

@@ -27,17 +27,19 @@ async function readQuestion(page) {
   return (await page.locator('#question').textContent()).trim();
 }
 
-// Type an answer on the on-screen keypad, then press ✓.
+// Pick the answer button with this number (R10: 4 number options, no keypad).
 async function enterAnswer(page, value) {
-  for (const digit of String(value)) {
-    await page.locator('#keypad').getByRole('button', { name: digit, exact: true }).click();
-  }
-  await page.locator('#keypad .key.check').click();
+  await page.locator('#enOptions .en-option').filter({ hasText: new RegExp('^' + value + '$') }).click();
 }
 
 async function answerMath(page, delta = 0) {
   const correct = solveQuestion(await readQuestion(page));
-  await enterAnswer(page, correct + delta);
+  if (delta === 0) {
+    await enterAnswer(page, correct);
+  } else {
+    // Wrong on purpose: tap any shown option that is not the answer.
+    await page.locator('#enOptions .en-option').filter({ hasNotText: new RegExp('^' + correct + '$') }).first().click();
+  }
   return correct;
 }
 
@@ -73,7 +75,7 @@ test.describe('math', () => {
     await startGame(page, 'math', 5);
 
     const correct = solveQuestion(await readQuestion(page));
-    await enterAnswer(page, correct + 1);
+    await page.locator("#enOptions .en-option").filter({ hasNotText: new RegExp("^" + correct + "$") }).first().click();
 
     await expect(page.locator('#feedback')).toHaveText(/Спробуй ще/);
     await expect(page.locator('#overlay')).not.toHaveClass(/active/);
