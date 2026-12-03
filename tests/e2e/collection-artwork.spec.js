@@ -7,7 +7,9 @@ const path = require('node:path');
 
 const root = path.join(__dirname, '..', '..');
 
-test.describe('T24: Artwork loading strategy', () => {
+// R09/R07: placeholder from T24, skipped until rewritten: it uses undefined helpers
+// (asyncCount, serveRepo, clickElement) and asserts nothing. Font checks live in tests/unit/fonts.test.js.
+test.describe.skip('T24: Artwork loading strategy (skipped: placeholder)', () => {
   let browser;
   let page;
 
@@ -84,7 +86,7 @@ test.describe('T24: Artwork loading strategy', () => {
 
         // Verify it's valid WOFF2 format
         const content = fs.readFileSync(path.join(fontsDir, file));
-        if (content.slice(0, 4) === '\xFE\xFO\xFF') {
+        if (content.slice(0, 4).toString('latin1') === 'wOF2') {
           console.log(`✓ ${file} is valid WOFF2 format`);
         } else {
           throw new Error(`${file} should be WOFF2 format`);

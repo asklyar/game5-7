@@ -41,15 +41,15 @@ async function answerMath(page, delta = 0) {
 }
 
 test.describe('menu', () => {
-  test('shows four cards: math and English for levels 5 and 7', async ({ page }) => {
+  test('shows eight cards: math, Ukrainian, English and Nature for levels 5 and 7', async ({ page }) => {
     await page.goto('/');
 
     await expect(page.locator('#menu')).toBeVisible();
-    await expect(page.locator('.level-card')).toHaveCount(4);
-    await expect(page.getByTestId('start-math-5')).toBeVisible();
-    await expect(page.getByTestId('start-en-5')).toBeVisible();
-    await expect(page.getByTestId('start-math-7')).toBeVisible();
-    await expect(page.getByTestId('start-en-7')).toBeVisible();
+    await expect(page.locator('.level-card')).toHaveCount(8);
+    for (const mode of ['math', 'ukr', 'en', 'nature']) {
+      await expect(page.getByTestId(`start-${mode}-5`)).toBeVisible();
+      await expect(page.getByTestId(`start-${mode}-7`)).toBeVisible();
+    }
   });
 });
 

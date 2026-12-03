@@ -1,4 +1,18 @@
 
+  /* Self-hosted Andika (SIL OFL 1.1), see fonts/ANDIKA-OFL-1.1.txt. No external requests. */
+  @font-face { font-family: "Andika"; font-style: normal; font-weight: 400; font-display: swap;
+    src: url("../fonts/andika-cyrillic-400.woff2") format("woff2");
+    unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+  @font-face { font-family: "Andika"; font-style: normal; font-weight: 400; font-display: swap;
+    src: url("../fonts/andika-latin-400.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  @font-face { font-family: "Andika"; font-style: normal; font-weight: 700; font-display: swap;
+    src: url("../fonts/andika-cyrillic-700.woff2") format("woff2");
+    unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+  @font-face { font-family: "Andika"; font-style: normal; font-weight: 700; font-display: swap;
+    src: url("../fonts/andika-latin-700.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
     margin: 0; padding: 0;
@@ -65,6 +79,10 @@
   }
   .question-label { font-size: 22px; color: #666; }
   .question { font-size: 64px; font-weight: bold; margin: 10px 0; letter-spacing: 2px; }
+  .question-emoji { font-size: 96px; line-height: 1.1; margin: 6px 0 0; }
+  .hint-row { text-align: center; margin-top: 12px; }
+  .hint-text { font-size: 24px; text-align: center; background: #fffbe6; border: 3px solid #2b2b2b;
+    border-radius: 16px; padding: 10px 14px; max-width: 520px; margin: 12px auto 0; }
 
   .answer-area {
     margin: 16px auto; min-width: 220px;
@@ -116,6 +134,10 @@
     padding: 24px; max-width: 460px; width: 100%; text-align: center;
     box-shadow: 0 10px 0 rgba(0,0,0,.25);
     animation: pop .25s ease;
+  }
+  /* Settings: animations OFF (also the default when the device asks for reduced motion). */
+  body.no-anim *, body.no-anim *::before, body.no-anim *::after {
+    animation: none !important; transition: none !important;
   }
   @keyframes pop { from { transform: scale(.7); } to { transform: scale(1); } }
   .modal h2 { color: #ff7a18; }

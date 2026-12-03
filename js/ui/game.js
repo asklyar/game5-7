@@ -8,6 +8,8 @@ function newQuestion(){
   var label = document.querySelector("#game .question-label");
   document.getElementById("feedback").textContent = "";
   document.getElementById("feedback").className = "feedback";
+  renderPromptEmoji(null);
+  renderHint(null);
 
   if (MODE === "en"){
     keypad.style.display = "none";
@@ -23,7 +25,16 @@ function newQuestion(){
     answerArea.style.display = "none";
     enArea.style.display = "block";
     if (label) label.textContent = PM.t("game.question.nature");
-    newNatureQuestion(0);
+    newChoiceQuestion("nature", 0);
+    return;
+  }
+
+  if (MODE === "ukr"){
+    keypad.style.display = "none";
+    answerArea.style.display = "none";
+    enArea.style.display = "block";
+    if (label) label.textContent = PM.t("game.question.ukr");
+    newChoiceQuestion("ukr", 0);
     return;
   }
 
@@ -265,17 +276,23 @@ function closeModalOpenCatalog(){
    Choice question drawn from the nature skills of the current grade.
    Wrong answer: gentle retry, nothing is lost. Correct: normal catch flow. */
 var NATURE_MAX_TRIES = 10;  // bounded re-roll when no-repeat keeps matching
+var CHOICE_BUCKET = { nature: "nat", ukr: "ukr" };  // no-repeat history per subject
 
-function newNatureQuestion(tries){
-  var ids = PM.skills.list({ subject: "nature", grade: gradeForLevel(LEVEL) })
+// Shared choice-question flow for every subject that uses skills with
+// 'choice' items (Nature R02, Ukrainian R08).
+function newChoiceQuestion(subject, tries){
+  var ids = PM.skills.list({ subject: subject, grade: gradeForLevel(LEVEL) })
     .map(function(s){ return s.id; });
   var item = PM.skills.next(ids, { tier: 0 });
-  if (tries < NATURE_MAX_TRIES && !PM.noRepeat.check({ key: item.key }, "nat")) {
-    return newNatureQuestion(tries + 1);
+  var bucket = CHOICE_BUCKET[subject];
+  if (tries < NATURE_MAX_TRIES && !PM.noRepeat.check({ key: item.key }, bucket)) {
+    return newChoiceQuestion(subject, tries + 1);
   }
-  PM.noRepeat.record({ key: item.key }, "nat");
+  PM.noRepeat.record({ key: item.key }, bucket);
   question = { key: item.key, answer: item.answer };
 
+  renderPromptEmoji(item.prompt.emoji);
+  renderHint(item.hint);
   document.getElementById("question").textContent = item.prompt.text;
   var box = document.getElementById("enOptions");
   box.innerHTML = "";
@@ -283,12 +300,42 @@ function newNatureQuestion(tries){
     var btn = document.createElement("button");
     btn.className = "en-option";
     btn.textContent = (o.emoji ? o.emoji + " " : "") + o.label;
-    btn.onclick = function(){ checkNature(o.label, btn); };
+    btn.onclick = function(){ checkChoice(o.label, btn); };
     box.appendChild(btn);
   });
 }
 
-function checkNature(label, btn){
+// Big picture above the question (pre-readers can answer from the picture).
+function renderPromptEmoji(emoji){
+  var el = document.getElementById("questionEmoji");
+  if (!el) return;
+  if (emoji){ el.textContent = emoji; el.style.display = "block"; }
+  else { el.textContent = ""; el.style.display = "none"; }
+}
+
+// Hint: optional per question. Shown only when the "hints" setting is on.
+// item.hint is {key} where key is a strings.js key; the text is looked up at click time.
+function renderHint(hint){
+  var btn = document.getElementById("hintBtn");
+  var text = document.getElementById("hintText");
+  if (!btn || !text) return;
+  text.textContent = "";
+  text.style.display = "none";
+  var on = !PM.settings || PM.settings.get("hints") !== false;
+  var key = (hint && hint.key) ? hint.key : "";
+  btn.setAttribute("data-hint-key", key);
+  btn.style.display = (on && key) ? "inline-block" : "none";
+}
+function showHint(){
+  var btn = document.getElementById("hintBtn");
+  var text = document.getElementById("hintText");
+  var key = btn ? btn.getAttribute("data-hint-key") : "";
+  if (!key || !text) return;
+  text.textContent = PM.t(key);
+  text.style.display = "block";
+}
+
+function checkChoice(label, btn){
   if (label === question.answer){
     var buttons = document.getElementById("enOptions").querySelectorAll(".en-option");
     for (var i = 0; i < buttons.length; i++) buttons[i].onclick = null;

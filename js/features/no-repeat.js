@@ -14,7 +14,8 @@
   var config = {
     math: { window: 5, compare: true },
     en: { window: 2, compare: false },
-    nat: { window: 3, compare: false }
+    nat: { window: 3, compare: false },
+    ukr: { window: 3, compare: false }
   };
 
   // Helper to normalize math questions

@@ -9,3 +9,7 @@ test-results/
 
 # Obsidian editor state
 .obsidian/
+
+# Claude/agent local state and Playwright output
+.claude/
+playwright-report/

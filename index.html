@@ -6,7 +6,7 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="favicon.svg">
 <meta name="theme-color" content="#4CAF50">
-<meta name="description" content="Вирішуй приклади, вчи англійську та збирай колекцію покемонів!">
+<meta name="description" content="" data-i18n-meta="app.description">
 <title data-i18n="app.title">Pokemon Math</title>
 <link rel="stylesheet" href="css/main.css">
 </head>
@@ -26,6 +26,11 @@
           <button class="btn green" data-testid="start-math-5" data-action="start" data-arg="5,math" data-i18n="menu.play"></button>
         </div>
         <div class="level-card">
+          <h2 data-i18n="menu.ukr">📝 Ukrainian</h2>
+          <div class="desc" data-i18n-html="menu.ukr0.desc"><br></div>
+          <button class="btn green" data-testid="start-ukr-5" data-action="start" data-arg="5,ukr" data-i18n="menu.play"></button>
+        </div>
+        <div class="level-card">
           <h2 data-i18n="menu.eng">🔤 English</h2>
           <div class="desc" data-i18n-html="menu.eng0.desc"><br></div>
           <button class="btn green" data-testid="start-en-5" data-action="start" data-arg="5,en" data-i18n="menu.play"></button>
@@ -42,6 +47,11 @@
           <h2 data-i18n="menu.math"></h2>
           <div class="desc" data-i18n-html="menu.math2.desc"><br></div>
           <button class="btn blue" data-testid="start-math-7" data-action="start" data-arg="7,math" data-i18n="menu.play"></button>
+        </div>
+        <div class="level-card">
+          <h2 data-i18n="menu.ukr">📝 Ukrainian</h2>
+          <div class="desc" data-i18n-html="menu.ukr2.desc"><br></div>
+          <button class="btn blue" data-testid="start-ukr-7" data-action="start" data-arg="7,ukr" data-i18n="menu.play"></button>
         </div>
         <div class="level-card">
           <h2 data-i18n="menu.eng">🔤 English</h2>
@@ -65,7 +75,7 @@
 
   <!-- ===== GAME ===== -->
   <section id="game" class="screen">
-    <div class="topbar">
+    <div class="topbar" id="gameTopbar">
       <span class="stats" id="levelLabel"></span>
       <span class="stats"><span data-i18n="game.score"></span> <b id="score">0</b></span>
       <span class="stats"><span data-i18n="game.caught"></span> <b id="caughtCount">0</b></span>
@@ -75,6 +85,7 @@
 
     <div class="question-box">
       <div class="question-label" data-i18n="game.question.math"></div>
+      <div class="question-emoji" id="questionEmoji" aria-hidden="true" style="display:none;"></div>
       <div class="question" id="question">2 + 3 = ?</div>
       <div class="answer-area empty" id="answerArea">?</div>
       <div class="feedback" id="feedback"></div>
@@ -97,6 +108,10 @@
     </div>
 
     <div class="english-area" id="englishArea" style="display:none;">
+      <div class="hint-row">
+        <button class="btn small" id="hintBtn" data-action="show-hint" data-i18n="hint.button" style="display:none;"></button>
+      </div>
+      <div class="hint-text" id="hintText" style="display:none;"></div>
       <div class="en-options" id="enOptions"></div>
     </div>
   </section>
@@ -142,12 +157,15 @@
 <script src="js/core/strings.js"></script>
 <script src="js/data/nature-grade0.js"></script>
 <script src="js/data/nature-grade2.js"></script>
+<script src="js/data/ukr-grade0.js"></script>
+<script src="js/data/ukr-grade2.js"></script>
 <script src="js/skills/registry.js"></script>
 <script src="js/skills/math-add20.js"></script>
 <script src="js/skills/math-addsub60.js"></script>
 <script src="js/skills/math-times10.js"></script>
 <script src="js/skills/eng-vocab.js"></script>
 <script src="js/skills/nature.js"></script>
+<script src="js/skills/ukr.js"></script>
 <script src="js/features/no-repeat.js"></script>
 <script src="js/features/sound.js"></script>
 <script src="js/game.js"></script>
