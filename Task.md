@@ -95,7 +95,7 @@ Statuses: `TODO`, `DOING`, `BLOCKED`, `PARTIAL`, `READY FOR REVIEW` (needs Andre
 | R07 | E2E regression: all subjects playable | P0 | S | R02, R08* | - | DONE (2026-12-03, branch r04-r09-batch) |
 | R08 | Ukrainian-language subject (content + wiring) | P0 | L | R02 | R04, S-tasks | READY FOR REVIEW (2026-12-03, branch r04-r09-batch; Andrew checks docs/R08-ukr-review.md) |
 | R09 | Repo hygiene & README | P0 | S | R03, R04 | - | DONE (2026-12-03, branch r04-r09-batch) |
-| E04 | Per-kid profiles + migration | P1 | M | R02 | R08 | TODO |
+| E04 | Per-kid profiles + migration | P1 | M | R02 | R08 | DONE (2026-12-03, branch e04-profiles) |
 | S01 | Self-host sprites, zero third-party requests | P1 | M | R02 | E04 | TODO |
 | S02 | Meta CSP, no inline handlers | P1 | S | S01 | - | TODO |
 | S03 | Unofficial-fan notice + privacy note | P1 | S | R01 | most | TODO |
@@ -214,7 +214,10 @@ Template fields: **Context / Files / Steps / AC / Tests / Out of scope / Notes**
 **Files:** `js/core/store.js` (or `00-pm.js` — resolve which store is live first), `js/game.js`, new `js/ui/profiles.js`, `index.html`, `css/main.css`, strings block `// E04`.
 **Design (minimal):** `pokemath_profiles` = `{version:1, order:[id..], active:id}`; `pokemath_p_<id>` = `{name, avatar(emoji/Pokémon id), grade:0|2, collection, stats, settingsOverride?}`. Start screen: pick kid card (big avatar + name) or "+ новий гравець" (name via simple input, max 12 chars, sanitised, grade choice). Profile switcher reachable but not in the way. Max 4 profiles.
 **Migration:** on first load, if `pokemath_profile_g0/g2` exist, create profiles "Гравець 0 клас" / "Гравець 2 клас" with their data; keep old keys untouched (rollback), mark migrated flag.
-**AC:** [ ] Two kids of the same grade have separate collections. [ ] Existing progress preserved. [ ] Names are rendered with `textContent` (no innerHTML). [ ] Unit tests for create/switch/migrate/corrupt data. [ ] e2e: create two kids, catch in one, other unchanged.
+**AC:** [x] Two kids of the same grade have separate collections. [x] Existing progress preserved. [x] Names are rendered with `textContent` (no innerHTML). [x] Unit tests for create/switch/migrate/corrupt data (tests/unit/profiles.test.js, 16 tests). [x] e2e: create two kids, catch in one, other unchanged (tests/e2e/profiles.spec.js, 5 tests).
+**Status:** DONE (2026-12-03, branch e04-profiles, commit see git log).
+**Notes for next agents:** Store used is `js/core/store.js` (it overrides the shim in `00-pm.js`). Storage: `pokemath_profiles` index `{version,order,active,migrated}`; `pokemath_p_<id>` record `{name,avatar,grade,collection,score,caught,stats}`. Logic is in `js/core/profiles.js` (pure, Node-testable); UI in `js/ui/profiles.js`. Legacy `pokemath_profile_g0/_g2` keys are never written again (rollback). `PM.progress` is kept for old tests only.
+**Assumptions (for Andrew to confirm):** (1) One collection per kid across Grade 0 and Grade 2 games (was one per grade before). (2) Boot routing: no kid -> create form; exactly one kid -> straight to menu; several -> "Хто грає?" picker. (3) The kid's grade is stored but does not yet filter the menu (both grades still shown). (4) Avatars are a fixed emoji list (8); the default is the fox. (5) No delete-kid action yet (not in AC). (6) Names: angle brackets and control characters stripped, max 12 characters on input.
 
 ### S01 — Self-host sprites, zero third-party requests  [P1·M·dep R02]
 **Context:** sprites hot-linked from `raw.githubusercontent.com/PokeAPI/sprites/...` (`js/data/pokemon.js`); child IP leaks. Andrew decided to keep official sprites.
@@ -318,3 +321,4 @@ Template fields: **Context / Files / Steps / AC / Tests / Out of scope / Notes**
 
 ## Appendix A — Research sources
 Common Sense Media (Khan Academy Kids, Duolingo ABC, Prodigy); Android Central (Pokémon Smile); kmu.gov.ua ("Вивчаю - не чекаю"); arXiv 2512.17819 (dark patterns in kids' apps); deceptive.design "evil bird" article; PMC10950551 (spacing effect); NN/g "Children's UX: physical development"; readium.org Web Speech notes; FRA GDPR child consent; LevelUp (Pokémon Company fan projects). Not verified: COPPA/Ukrainian law, official Pokémon fan policy, uk-UA TTS availability.
+- 2026-12-03: E04 (per-kid profiles + migration) DONE on branch e04-profiles. Unit 16 new tests pass; e2e profiles 5/5. Assumptions listed in E04 notes.

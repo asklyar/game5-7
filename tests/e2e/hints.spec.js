@@ -1,8 +1,9 @@
 // Hints: the hint button shows for a choice question, reveals the text, and is hidden when hints are off.
 const { test, expect } = require('@playwright/test');
+const { openMenu } = require('./profiles-helper');
 
 test('ukr question: hint button reveals a hint; hidden when hints are switched off', async ({ page }) => {
-  await page.goto('/');
+  await openMenu(page);
   await page.getByTestId('start-ukr-5').click();
   await expect(page.locator('#hintBtn')).toBeVisible();
   await page.locator('#hintBtn').click();

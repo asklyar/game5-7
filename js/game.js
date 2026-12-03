@@ -20,22 +20,28 @@ function show(id){
   document.getElementById(id).classList.add("active");
 }
 
-/* ============ PERSISTENCE (versioned store, v1) ============ */
 function gradeForLevel(level){ return level === 5 ? 0 : 2; }
+
+/* ============ PERSISTENCE (per-kid profiles, E04) ============ */
+// Progress belongs to the active kid (PM.profiles), not to the grade.
 function saveGame(){
-  PM.progress.save(gradeForLevel(LEVEL), {
-    collection: collection, score: score, caught: caught
-  });
+  PM.profiles.saveActive({ collection: collection, score: score, caught: caught });
 }
-function loadGame(level){
-  var s = PM.progress.load(gradeForLevel(level));
-  if (s && s.collection){
-    collection = s.collection;
-    score = s.score || 0;
-    caught = s.caught || 0;
+function loadGame(){
+  var p = PM.profiles.active();
+  if (p){
+    collection = p.collection;
+    score = p.score;
+    caught = p.caught;
   } else {
     collection = {}; score = 0; caught = 0;
   }
+}
+// Called by the profile screens after a kid is chosen or created.
+function onProfileChanged(){
+  loadGame();
+  updateLevelLabel();
+  updateStats();
 }
 
 /* ============ THEME (day / night) ============ */
@@ -71,7 +77,7 @@ updateLevelLabel();
 function startGame(level, mode){
   LEVEL = level;
   MODE = (mode === "en" || mode === "nature" || mode === "ukr") ? mode : "math";
-  loadGame(level);
+  loadGame();
   updateLevelLabel();
   updateStats();
   show("game");

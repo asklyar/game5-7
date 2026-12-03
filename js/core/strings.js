@@ -88,7 +88,26 @@ window.PM = window.PM || {};
       "settings.voice": "🗣️ Голос",
       "settings.animations": "✨ Анімації",
       "settings.aria": "Налаштування",
-      "settings.gameAria": "Налаштування"
+      "settings.gameAria": "Налаштування",
+
+      // E04 profiles
+      "profiles.title": "Хто грає?",
+      "profiles.add": "+ Новий гравець",
+      "profiles.full": "Можна створити до 4 гравців.",
+      "profiles.newTitle": "Новий гравець",
+      "profiles.nameLabel": "Як тебе звати?",
+      "profiles.namePlaceholder": "Ім'я (до 12 літер)",
+      "profiles.avatarLabel": "Обери аватар",
+      "profiles.gradeLabel": "Твій клас",
+      "profiles.grade0": "🌱 0 клас",
+      "profiles.grade2": "🚀 2 клас",
+      "profiles.save": "Готово!",
+      "profiles.cancel": "Назад",
+      "profiles.nameError": "Напиши своє ім'я.",
+      "profiles.gradeError": "Обери свій клас.",
+      "profiles.switch": "👤 {name} · Змінити",
+      "profiles.legacy0": "Гравець 0 клас",
+      "profiles.legacy2": "Гравець 2 клас"
     }
   };
 
