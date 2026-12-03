@@ -7,6 +7,7 @@ window.PM = window.PM || {};
   var DEFAULTS = {
     sound: false,
     voice: false,
+    hints: true,
     theme: "day",
     animations: true
   };

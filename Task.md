@@ -90,7 +90,7 @@ Statuses: `TODO`, `DOING`, `BLOCKED`, `PARTIAL`, `READY FOR REVIEW` (needs Andre
 | R02 | Wire Nature gameplay | P0 | M | R01 | R04, R06 | DONE (2026-12-03, c849299) |
 | R03 | Load nature data, fix skill bugs, delete leftovers | P0 | M | R02 | R04, R06 | DONE (2026-12-03, c849299; content reviewed by Andrew) |
 | R04 | Green tests & CI | P0 | S | - | R01, R05, R06 | DONE (2026-12-03, branch r04-r09-batch) |
-| R05 | Reachable settings, sound off by default | P0 | S | - | R04, R06 | PARTIAL (2026-12-03: voice and hints have no feature yet, see notes) |
+| R05 | Reachable settings, sound off by default | P0 | S | - | R04, R06 | PARTIAL (2026-12-03: voice toggle waits for E06, see notes) |
 | R06 | Fix 404.html | P0 | S | - | all | DONE (2026-12-03, branch r04-r09-batch) |
 | R07 | E2E regression: all subjects playable | P0 | S | R02, R08* | - | DONE (2026-12-03, branch r04-r09-batch) |
 | R08 | Ukrainian-language subject (content + wiring) | P0 | L | R02 | R04, S-tasks | READY FOR REVIEW (2026-12-03, branch r04-r09-batch; Andrew checks docs/R08-ukr-review.md) |
@@ -177,7 +177,7 @@ Template fields: **Context / Files / Steps / AC / Tests / Out of scope / Notes**
 **Steps:** Verify in browser how settings open (if at all). Add a clear ⚙ button on menu and game screens (large, aria-label from strings). Toggles: sound, voice, hints, animations (+ respects `prefers-reduced-motion` as default for animations). **Defaults: sound OFF, voice OFF.** Persist via store.
 **AC:** [x] Settings reachable from menu and game. [ ] 4 toggles work and persist after reload. [x] Fresh profile has sound off. [x] Settings test updated. [x] Existing users: do not silently turn sound on.
 
-**Notes (2026-12-03, branch r04-r09-batch):** Defaults now sound OFF and voice OFF (`js/core/settings.js`, `00-pm.js`). Stored choices are kept, so nobody is switched on silently. Animations default to OFF when the device asks for reduced motion; the `no-anim` body class switches off CSS animations and transitions. Game-screen gear button added (`#gameTopbar` id). Tests: `settings.test.js`, `tests/e2e/settings.spec.js`. **GAPS for Andrew:** (1) the voice toggle does nothing yet because there is no speech feature (E06); (2) no hints toggle was added because no hints exist in the app (all skills set `hint` to null). Decide whether the hints toggle should wait for content or be added now.
+**Notes (2026-12-03, branch r04-r09-batch):** Defaults now sound OFF and voice OFF (`js/core/settings.js`, `00-pm.js`). Stored choices are kept, so nobody is switched on silently. Animations default to OFF when the device asks for reduced motion; the `no-anim` body class switches off CSS animations and transitions. Game-screen gear button added (`#gameTopbar` id). Tests: `settings.test.js`, `tests/e2e/settings.spec.js`. **Hints (added 2026-12-03 on request): new "hints" setting (default ON). Each Nature and Ukrainian question has a 💡 button that shows a short hint from strings.js (`hint.<skillId>`); the button is hidden when the setting is off. Hint texts are generic and need Andrew's check. **Still open:** the voice toggle does nothing yet, left as is by decision; see E06.
 
 ### R06 — Fix 404.html  [P0·S·no deps]
 **Files:** `404.html`. **AC:** [x] Correct Ukrainian text (audit saw "Моливо"/"Доку" typos), [x] link uses relative path that works at `/game5-7/`, [x] no external requests. Keep it static; hardcoded text allowed here only if the test excludes it, otherwise follow strings rule.
@@ -253,6 +253,8 @@ Template fields: **Context / Files / Steps / AC / Tests / Out of scope / Notes**
 
 ### E06 — Audio prompts + TTS fallback  [P2·M·dep R05]
 **Design:** play button on each question; first try pre-recorded Ukrainian audio `assets/audio/<key>.mp3` if present, else Web Speech `uk-UA` if a matching voice exists, else hide the button (visible "no voice" state in settings). Voice OFF by default. Availability of uk-UA voices is unverified across devices; test on Andrew's tablet(s). Recording audio is a content task for Andrew (list needed phrases first). **AC:** [ ] feature detection never throws; [ ] respects voice toggle; [ ] list of top-N phrases to record exported to Notes.
+
+**Implementation note (2026-12-03, from R05):** the `voice` setting already exists in the settings panel (default OFF) and does nothing yet. Wire it to speech: when `PM.settings.get("voice")` is true, read `prompt.speak` or the question text aloud. Keep the default OFF. Also reuse the same setting in the UI, do not add a second toggle.
 
 ### E07 — Parent area + JSON backup  [P2·M·dep E04]
 **Design:** hold-for-3-seconds gate (not security, just kid-proofing) -> weekly summary per kid (days played, correct %, per subject, weak topics from E05), settings, **Export** (download JSON of all profiles) and **Import** (validate with S05 schema before applying; confirm dialog in-page, no `alert`). **AC:** [ ] round-trip test export->import; [ ] malicious/oversized file rejected; [ ] no data leaves device.

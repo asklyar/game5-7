@@ -9,6 +9,7 @@ function newQuestion(){
   document.getElementById("feedback").textContent = "";
   document.getElementById("feedback").className = "feedback";
   renderPromptEmoji(null);
+  renderHint(null);
 
   if (MODE === "en"){
     keypad.style.display = "none";
@@ -291,6 +292,7 @@ function newChoiceQuestion(subject, tries){
   question = { key: item.key, answer: item.answer };
 
   renderPromptEmoji(item.prompt.emoji);
+  renderHint(item.hint);
   document.getElementById("question").textContent = item.prompt.text;
   var box = document.getElementById("enOptions");
   box.innerHTML = "";
@@ -309,6 +311,28 @@ function renderPromptEmoji(emoji){
   if (!el) return;
   if (emoji){ el.textContent = emoji; el.style.display = "block"; }
   else { el.textContent = ""; el.style.display = "none"; }
+}
+
+// Hint: optional per question. Shown only when the "hints" setting is on.
+// item.hint is {key} where key is a strings.js key; the text is looked up at click time.
+function renderHint(hint){
+  var btn = document.getElementById("hintBtn");
+  var text = document.getElementById("hintText");
+  if (!btn || !text) return;
+  text.textContent = "";
+  text.style.display = "none";
+  var on = !PM.settings || PM.settings.get("hints") !== false;
+  var key = (hint && hint.key) ? hint.key : "";
+  btn.setAttribute("data-hint-key", key);
+  btn.style.display = (on && key) ? "inline-block" : "none";
+}
+function showHint(){
+  var btn = document.getElementById("hintBtn");
+  var text = document.getElementById("hintText");
+  var key = btn ? btn.getAttribute("data-hint-key") : "";
+  if (!key || !text) return;
+  text.textContent = PM.t(key);
+  text.style.display = "block";
 }
 
 function checkChoice(label, btn){

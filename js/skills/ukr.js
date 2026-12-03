@@ -47,7 +47,7 @@
         input: 'choice',
         answer: it.a,
         options: options,
-        hint: null
+        hint: { key: 'hint.' + id }
       };
     };
   }

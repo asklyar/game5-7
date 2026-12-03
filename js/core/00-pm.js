@@ -192,6 +192,7 @@ var PM = window.PM = window.PM || {};
     if (!P.settings || typeof P.settings.registerToggle !== "function") return;
     P.settings.registerToggle({ key: "sound", label: P.t("settings.sound"), "default": false });
     P.settings.registerToggle({ key: "voice", label: P.t("settings.voice"), "default": false });
+    P.settings.registerToggle({ key: "hints", label: P.t("settings.hints"), "default": true });
     P.settings.registerToggle({ key: "animations", label: P.t("settings.animations"), "default": true });
     addGear();
     renderSettings();

@@ -124,6 +124,7 @@ document.addEventListener("keydown", function(e){
     "toggle-theme": function(){ toggleTheme(); },
     "close-modal": function(){ closeModal(); },
     "close-modal-catalog": function(){ closeModalOpenCatalog(); },
+    "show-hint": function(){ showHint(); },
     "toggle-chain": function(el){
       var card = el.parentElement;
       if (card) card.classList.toggle("expanded");

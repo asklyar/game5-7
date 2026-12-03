@@ -30,6 +30,7 @@ test('settings: defaults (R05: sound and voice OFF by default)', () => {
   assert.strictEqual(PM.settings.get('sound'), false);
   assert.strictEqual(PM.settings.get('voice'), false);
   assert.strictEqual(PM.settings.get('theme'), 'day');
+  assert.strictEqual(PM.settings.get('hints'), true);
   assert.strictEqual(PM.settings.get('animations'), true);
   assert.strictEqual(PM.settings.get('unknown'), undefined);
 });
