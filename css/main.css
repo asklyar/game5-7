@@ -295,3 +295,28 @@
   }
   .avatar-btn.selected { background: #ffd23f; box-shadow: 0 0 0 4px #ff7a18 inset; }
   .profile-error { min-height: 1.5em; color: #c0392b; font-weight: bold; margin: 10px 0 0; }
+
+  /* ===== CAUGHT STRIP (E11) =====
+     Bottom-left of the menu and game screens, in the page flow (never covers
+     the question, answers, keypad or buttons). */
+  .caught-strip {
+    display: flex; flex-wrap: wrap; align-content: flex-start; gap: 6px;
+    width: fit-content; max-width: 100%; max-height: 30vh; overflow-y: auto;
+    margin: 18px 0 0; padding: 8px;
+    background: #fff; border: 3px solid #2b2b2b; border-radius: 16px;
+    box-shadow: 0 4px 0 rgba(0,0,0,.15);
+  }
+  .caught-strip .strip-empty { margin: 0; font-size: 18px; color: #666; padding: 4px 6px; }
+  .strip-icon {
+    position: relative; width: 52px; height: 52px; flex: 0 0 auto;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: #fffbe6; border: 2px solid #2b2b2b; border-radius: 12px;
+  }
+  .strip-icon .strip-img { width: 44px; height: 44px; object-fit: contain; image-rendering: pixelated; display: block; }
+  .strip-icon .strip-emoji { font-size: 30px; line-height: 1; }
+  .strip-icon.strip-new { animation: strip-pop .45s ease; }
+  @keyframes strip-pop { from { transform: scale(.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .strip-icon.strip-new { animation: none; } }
+  body.night .caught-strip { background: #1f2a44; border-color: #0a1224; }
+  body.night .caught-strip .strip-empty { color: #aab; }
+  body.night .strip-icon { background: #16203a; border-color: #0a1224; }
