@@ -8,6 +8,7 @@
   if (!P || !P.session) return;
 
   var state = null;  // running session, or null
+  var lastRun = null;  // {subject, level} of the latest session, for "again"
 
   function $(id){ return document.getElementById(id); }
 
@@ -38,18 +39,31 @@
     $("weekLine").textContent = P.t(view.goalMet ? "streak.goalMet" : "streak.onWay", { goal: view.goal });
   }
 
-  // Menu: marks the chosen session length (6, 8 or 10), then the weekly row.
+  // Menu (U01): subject tiles and the play button follow the active profile.
+  // Grade 0 -> LEVEL 5, grade 2 -> LEVEL 7; data-arg / data-testid carry the level.
   function refreshMenu(){
     renderWeek();
-    var group = $("sessionSizeGroup");
-    if (group) group.setAttribute("aria-label", P.t("session.sizeAria"));
-    var size = currentSize();
-    var buttons = document.querySelectorAll("[data-action='set-session-size']");
-    for (var i = 0; i < buttons.length; i++){
-      var on = Number(buttons[i].getAttribute("data-arg")) === size;
-      buttons[i].setAttribute("aria-pressed", on ? "true" : "false");
-      buttons[i].classList.toggle("selected", on);
+    var kid = P.profiles ? P.profiles.active() : null;
+    var level = P.session.levelForGrade(kid ? kid.grade : 0);
+    var last = P.session.normalizeSubject(kid ? kid.lastSubject : null);
+    var tiles = document.querySelectorAll("#subjectGrid [data-subject]");
+    for (var i = 0; i < tiles.length; i++){
+      var subject = tiles[i].getAttribute("data-subject");
+      tiles[i].setAttribute("data-arg", level + "," + subject);
+      tiles[i].setAttribute("data-testid", "start-" + subject + "-" + level);
+      tiles[i].classList.toggle("last", subject === last);
     }
+    var play = $("playLast");
+    if (play){
+      play.setAttribute("data-arg", level + "," + last);
+    }
+  }
+
+  // "Play": continue with the last played subject of the active kid (default Math).
+  function playLast(){
+    var kid = P.profiles ? P.profiles.active() : null;
+    var level = P.session.levelForGrade(kid ? kid.grade : 0);
+    start(kid ? kid.lastSubject : null, level);
   }
 
   function setSize(arg){
@@ -82,13 +96,17 @@
     renderDots();
   }
 
-  function start(){
+  // Starts a session of one subject. level: 5 (grade 0) or 7 (grade 2); default from the profile.
+  function start(subject, level){
     var kid = P.profiles ? P.profiles.active() : null;
-    var grade = kid ? kid.grade : 0;
-    state = P.session.create(currentSize(), P.session.SUBJECTS, P.rnd);
-    window.LEVEL = (grade === 2) ? 7 : 5;
+    subject = P.session.normalizeSubject(subject);
+    level = (Number(level) === 7 || Number(level) === 5) ? Number(level) : P.session.levelForGrade(kid ? kid.grade : 0);
+    lastRun = { subject: subject, level: level };
+    state = P.session.createFor(subject, currentSize(), P.rnd);
+    window.LEVEL = level;
     window.MODE = "session";
     window.loadGame();
+    if (kid) P.profiles.saveActive({ lastSubject: subject });
     window.updateLevelLabel();
     window.updateStats();
     window.show("game");
@@ -117,11 +135,15 @@
     else window.newQuestion();
   }
 
+  // "Again" button: a new session of the same subject.
+  function again(){
+    if (lastRun) start(lastRun.subject, lastRun.level);
+    else playLast();
+  }
+
   function renderEnd(result){
-    var correct = $("sessionEndCorrect");
     var caught = $("sessionEndCaught");
     var list = $("sessionEndList");
-    correct.textContent = P.t("session.endCorrect", { correct: result.correct, total: result.total });
     caught.textContent = result.caught.length
       ? P.t("session.endCaught", { caught: result.caught.length })
       : "";
@@ -152,6 +174,8 @@
     refreshMenu: refreshMenu,
     setSize: setSize,
     start: start,
+    playLast: playLast,
+    again: again,
     abort: reset,
     active: function(){ return !!state; },
     currentSubject: currentSubject,

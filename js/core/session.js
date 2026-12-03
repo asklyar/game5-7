@@ -12,6 +12,14 @@ window.PM = window.PM || {};
   var DEFAULT_SIZE = 8;
   var SUBJECTS = ["math", "ukr", "nature", "en"];
   var SHUFFLE_TRIES = 200;
+  var DEFAULT_SUBJECT = "math";
+
+  // U01: grade comes from the active profile. Grade 0 -> LEVEL 5, grade 2 -> LEVEL 7.
+  function levelForGrade(grade){ return Number(grade) === 2 ? 7 : 5; }
+  function gradeForLevel(level){ return Number(level) === 7 ? 2 : 0; }
+
+  // Unknown or missing subject falls back to Math.
+  function normalizeSubject(s){ return SUBJECTS.indexOf(s) >= 0 ? s : DEFAULT_SUBJECT; }
 
   function normalizeSize(n){
     var v = Number(n);
@@ -50,6 +58,7 @@ window.PM = window.PM || {};
     shuffled(subs, rnd).slice(0, n - bag.length).forEach(function(s){ bag.push(s); });
 
     var order = bag;
+    if (subs.length === 1) return order;  // one subject: nothing to shuffle
     for (var a = 0; a < SHUFFLE_TRIES; a++){
       order = shuffled(bag, rnd);
       if (!hasNeighbours(order)) break;
@@ -70,6 +79,11 @@ window.PM = window.PM || {};
       correct: {},     // subject -> answered on the first try
       caught: []       // {name, dex} per catch, in order
     };
+  }
+
+  // U01: a session of one subject (the menu tile / "play" button).
+  function createFor(subject, size, rnd){
+    return create(size, [normalizeSubject(subject)], rnd);
   }
 
   function current(state){
@@ -163,6 +177,11 @@ window.PM = window.PM || {};
   P.session = {
     SIZES: SIZES.slice(),
     DEFAULT_SIZE: DEFAULT_SIZE,
+    DEFAULT_SUBJECT: DEFAULT_SUBJECT,
+    levelForGrade: levelForGrade,
+    gradeForLevel: gradeForLevel,
+    normalizeSubject: normalizeSubject,
+    createFor: createFor,
     SUBJECTS: SUBJECTS.slice(),
     normalizeSize: normalizeSize,
     plan: plan,

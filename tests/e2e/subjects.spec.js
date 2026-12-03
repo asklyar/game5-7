@@ -41,7 +41,8 @@ for (const level of GRADES) {
       page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
       page.on('request', (req) => hosts.add(new URL(req.url()).hostname));
 
-      await openMenu(page);
+      // U01: the menu shows the tiles of the active profile's grade only.
+      await openMenu(page, { grade: level === 5 ? 0 : 2 });
       await page.getByTestId(`start-${mode}-${level}`).click();
       await expect(page.locator('#game')).toBeVisible();
 

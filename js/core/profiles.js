@@ -12,6 +12,7 @@ window.PM = window.PM || {};
   var NAME_MAX = 12;
   var ID_RE = /^[a-z0-9]{1,24}$/;
   var POKE_RE = /^[a-z0-9-]{1,40}$/;
+  var SUBJECTS = ["math", "ukr", "nature", "en"];  // same keys as PM.session.SUBJECTS
   var AVATARS = ["🦊", "🐸", "🐼", "🦁", "🐯", "🐨", "🐵", "🦄"];
 
   function isObj(v){ return v !== null && typeof v === "object" && !Array.isArray(v); }
@@ -52,6 +53,9 @@ window.PM = window.PM || {};
     return out;
   }
 
+  // Last played subject (U01): unknown values fall back to Math.
+  function cleanSubject(s){ return SUBJECTS.indexOf(s) >= 0 ? s : "math"; }
+
   function count(v){
     return (typeof v === "number" && isFinite(v) && v >= 0) ? Math.floor(v) : 0;
   }
@@ -71,7 +75,8 @@ window.PM = window.PM || {};
       order: cleanOrder(r.order),
       score: count(r.score),
       caught: count(r.caught),
-      stats: isObj(r.stats) ? r.stats : {}
+      stats: isObj(r.stats) ? r.stats : {},
+      lastSubject: cleanSubject(r.lastSubject)
     };
   }
 
@@ -120,7 +125,8 @@ window.PM = window.PM || {};
   function get(id){
     var r = readRecord(id);
     return r ? { id: id, name: r.name, avatar: r.avatar, grade: r.grade,
-                  collection: r.collection, order: r.order, score: r.score, caught: r.caught, stats: r.stats } : null;
+                  collection: r.collection, order: r.order, score: r.score, caught: r.caught, stats: r.stats,
+                  lastSubject: r.lastSubject } : null;
   }
 
   function activeId(){
@@ -175,7 +181,8 @@ window.PM = window.PM || {};
       order: cleanOrder(data.order !== undefined ? data.order : r.order),
       score: count(data.score !== undefined ? data.score : r.score),
       caught: count(data.caught !== undefined ? data.caught : r.caught),
-      stats: isObj(data.stats) ? data.stats : r.stats
+      stats: isObj(data.stats) ? data.stats : r.stats,
+      lastSubject: cleanSubject(data.lastSubject !== undefined ? data.lastSubject : r.lastSubject)
     });
     return true;
   }

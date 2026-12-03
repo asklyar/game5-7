@@ -1,5 +1,5 @@
-// Daily session (E01): fixed-length mixed round, progress dots, catch reveal,
-// "До завтра!" screen, stats saved per kid. Nothing here times out or fails.
+// Session (E01, reshaped by U01): every play is a session of 8 questions of one subject,
+// progress dots, catch reveal, calm end card. Nothing here times out or fails.
 const { test, expect } = require('@playwright/test');
 const { openMenu, activeRecord } = require('./profiles-helper');
 
@@ -26,52 +26,37 @@ function watchErrors(page) {
   return errors;
 }
 
-test('menu: session button and size picker (default 8, choice is remembered)', async ({ page }) => {
-  const errors = watchErrors(page);
-  await openMenu(page, { name: 'Аня', grade: 0 });
-  await expect(page.locator('[data-testid="start-session"]')).toBeVisible();
-  await expect(page.locator('[data-testid="session-size-8"]')).toHaveAttribute('aria-pressed', 'true');
-  await page.locator('[data-testid="session-size-6"]').click();
-  await expect(page.locator('[data-testid="session-size-6"]')).toHaveAttribute('aria-pressed', 'true');
-  await page.reload();
-  await expect(page.locator('#menu')).toHaveClass(/active/);
-  await expect(page.locator('[data-testid="session-size-6"]')).toHaveAttribute('aria-pressed', 'true');
-  expect(errors).toEqual([]);
-});
-
-test('full session of 8: dots, catch reveal, "До завтра!", stats saved per kid', async ({ page }) => {
+test('game shows 8 progress dots; a full session of 8 ends on the calm card, stats saved per kid', async ({ page }) => {
   const errors = watchErrors(page);
   await openMenu(page, { name: 'Аня', grade: 2 });
-  await page.locator('[data-testid="start-session"]').click();
+  await page.getByTestId('start-nature-7').click();
   await expect(page.locator('#game')).toHaveClass(/active/);
   await expect(page.locator('#sessionDots .session-dot')).toHaveCount(8);
 
   for (let i = 0; i < 8; i++) {
     await expect(page.locator('#sessionDots .session-dot.current')).toHaveCount(1);
+    await expect(page.locator('#sessionDots .session-dot.done')).toHaveCount(i);
     await answerCorrectly(page);
   }
 
   await expect(page.locator('#sessionEnd')).toHaveClass(/active/);
-  await expect(page.locator('#sessionEndCorrect')).toContainText('з 8');
+  await expect(page.locator('#sessionEnd h1')).toHaveText('Молодець! До завтра!');
   await expect(page.locator('#sessionEndList li').first()).toBeVisible();
-  await page.locator('[data-testid="session-next"]').click();
-  await expect(page.locator('#sessionBye')).toHaveClass(/active/);
-  await expect(page.locator('#sessionBye h1')).toHaveText('До завтра!');
+  await expect(page.getByTestId('session-again')).toBeVisible();
+  await expect(page.getByTestId('session-exit')).toBeVisible();
 
   const record = await activeRecord(page);
   expect(record.stats.sessions).toBe(1);
   expect(record.stats.lastDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-  const asked = Object.values(record.stats.asked).reduce((a, b) => a + b, 0);
-  expect(asked).toBe(8);
-  expect(Object.keys(record.stats.asked).sort()).toEqual(['en', 'math', 'nature', 'ukr']);
+  expect(record.stats.asked.nature).toBe(8);
+  expect(record.lastSubject).toBe('nature');
   expect(errors).toEqual([]);
 });
 
-test('a wrong try does not end the session; the same question gets another try', async ({ page }) => {
+test('a wrong try does not end the session; the same question gets another try (soft amber, no red)', async ({ page }) => {
   const errors = watchErrors(page);
   await openMenu(page, { name: 'Іван', grade: 0 });
-  await page.locator('[data-testid="session-size-6"]').click();
-  await page.locator('[data-testid="start-session"]').click();
+  await page.getByTestId('start-math-5').click();
   await expect(page.locator('#enOptions .en-option').first()).toBeVisible();
   const wrong = await page.evaluate(() => {
     const answer = String(typeof question.answer !== 'undefined' ? question.answer : question.en);
@@ -80,37 +65,38 @@ test('a wrong try does not end the session; the same question gets another try',
   });
   await page.locator('#enOptions .en-option').nth(wrong).click();
   await expect(page.locator('#feedback')).toHaveClass(/bad/);
+  await expect(page.locator('#feedback')).toContainText('Спробуй ще');
+  await expect(page.locator('#enOptions .en-option.wrong')).toHaveCount(1);
   await expect(page.locator('#overlay')).not.toHaveClass(/active/);
   await expect(page.locator('#sessionDots .session-dot.current')).toHaveCount(1);
   await expect(page.locator('#sessionDots .session-dot.done')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
-test('size 10 shows ten dots; leaving from the game ends the session without stats', async ({ page }) => {
+test('the session size setting still works (10 dots); the back arrow ends the session without stats', async ({ page }) => {
   await openMenu(page, { name: 'Оля', grade: 0 });
-  await page.locator('[data-testid="session-size-10"]').click();
-  await page.locator('[data-testid="start-session"]').click();
+  await page.evaluate(() => PM.settings.set('sessionSize', 10));
+  await page.getByTestId('start-en-5').click();
   await expect(page.locator('#sessionDots .session-dot')).toHaveCount(10);
   await page.locator('#game [data-action="go-menu"]').click();
   await expect(page.locator('#menu')).toHaveClass(/active/);
-  await expect(page.locator('#sessionDots')).toBeHidden();
   const record = await activeRecord(page);
   expect(record.stats.sessions).toBeUndefined();
 });
 
-test('"Ще раз" starts a new session; "Вихід" goes back to the menu', async ({ page }) => {
+test('"Ще раз" starts a new session of the same subject; "Меню" goes back to the menu', async ({ page }) => {
   await openMenu(page, { name: 'Петро', grade: 0 });
-  await page.locator('[data-testid="session-size-6"]').click();
-  await page.locator('[data-testid="start-session"]').click();
-  for (let i = 0; i < 6; i++) await answerCorrectly(page);
-  await page.locator('[data-testid="session-next"]').click();
-  await page.locator('[data-testid="session-again"]').click();
-  await expect(page.locator('#sessionDots .session-dot')).toHaveCount(6);
+  await page.getByTestId('start-ukr-5').click();
+  for (let i = 0; i < 8; i++) await answerCorrectly(page);
+  await expect(page.locator('#sessionEnd')).toHaveClass(/active/);
+  await page.getByTestId('session-again').click();
+  await expect(page.locator('#game')).toHaveClass(/active/);
+  await expect(page.locator('#sessionDots .session-dot')).toHaveCount(8);
   await expect(page.locator('#sessionDots .session-dot.done')).toHaveCount(0);
-  for (let i = 0; i < 6; i++) await answerCorrectly(page);
-  await page.locator('[data-testid="session-next"]').click();
-  await page.locator('[data-testid="session-exit"]').click();
+  for (let i = 0; i < 8; i++) await answerCorrectly(page);
+  await page.getByTestId('session-exit').click();
   await expect(page.locator('#menu')).toHaveClass(/active/);
   const record = await activeRecord(page);
   expect(record.stats.sessions).toBe(2);
+  expect(record.stats.asked.ukr).toBe(16);
 });

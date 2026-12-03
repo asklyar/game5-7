@@ -96,7 +96,7 @@ var PM = window.PM = window.PM || {};
     var actions = document.createElement("div");
     actions.className = "row modal-actions";
     var done = document.createElement("button");
-    done.className = "btn green";
+    done.className = "btn primary";
     done.textContent = P.t("settings.done");
     done.onclick = closeSettings;
     actions.appendChild(done);
@@ -157,27 +157,12 @@ var PM = window.PM = window.PM || {};
     if (overlay) overlay.classList.remove("active");
   }
 
+  // U01: the gear buttons are icon-only elements in index.html; this only wires them.
   function addGear(){
-    var menuRow = document.querySelector("#menu .menu-theme-row");
-    if (menuRow && !document.getElementById("pmSettingsBtnMenu")){
-      var b = document.createElement("button");
-      b.id = "pmSettingsBtnMenu";
-      b.className = "theme-toggle";
-      b.textContent = P.t("settings.title");
-      b.onclick = openSettings;
-      menuRow.appendChild(b);
-    }
-    var topbar = document.getElementById("gameTopbar");
-    if (topbar && !document.getElementById("pmSettingsBtnGame")){
-      var g = document.createElement("button");
-      g.id = "pmSettingsBtnGame";
-      g.className = "theme-toggle small";
-      g.textContent = "⚙️";
-      g.setAttribute("aria-label", P.t("settings.gameAria"));
-      g.onclick = openSettings;
-      var themeBtn = document.getElementById("gameThemeBtn");
-      if (themeBtn && themeBtn.parentNode === topbar) topbar.insertBefore(g, themeBtn);
-      else topbar.appendChild(g);
+    var ids = ["pmSettingsBtnMenu", "pmSettingsBtnGame"];
+    for (var i = 0; i < ids.length; i++){
+      var btn = document.getElementById(ids[i]);
+      if (btn) btn.onclick = openSettings;
     }
   }
 

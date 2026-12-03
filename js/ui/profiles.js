@@ -118,7 +118,12 @@
     var btn = $("profileSwitch");
     var kid = P.profiles.active();
     btn.hidden = !kid;
-    if (kid) btn.textContent = P.t("profiles.switch", { name: kid.name });
+    if (kid){
+      // U01: avatar + name; the aria-label says that a tap switches the player.
+      $("whoAvatar").textContent = kid.avatar;
+      $("whoName").textContent = kid.name;
+      btn.setAttribute("aria-label", P.t("profiles.switch", { name: kid.name }));
+    }
   }
 
   function wire(){

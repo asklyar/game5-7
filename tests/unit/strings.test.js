@@ -28,7 +28,7 @@ test('strings: every data-i18n key in index.html exists', () => {
   const PM = load();
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const keys = new Set();
-  const regex = /data-i18n(?:-html)?="([^"]+)"/g;
+  const regex = /data-i18n(?:-html|-aria)?="([^"]+)"/g;  // U01: -aria keys too
   let match;
   while ((match = regex.exec(html))) keys.add(match[1]);
 
@@ -50,13 +50,13 @@ test('strings: no duplicate keys in the uk block (last one silently wins)', () =
   assert.deepStrictEqual(dupes, []);
 });
 
-test('menu: both Nature cards use the Nature title, with no description text (R10)', () => {
+test('menu: both Nature tiles use the Nature title key (R10, U01: whole-tile buttons)', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  for (const testid of ['start-nature-5', 'start-nature-7']) {
-    const start = html.indexOf(`data-testid="${testid}"`);
-    assert.ok(start > 0, `button ${testid} exists`);
-    const card = html.slice(html.lastIndexOf('<div class="level-card">', start), start);
-    assert.match(card, /<h2 data-i18n="menu\.nature">/, `${testid} title key`);
-    assert.ok(!card.includes('class="desc"'), `${testid} has no description`);
-  }
+  // U01: one tile per subject; data-testid is rewritten to -5 / -7 at runtime from the profile grade.
+  const start = html.indexOf('data-subject="nature"');
+  assert.ok(start > 0, 'nature tile exists');
+  const tile = html.slice(start, html.indexOf('</button>', start));
+  assert.match(tile, /data-i18n="u01\.tile\.nature"/, 'nature tile title key');
+  assert.ok(!tile.includes('class="desc"'), 'nature tile has no description');
+  assert.ok(!/class="level-card"/.test(html), 'no old level-card columns');
 });

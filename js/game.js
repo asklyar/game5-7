@@ -60,14 +60,16 @@ function applyTheme(night){
   var body = document.body;
   if (night) body.classList.add("night");
   else body.classList.remove("night");
-  var label = night ? PM.t("theme.day") : PM.t("theme.night");
+  // U01: icon-only buttons; the aria-label names what a tap will do.
+  var label = PM.t(night ? "u01.aria.day" : "u01.aria.night");
   var shortLabel = night ? "☀️" : "🌙";
-  var menuBtn = document.getElementById("menuThemeBtn");
-  var gameBtn = document.getElementById("gameThemeBtn");
-  var catBtn = document.getElementById("catalogThemeBtn");
-  if (menuBtn) menuBtn.textContent = label;
-  if (gameBtn) gameBtn.textContent = shortLabel;
-  if (catBtn) catBtn.textContent = shortLabel;
+  var ids = ["menuThemeBtn", "catalogThemeBtn"];
+  for (var i = 0; i < ids.length; i++){
+    var btn = document.getElementById(ids[i]);
+    if (!btn) continue;
+    btn.textContent = shortLabel;
+    btn.setAttribute("aria-label", label);
+  }
 }
 function saveTheme(night){
   if (PM.settings) PM.settings.set("theme", night ? "night" : "day");
@@ -85,18 +87,14 @@ restoreTheme();
 updateLevelLabel();
 
 /* ============ MENU / NAV ============ */
+// U01: every play is a session of one subject (8 questions), see js/ui/session.js.
 function startGame(level, mode){
-  LEVEL = level;
-  MODE = (mode === "en" || mode === "nature" || mode === "ukr") ? mode : "math";
-  loadGame();
-  updateLevelLabel();
-  updateStats();
-  show("game");
-  refreshStrip(null);
-  newQuestion();
+  PM.sessionUI.start(mode, level);
 }
 function updateLevelLabel(){
-  document.getElementById("levelLabel").textContent = PM.t("game.level", {
+  var label = document.getElementById("levelLabel");
+  if (!label) return;  // U01: the level text is gone from the game screen
+  label.textContent = PM.t("game.level", {
     level: LEVEL,
     suffix: modeSuffix()
   });
@@ -109,14 +107,16 @@ function modeSuffix(){
   return "";
 }
 function goMenu(){
-  if (PM.sessionUI) PM.sessionUI.abort();
+  if (PM.sessionUI) { PM.sessionUI.abort(); PM.sessionUI.refreshMenu(); }
   show("menu");
 }
 function openCatalog(){ buildCatalog(); show("catalog"); }
 
 function updateStats(){
-  document.getElementById("score").textContent = score;
-  document.getElementById("caughtCount").textContent = caught;
+  var scoreEl = document.getElementById("score");
+  var caughtEl = document.getElementById("caughtCount");
+  if (scoreEl) scoreEl.textContent = score;
+  if (caughtEl) caughtEl.textContent = caught;
 }
 
 
@@ -129,10 +129,8 @@ function updateStats(){
       startGame(Number(parts[0]), parts[1]);
     },
     "go-menu": function(){ goMenu(); },
-    "start-session": function(){ PM.sessionUI.start(); },
-    "set-session-size": function(el){ PM.sessionUI.setSize(el.getAttribute("data-arg")); },
-    "session-next": function(){ show("sessionBye"); },
-    "session-again": function(){ PM.sessionUI.start(); },
+    "play-last": function(){ PM.sessionUI.playLast(); },
+    "session-again": function(){ PM.sessionUI.again(); },
     "open-catalog": function(){ openCatalog(); },
     "toggle-theme": function(){ toggleTheme(); },
     "close-modal": function(){ closeModal(); },
