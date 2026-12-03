@@ -102,7 +102,7 @@ Statuses: `TODO`, `DOING`, `BLOCKED`, `PARTIAL`, `READY FOR REVIEW` (needs Andre
 | S04 | CI hardening | P1 | S | R04 | most | TODO |
 | S05 | Validate stored data | P1 | S | E04 | - | TODO |
 | S06 | Confirm Pages URL | P1 | S | - | all | TODO |
-| E01 | Daily session (8-10 questions) + "до завтра" | P1 | M | R02, E04 | S-tasks | DOING (2026-12-03) |
+| E01 | Daily session (8-10 questions) + "до завтра" | P1 | M | R02, E04 | S-tasks | DONE (2026-12-03, branch e01-daily-session, commit: see git log) |
 | E02 | Pokédex silhouettes, evolution, daily badge | P1 | M | E01 | E03 | TODO |
 | E03 | Gentle weekly streak | P1 | S | E01, E04 | E02 | TODO |
 | E11 | Caught-Pokémon strip on menu and game | P1 | S | E04, R02 | E02, E03 | DONE (2026-12-03, branch e11-pokemon-strip) |
@@ -247,9 +247,15 @@ Template fields: **Context / Files / Steps / AC / Tests / Out of scope / Notes**
 **Steps:** check `https://asklyar.github.io/game5-7/` responds (fetch only) and that paths (`/game5-7/` base) work, README/404 use correct URL. **AC:** [ ] URL documented in section 1 and README. If it does not load, report instead of guessing.
 
 ### E01 — Daily session + "до завтра"  [P1·M·deps R02, E04]
-**Status:** DOING (2026-12-03, branch e01-daily-session)
+**Status:** DONE (2026-12-03, branch e01-daily-session, commit: see git log)
 **Design:** "Грати" starts a session of 8 questions (setting: 6/8/10), mixed across subjects of the kid's grade (or the subject picked); progress bar as dots (not a timer); after the last question: catch-reveal screen (the Pokémon earned, count of correct), then "До завтра!" screen with buttons "Ще раз" (optional) and "Вихід". Wrong answers just move on after a retry, session length is fixed regardless; the kid always catches something (no zero-reward sessions).
-**AC:** [ ] Session always ends; [ ] no failure state; [ ] stats saved per profile (sessions, date, correct per subject); [ ] unit tests for session builder (balance across subjects, no repeats); [ ] e2e full session.
+**AC:** [x] Session always ends (unit + e2e); [x] no failure state (wrong try = retry, no lives or timer); [x] stats saved per profile (sessions, lastDate, asked and correct per subject; e2e); [x] unit tests for session builder (balance, neighbours, no repeats via seen keys, day key); [x] e2e full session (`tests/e2e/session.spec.js`).
+**Notes for next agents (E01, 2026-12-03):**
+- Code: `js/core/session.js` (pure builder, stats, day key; `PM.session`), `js/ui/session.js` (menu picker, dots, end screens; `PM.sessionUI`). Question flow hooks are in `js/ui/game.js` (`newQuestion` uses MODE `session` and the planned subject; `checkChoice`/`checkEnglish` call `onCorrect`/`onWrong`; `closeModal` calls `afterCatch`). Strings block `// E01`.
+- Assumptions for Andrew: (1) the session is a new "Грати сьогодні" button above the per-subject cards; the per-subject Play buttons are unchanged and still endless with no stats. (2) The session always mixes all four subjects for the kid's grade; subject-only sessions are supported by the builder (`plan(size, [subjects])`) but not in the UI. (3) Size 6/8/10 is chosen on the menu and saved as setting `sessionSize`, not in the settings panel. (4) A wrong answer is retried, not skipped, so every question ends in a catch. (5) Stats `correct` counts first-try answers only. (6) Leaving via menu or catalog mid-session ends it without stats.
+- Known: grade 2 Ukrainian questions may show 2-3 options (existing R10 exemption), so the e2e waits for any options. The reveal list shows names from `pokemon.js` only.
+- Not done here: daily badge and streak (E02, E03).
+- Environment: the repo pins @playwright/test 1.65, which wants a Chromium build the cloud sandbox did not have; e2e ran on system Chrome through a local config outside the repo.
 
 ### E02 — Pokédex silhouettes, evolution, daily badge  [P1·M·dep E01]
 **Design:** catalog shows uncaught as dark silhouettes with "?"; each finished session today gives one daily badge on the home screen (visible sticker/medal, resets visually each day but history kept); evolution stage tied to number of correct answers (check existing `stage` data in `pokemon.js`). **AC:** [ ] silhouettes, [ ] badge persists per profile/day (local date), [ ] tests for date logic incl. midnight and timezone (use local date).
@@ -374,3 +380,4 @@ Common Sense Media (Khan Academy Kids, Duolingo ABC, Prodigy); Android Central (
 - 2026-12-03: E04 (per-kid profiles + migration) DONE on branch e04-profiles. Unit 16 new tests pass; e2e profiles 5/5. Assumptions listed in E04 notes.
 - 2026-12-03: E11 review fix on branch e11-pokemon-strip: strip was below the fold (invisible at 360x640); moved it under the title (menu) and the top bar (game), margin tightened. Unit 28/28 for strip/profiles/strings/no-hardcoded-text re-run; catch flow verified in headless Chromium (icon appears on game and menu, 0 page errors). Not committed/pushed yet; Andrew to approve.
 - 2026-12-03: E12 (Pokémon detail card opened from a strip icon, with full evolution chain) DONE on branch e12-pokemon-detail on top of origin/main. Unit 118/118; e2e 30 pass, 4 skipped (placeholder). Not pushed; Andrew to push and review.
+- 2026-12-03: E01 (daily session of 6/8/10 mixed questions, progress dots, catch reveal, "До завтра!", per-kid stats) DONE on branch e01-daily-session. Unit 131/131; e2e 35 pass, 4 skipped (placeholder) on system Chrome. Not pushed.

@@ -6,7 +6,7 @@ var EN_WORDS_7 = PM.data.words.grade2.map(function(w){ return [w.uk, w.en]; });
 
 /* ============ STATE ============ */
 var LEVEL = 5;
-var MODE = "math";       // "math", "en", "nature" or "ukr"
+var MODE = "math";       // "math", "en", "nature", "ukr" or "session" (E01 mixed round)
 var question = null;     // choice: {key, answer}   en: {uk, en, options:[...]}
 var score = 0;
 var caught = 0;
@@ -45,6 +45,7 @@ function onProfileChanged(){
   updateLevelLabel();
   updateStats();
   refreshStrip(null);
+  if (PM.sessionUI) PM.sessionUI.refreshMenu();
 }
 
 /* ============ CAUGHT STRIP (E11) ============ */
@@ -101,12 +102,16 @@ function updateLevelLabel(){
   });
 }
 function modeSuffix(){
+  if (MODE === "session") return PM.t("session.label");
   if (MODE === "en") return PM.t("game.english");
   if (MODE === "nature") return PM.t("game.nature");
   if (MODE === "ukr") return PM.t("game.ukr");
   return "";
 }
-function goMenu(){ show("menu"); }
+function goMenu(){
+  if (PM.sessionUI) PM.sessionUI.abort();
+  show("menu");
+}
 function openCatalog(){ buildCatalog(); show("catalog"); }
 
 function updateStats(){
@@ -124,6 +129,10 @@ function updateStats(){
       startGame(Number(parts[0]), parts[1]);
     },
     "go-menu": function(){ goMenu(); },
+    "start-session": function(){ PM.sessionUI.start(); },
+    "set-session-size": function(el){ PM.sessionUI.setSize(el.getAttribute("data-arg")); },
+    "session-next": function(){ show("sessionBye"); },
+    "session-again": function(){ PM.sessionUI.start(); },
     "open-catalog": function(){ openCatalog(); },
     "toggle-theme": function(){ toggleTheme(); },
     "close-modal": function(){ closeModal(); },

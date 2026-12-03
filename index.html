@@ -52,6 +52,16 @@
     <div class="row">
       <button class="btn small" id="profileSwitch" type="button" data-testid="profile-switch" hidden></button>
     </div>
+    <!-- Daily session (E01): fixed-length mixed round, ends on the goodbye screen -->
+    <div class="session-box">
+      <button class="btn green big" id="startSession" type="button" data-testid="start-session" data-action="start-session" data-i18n="session.start"></button>
+      <div class="session-size" id="sessionSizeGroup" role="group">
+        <span class="session-size-label" data-i18n="session.sizeLabel"></span>
+        <button class="btn small size-btn" type="button" data-testid="session-size-6" data-action="set-session-size" data-arg="6" aria-pressed="false">6</button>
+        <button class="btn small size-btn" type="button" data-testid="session-size-8" data-action="set-session-size" data-arg="8" aria-pressed="false">8</button>
+        <button class="btn small size-btn" type="button" data-testid="session-size-10" data-action="set-session-size" data-arg="10" aria-pressed="false">10</button>
+      </div>
+    </div>
     <div class="menu-columns">
       <div class="menu-col">
         <h2 class="col-title" data-i18n="menu.grade0"></h2>
@@ -113,6 +123,9 @@
     <!-- Caught-Pokémon strip (E11): under the top bar so it is visible without scrolling -->
     <div class="caught-strip" id="caughtStripGame" role="group"></div>
 
+    <!-- Session progress dots (E01): not a timer, hidden outside a daily session -->
+    <div class="session-dots" id="sessionDots" hidden></div>
+
     <div class="question-box">
       <div class="question-emoji" id="questionEmoji" aria-hidden="true" style="display:none;"></div>
       <div class="question" id="question">2 + 3 = ?</div>
@@ -126,6 +139,26 @@
       </div>
       <div class="hint-text" id="hintText" style="display:none;"></div>
       <div class="en-options" id="enOptions"></div>
+    </div>
+  </section>
+
+  <!-- ===== DAILY SESSION END (E01): catch reveal, then the goodbye screen ===== -->
+  <section id="sessionEnd" class="screen">
+    <h1 data-i18n="session.endTitle"></h1>
+    <p class="center session-result" id="sessionEndCorrect"></p>
+    <p class="center" id="sessionEndCaught"></p>
+    <ul class="session-caught" id="sessionEndList"></ul>
+    <div class="row">
+      <button class="btn green big" type="button" data-testid="session-next" data-action="session-next" data-i18n="session.endNext"></button>
+    </div>
+  </section>
+
+  <section id="sessionBye" class="screen">
+    <h1 data-i18n="session.byeTitle"></h1>
+    <p class="center" data-i18n="session.byeText"></p>
+    <div class="row">
+      <button class="btn green big" type="button" data-testid="session-again" data-action="session-again" data-i18n="session.again"></button>
+      <button class="btn" type="button" data-testid="session-exit" data-action="go-menu" data-i18n="session.exit"></button>
     </div>
   </section>
 
@@ -178,6 +211,7 @@
 <script src="js/core/profiles.js"></script>
 <script src="js/core/rng.js"></script>
 <script src="js/core/settings.js"></script>
+<script src="js/core/session.js"></script>
 <script src="js/core/strings.js"></script>
 <script src="js/data/nature-grade0.js"></script>
 <script src="js/data/nature-grade2.js"></script>
@@ -196,6 +230,7 @@
 <script src="js/ui/pokedetail.js"></script>
 <script src="js/game.js"></script>
 <script src="js/ui/game.js"></script>
+<script src="js/ui/session.js"></script>
 <script src="js/ui/catalog.js"></script>
 <script src="js/ui/profiles.js"></script>
 
