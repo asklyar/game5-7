@@ -61,6 +61,12 @@
         <button class="btn small size-btn" type="button" data-testid="session-size-8" data-action="set-session-size" data-arg="8" aria-pressed="false">8</button>
         <button class="btn small size-btn" type="button" data-testid="session-size-10" data-action="set-session-size" data-arg="10" aria-pressed="false">10</button>
       </div>
+      <!-- Weekly streak (E03): 7 day dots for this Monday-start week, gentle line only -->
+      <div class="week-streak" id="weekStreak" role="group" hidden>
+        <p class="week-title" id="weekTitle" data-testid="week-title"></p>
+        <div class="week-dots" id="weekDots" data-testid="week-dots"></div>
+        <p class="week-line" id="weekLine"></p>
+      </div>
     </div>
     <div class="menu-columns">
       <div class="menu-col">
@@ -212,6 +218,7 @@
 <script src="js/core/rng.js"></script>
 <script src="js/core/settings.js"></script>
 <script src="js/core/session.js"></script>
+<script src="js/core/streak.js"></script>
 <script src="js/core/strings.js"></script>
 <script src="js/data/nature-grade0.js"></script>
 <script src="js/data/nature-grade2.js"></script>
