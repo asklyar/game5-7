@@ -104,7 +104,7 @@ Statuses: `TODO`, `DOING`, `BLOCKED`, `PARTIAL`, `READY FOR REVIEW` (needs Andre
 | S06 | Confirm Pages URL | P1 | S | - | all | TODO |
 | E01 | Daily session (8-10 questions) + "до завтра" | P1 | M | R02, E04 | S-tasks | DONE (2026-12-03, branch e01-daily-session, commit: see git log) |
 | E02 | Pokédex silhouettes, evolution, daily badge | P1 | M | E01 | E03 | TODO |
-| E03 | Gentle weekly streak | P1 | S | E01, E04 | E02 | TODO |
+| E03 | Gentle weekly streak | P1 | S | E01, E04 | E02 | READY FOR REVIEW (2026-12-03, branch e03-gentle-streak, commit 3d151e1) |
 | E11 | Caught-Pokémon strip on menu and game | P1 | S | E04, R02 | E02, E03 | DONE (2026-12-03, branch e11-pokemon-strip) |
 | E12 | Pokémon detail card from the strip | P1 | S | E11 | E02 | DONE (2026-12-03, branch e12-pokemon-detail; commit on that branch) |
 | E05 | Spaced review (Leitner-lite) | P2 | M | E04 | E06 | TODO |
@@ -261,7 +261,15 @@ Template fields: **Context / Files / Steps / AC / Tests / Out of scope / Notes**
 **Design:** catalog shows uncaught as dark silhouettes with "?"; each finished session today gives one daily badge on the home screen (visible sticker/medal, resets visually each day but history kept); evolution stage tied to number of correct answers (check existing `stage` data in `pokemon.js`). **AC:** [ ] silhouettes, [ ] badge persists per profile/day (local date), [ ] tests for date logic incl. midnight and timezone (use local date).
 
 ### E03 — Gentle weekly streak  [P1·S·deps E01, E04]
-**Design:** "Цього тижня: N з 7 днів" as 7 dots; weekly goal 4; one free "pause day" per week auto-applied; no counter reset to zero ever, no "you lost" text; a missed day shows nothing negative. **AC:** [ ] pure function with tests (week boundaries Monday-start, DST), [ ] no negative copy (review strings).
+**Status:** READY FOR REVIEW (2026-12-03, branch e03-gentle-streak, commit 3d151e1)
+**Design:** "Цього тижня: N з 7 днів" as 7 dots; weekly goal 4; one free "pause day" per week auto-applied; no counter reset to zero ever, no "you lost" text; a missed day shows nothing negative. **AC:** [x] pure function with tests (week boundaries Monday-start, year boundary, DST; unit `tests/unit/streak.test.js`), [x] no negative copy (unit test on `streak.*` strings; Andrew to review wording). [ ] e2e and 360x640 layout check (`tests/e2e/streak.spec.js` written, NOT run: see notes).
+**Notes for next agents (E03, 2026-12-03):**
+- Code: `js/core/streak.js` (pure, `PM.streak`: `weekStart`, `addDays`, `cleanDays`, `addDay`, `weekView`; local day keys, calendar math on the key via Date.UTC, no ms math). UI: `renderWeek()` in `js/ui/session.js`, called from `refreshMenu()` and at the end of `finish()`. Row markup `#weekStreak` inside `.session-box` on the menu (under the size picker). CSS block `E03` at the end of `css/main.css`. Strings block `// E03`.
+- Storage: `stats.days` in the kid's profile, sorted unique local keys, capped at the newest 60, written only when a daily session finishes (`finish()`). Invalid stored values are ignored on read.
+- Assumptions for Andrew: (1) "N" in "Цього тижня: N з 7 днів" counts played days only; (2) the pause day is a dot shown dashed; it covers a missed day only when exactly one past day of the week is unplayed (two or more missed = no pause); (3) goal met = played + pause >= 4; (4) today is never a missed day; (5) week = Monday to Sunday; (6) no text for a missed day at all, the empty dot is neutral; (7) the row is hidden when no kid is active.
+- Not verified: e2e (`tests/e2e/streak.spec.js`, 3 tests) was NOT run: the device has no Chrome and the cloud sandbox cannot see the repo. The 360x640 screenshot check was not done, so the row may push the subject cards below the fold; check it on a phone before DONE. Unit tests do not set TZ; DST cases are checked by key arithmetic, not by a real Europe/Kyiv clock.
+
+
 
 ### E05 — Spaced review (Leitner-lite)  [P2·M·dep E04]
 **Design:** per profile per item key: box 1-3; wrong -> box 1 (return within the same/next session), right -> next box (return after 1/3/7 days); session builder mixes ~30% due items. Evidence is from adult studies; keep it simple. **AC:** [ ] deterministic unit tests with injected clock; [ ] storage size bounded (cap items per profile, drop oldest); [ ] parent can see weak topics (feeds E07).
@@ -381,3 +389,4 @@ Common Sense Media (Khan Academy Kids, Duolingo ABC, Prodigy); Android Central (
 - 2026-12-03: E11 review fix on branch e11-pokemon-strip: strip was below the fold (invisible at 360x640); moved it under the title (menu) and the top bar (game), margin tightened. Unit 28/28 for strip/profiles/strings/no-hardcoded-text re-run; catch flow verified in headless Chromium (icon appears on game and menu, 0 page errors). Not committed/pushed yet; Andrew to approve.
 - 2026-12-03: E12 (Pokémon detail card opened from a strip icon, with full evolution chain) DONE on branch e12-pokemon-detail on top of origin/main. Unit 118/118; e2e 30 pass, 4 skipped (placeholder). Not pushed; Andrew to push and review.
 - 2026-12-03: E01 (daily session of 6/8/10 mixed questions, progress dots, catch reveal, "До завтра!", per-kid stats) DONE on branch e01-daily-session. Unit 131/131; e2e 35 pass, 4 skipped (placeholder) on system Chrome. Not pushed.
+- 2026-12-03: E03 (weekly streak: 7 dots on the menu, Monday-start week, one pause day for a single missed day, goal 4 days, stats.days per kid) READY FOR REVIEW on branch e03-gentle-streak. Unit 145/145; e2e written, not run. Not pushed.

@@ -15,8 +15,32 @@
     return P.session.normalizeSize(P.settings ? P.settings.get("sessionSize") : undefined);
   }
 
-  // Menu: marks the chosen session length (6, 8 or 10).
+  // Weekly streak row (E03): 7 dots for this Monday-start week and a gentle line.
+  // Built with createElement and textContent only.
+  function renderWeek(){
+    var box = $("weekStreak");
+    if (!box || !P.streak) return;
+    var kid = P.profiles ? P.profiles.active() : null;
+    box.hidden = !kid;
+    if (!kid) return;
+    var today = P.session.dayKey(P.now());
+    var view = P.streak.weekView(kid.stats ? kid.stats.days : null, today);
+    $("weekTitle").textContent = P.t("streak.title", { n: view.played });
+    var dots = $("weekDots");
+    dots.innerHTML = "";
+    dots.setAttribute("aria-label", P.t("streak.aria"));
+    view.days.forEach(function(cell, i){
+      var dot = document.createElement("span");
+      dot.className = "week-dot " + cell.state;
+      dot.textContent = P.t("streak.d" + i);
+      dots.appendChild(dot);
+    });
+    $("weekLine").textContent = P.t(view.goalMet ? "streak.goalMet" : "streak.onWay", { goal: view.goal });
+  }
+
+  // Menu: marks the chosen session length (6, 8 or 10), then the weekly row.
   function refreshMenu(){
+    renderWeek();
     var group = $("sessionSizeGroup");
     if (group) group.setAttribute("aria-label", P.t("session.sizeAria"));
     var size = currentSize();
@@ -113,11 +137,13 @@
     var kid = P.profiles ? P.profiles.active() : null;
     var result = P.session.summary(state);
     if (kid){
-      P.profiles.saveActive({
-        stats: P.session.applyStats(kid.stats, state, P.session.dayKey(P.now()))
-      });
+      var dk = P.session.dayKey(P.now());
+      var stats = P.session.applyStats(kid.stats, state, dk);
+      stats.days = P.streak ? P.streak.addDay(kid.stats ? kid.stats.days : null, dk) : [];
+      P.profiles.saveActive({ stats: stats });
     }
     reset();
+    refreshMenu();
     renderEnd(result);
     window.show("sessionEnd");
   }
