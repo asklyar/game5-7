@@ -22,7 +22,7 @@ window.PM = window.PM || {};
       "menu.ukr0.desc": "Букви, склади<br>та малюнки",
       "menu.ukr2.desc": "Голосні, наголос<br>та речення",
       "menu.play": "Грати",
-      "menu.catalog": "📖 Каталог",
+      "menu.catalog": "Колекція",
       "theme.night": "🌙 Нічний режим",
       "theme.day": "☀️ День",
 
@@ -63,10 +63,10 @@ window.PM = window.PM || {};
       "game.question.math": "Обери правильну відповідь!",
       "game.question.en": "Обери правильний переклад!",
       "game.praise": "Молодець! ✅",
-      "game.retry": "Спробуй ще! ❌",
+      "game.retry": "Спробуй ще 🙂",
       "game.pickAnswer": "Обери відповідь!",
       "game.answerPlaceholder": "?",
-      "catalog.title": "📖 Мій каталог",
+      "catalog.title": "📖 Моя колекція",
       "catalog.stats": "Колекція",
       "catalog.unknown": "???",
       "catalog.notCaught": "Ще не знайдено",
@@ -145,7 +145,17 @@ window.PM = window.PM || {};
       "streak.d3": "Чт",
       "streak.d4": "Пт",
       "streak.d5": "Сб",
-      "streak.d6": "Нд"
+      "streak.d6": "Нд",
+
+      // U01 redesign
+      "u01.tile.math": "Математика",
+      "u01.tile.ukr": "Українська мова",
+      "u01.tile.en": "English",
+      "u01.tile.nature": "Природа",
+      "u01.menu": "Меню",
+      "u01.end.title": "Молодець! До завтра!",
+      "u01.aria.night": "Нічний режим",
+      "u01.aria.day": "Денний режим"
     }
   };
 
@@ -167,6 +177,10 @@ window.PM = window.PM || {};
       document.title = P.t("app.title");
       var meta = document.querySelector('meta[data-i18n-meta]');
       if (meta) meta.setAttribute("content", P.t(meta.getAttribute("data-i18n-meta")));
+    }
+    var labelled = scope.querySelectorAll("[data-i18n-aria]");
+    for (var a = 0; a < labelled.length; a++){
+      labelled[a].setAttribute("aria-label", P.t(labelled[a].getAttribute("data-i18n-aria")));
     }
     var nodes = scope.querySelectorAll("[data-i18n], [data-i18n-html]");
     for (var i = 0; i < nodes.length; i++){

@@ -44,15 +44,27 @@ async function answerMath(page, delta = 0) {
 }
 
 test.describe('menu', () => {
-  test('shows eight cards: math, Ukrainian, English and Nature for levels 5 and 7', async ({ page }) => {
-    await openMenu(page);
-
+  // U01: grade comes from the active profile, so the menu shows 4 tiles for that grade only.
+  test('shows four subject tiles for the active grade (grade 0 -> level 5, grade 2 -> level 7)', async ({ page }) => {
+    await openMenu(page, { grade: 0 });
     await expect(page.locator('#menu')).toBeVisible();
-    await expect(page.locator('.level-card')).toHaveCount(8);
+    await expect(page.locator('#subjectGrid .tile')).toHaveCount(4);
     for (const mode of ['math', 'ukr', 'en', 'nature']) {
       await expect(page.getByTestId(`start-${mode}-5`)).toBeVisible();
-      await expect(page.getByTestId(`start-${mode}-7`)).toBeVisible();
+      await expect(page.getByTestId(`start-${mode}-7`)).toHaveCount(0);
     }
+    await page.reload();
+    await page.getByTestId('profile-switch').click();
+    await page.getByRole('button', { name: '+ Новий гравець' }).click();
+    await page.locator('#profileName').fill('Богдан');
+    await page.locator('#profileGrade2').click();
+    await page.locator('#profileSave').click();
+    await expect(page.locator('#subjectGrid .tile')).toHaveCount(4);
+    for (const mode of ['math', 'ukr', 'en', 'nature']) {
+      await expect(page.getByTestId(`start-${mode}-7`)).toBeVisible();
+      await expect(page.getByTestId(`start-${mode}-5`)).toHaveCount(0);
+    }
+    await expect(page.locator('.level-card')).toHaveCount(0);
   });
 });
 
@@ -119,6 +131,7 @@ test.describe('persistence', () => {
     await page.reload();
     await startGame(page, 'math', 5);
 
-    await expect(page.locator('#caughtCount')).toHaveText(String(saved.caught));
+    // U01: the "caught" counter text is gone; the bottom strip shows the collection instead.
+    await expect(page.locator('#caughtStripGame .strip-icon')).toHaveCount(Object.keys(saved.collection).length);
   });
 });

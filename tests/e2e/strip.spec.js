@@ -103,7 +103,7 @@ test('strip never overlaps the question, answers or buttons (360x640)', async ({
 
   const strip = await page.locator('.caught-strip:visible').boundingBox();
   expect(strip).not.toBeNull();
-  const targets = ['#question', '#enOptions', '#gameTopbar', '#hintBtn', '#gameThemeBtn'];
+  const targets = ['#question', '#enOptions', '#gameTopbar', '#hintBtn'];  // U01: no theme button on the game screen
   // Check at the top and at the bottom of the scrolled page, where the answer buttons sit.
   for (const where of ['top', 'bottom']) {
     if (where === 'bottom') await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));

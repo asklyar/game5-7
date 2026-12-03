@@ -32,7 +32,7 @@ test('menu: weekly row shows 7 dots and starts gently at 0 of 7', async ({ page 
 test('finished session adds today to the streak and the menu shows it', async ({ page }) => {
   const errors = watchErrors(page);
   await openMenu(page, { name: 'Аня', grade: 2 });
-  await page.locator('[data-testid="start-session"]').click();
+  await page.getByTestId('start-math-7').click();  // U01: a session is started from a subject tile
   await expect(page.locator('#game')).toHaveClass(/active/);
   for (let i = 0; i < 8; i++) {
     await expect(page.locator('#enOptions .en-option').first()).toBeVisible();
@@ -50,7 +50,6 @@ test('finished session adds today to the streak and the menu shows it', async ({
   const today = await localKey(page, 0);
   const rec = await activeRecord(page);
   expect(rec.stats.days).toContain(today);
-  await page.locator('[data-testid="session-next"]').click();
   await page.locator('[data-testid="session-exit"]').click();
   await expect(page.locator('#menu')).toHaveClass(/active/);
   await expect(page.locator('[data-testid="week-title"]')).toHaveText('Цього тижня: 1 з 7 днів');

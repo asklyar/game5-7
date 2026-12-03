@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="favicon.svg">
-<meta name="theme-color" content="#4CAF50">
+<meta name="theme-color" content="#F4F8FB">
 <meta name="description" content="" data-i18n-meta="app.description">
 <title data-i18n="app.title">Pokemon Math</title>
 <link rel="stylesheet" href="css/main.css">
@@ -18,7 +18,7 @@
     <h1 data-i18n="profiles.title"></h1>
     <div class="profile-cards" id="profileCards"></div>
     <div class="row" id="profileAddRow">
-      <button class="btn green" id="profileAdd" type="button" data-i18n="profiles.add"></button>
+      <button class="btn primary" id="profileAdd" type="button" data-i18n="profiles.add"></button>
     </div>
     <p class="center muted" id="profileFull" data-i18n="profiles.full" hidden></p>
     <div class="profile-form" id="profileForm" hidden>
@@ -29,12 +29,12 @@
       <div class="avatar-grid" id="profileAvatars"></div>
       <div class="profile-label" data-i18n="profiles.gradeLabel"></div>
       <div class="row" id="profileGradeRow">
-        <button class="btn green" id="profileGrade0" type="button" aria-pressed="false" data-i18n="profiles.grade0"></button>
-        <button class="btn blue" id="profileGrade2" type="button" aria-pressed="false" data-i18n="profiles.grade2"></button>
+        <button class="btn" id="profileGrade0" type="button" aria-pressed="false" data-i18n="profiles.grade0"></button>
+        <button class="btn" id="profileGrade2" type="button" aria-pressed="false" data-i18n="profiles.grade2"></button>
       </div>
       <p class="profile-error" id="profileError" role="alert"></p>
       <div class="row">
-        <button class="btn green" id="profileSave" type="button" data-i18n="profiles.save"></button>
+        <button class="btn primary" id="profileSave" type="button" data-i18n="profiles.save"></button>
         <button class="btn" id="profileCancel" type="button" data-i18n="profiles.cancel"></button>
       </div>
     </div>
@@ -43,139 +43,96 @@
     </div>
   </section>
 
-  <!-- ===== MENU ===== -->
+  <!-- ===== MENU (U01) ===== -->
   <section id="menu" class="screen active">
-    <h1 data-i18n="app.title"></h1>
-    <p class="center muted" data-i18n="app.description"></p>
-    <!-- Caught-Pokémon strip (E11): right under the title so it is visible without scrolling -->
-    <div class="caught-strip" id="caughtStripMenu" role="group"></div>
-    <div class="row">
-      <button class="btn small" id="profileSwitch" type="button" data-testid="profile-switch" hidden></button>
-    </div>
-    <!-- Daily session (E01): fixed-length mixed round, ends on the goodbye screen -->
-    <div class="session-box">
-      <button class="btn green big" id="startSession" type="button" data-testid="start-session" data-action="start-session" data-i18n="session.start"></button>
-      <div class="session-size" id="sessionSizeGroup" role="group">
-        <span class="session-size-label" data-i18n="session.sizeLabel"></span>
-        <button class="btn small size-btn" type="button" data-testid="session-size-6" data-action="set-session-size" data-arg="6" aria-pressed="false">6</button>
-        <button class="btn small size-btn" type="button" data-testid="session-size-8" data-action="set-session-size" data-arg="8" aria-pressed="false">8</button>
-        <button class="btn small size-btn" type="button" data-testid="session-size-10" data-action="set-session-size" data-arg="10" aria-pressed="false">10</button>
+    <header class="menu-head">
+      <button class="who" id="profileSwitch" type="button" data-testid="profile-switch" hidden>
+        <span class="who-avatar" id="whoAvatar" aria-hidden="true"></span>
+        <span class="who-name" id="whoName"></span>
+      </button>
+      <div class="head-actions">
+        <button class="icon-btn" id="pmSettingsBtnMenu" type="button" data-i18n-aria="settings.aria">&#9881;&#65039;</button>
+        <button class="icon-btn" id="menuThemeBtn" type="button" data-action="toggle-theme"></button>
       </div>
-      <!-- Weekly streak (E03): 7 day dots for this Monday-start week, gentle line only -->
-      <div class="week-streak" id="weekStreak" role="group" hidden>
-        <p class="week-title" id="weekTitle" data-testid="week-title"></p>
-        <div class="week-dots" id="weekDots" data-testid="week-dots"></div>
-        <p class="week-line" id="weekLine"></p>
-      </div>
+    </header>
+
+    <!-- Caught strip (E11) + collection button -->
+    <div class="collection-row">
+      <div class="caught-strip" id="caughtStripMenu" role="group"></div>
+      <button class="btn small" type="button" data-testid="open-collection" data-action="open-catalog" data-i18n="menu.catalog"></button>
     </div>
-    <div class="menu-columns">
-      <div class="menu-col">
-        <h2 class="col-title" data-i18n="menu.grade0"></h2>
-        <div class="level-card">
-          <h2 data-i18n="menu.math"></h2>
-          <button class="btn green" data-testid="start-math-5" data-action="start" data-arg="5,math" data-i18n="menu.play"></button>
-        </div>
-        <div class="level-card">
-          <h2 data-i18n="menu.ukr">📝 Ukrainian</h2>
-          <button class="btn green" data-testid="start-ukr-5" data-action="start" data-arg="5,ukr" data-i18n="menu.play"></button>
-        </div>
-        <div class="level-card">
-          <h2 data-i18n="menu.eng">🔤 English</h2>
-          <button class="btn green" data-testid="start-en-5" data-action="start" data-arg="5,en" data-i18n="menu.play"></button>
-        </div>
-        <div class="level-card">
-          <h2 data-i18n="menu.nature">🌿 Nature</h2>
-          <button class="btn green" data-testid="start-nature-5" data-action="start" data-arg="5,nature" data-i18n="menu.play"></button>
-        </div>
-      </div>
-      <div class="menu-col">
-        <h2 class="col-title" data-i18n="menu.grade2"></h2>
-        <div class="level-card">
-          <h2 data-i18n="menu.math"></h2>
-          <button class="btn blue" data-testid="start-math-7" data-action="start" data-arg="7,math" data-i18n="menu.play"></button>
-        </div>
-        <div class="level-card">
-          <h2 data-i18n="menu.ukr">📝 Ukrainian</h2>
-          <button class="btn blue" data-testid="start-ukr-7" data-action="start" data-arg="7,ukr" data-i18n="menu.play"></button>
-        </div>
-        <div class="level-card">
-          <h2 data-i18n="menu.eng">🔤 English</h2>
-          <button class="btn blue" data-testid="start-en-7" data-action="start" data-arg="7,en" data-i18n="menu.play"></button>
-        </div>
-        <div class="level-card">
-          <h2 data-i18n="menu.nature">🌿 Nature</h2>
-          <button class="btn blue" data-testid="start-nature-7" data-action="start" data-arg="7,nature" data-i18n="menu.play"></button>
-        </div>
-      </div>
+
+    <!-- The one primary action: continue with the last played subject -->
+    <button class="btn primary big play-btn" id="playLast" type="button" data-testid="play-last" data-action="play-last" data-i18n="menu.play"></button>
+
+    <!-- Four whole-tile subject buttons; data-arg / data-testid are set from the active profile's grade -->
+    <div class="subject-grid" id="subjectGrid">
+      <button class="tile tile-math" type="button" data-subject="math" data-testid="start-math-5" data-action="start" data-arg="5,math">
+        <span class="tile-icon" aria-hidden="true">&#10133;</span><span class="tile-label" data-i18n="u01.tile.math"></span>
+      </button>
+      <button class="tile tile-ukr" type="button" data-subject="ukr" data-testid="start-ukr-5" data-action="start" data-arg="5,ukr">
+        <span class="tile-icon" aria-hidden="true">&#128221;</span><span class="tile-label" data-i18n="u01.tile.ukr"></span>
+      </button>
+      <button class="tile tile-en" type="button" data-subject="en" data-testid="start-en-5" data-action="start" data-arg="5,en">
+        <span class="tile-icon" aria-hidden="true">&#128292;</span><span class="tile-label" data-i18n="u01.tile.en"></span>
+      </button>
+      <button class="tile tile-nature" type="button" data-subject="nature" data-testid="start-nature-5" data-action="start" data-arg="5,nature">
+        <span class="tile-icon" aria-hidden="true">&#127807;</span><span class="tile-label" data-i18n="u01.tile.nature"></span>
+      </button>
     </div>
-    <div class="row">
-      <button class="btn" data-action="open-catalog" data-i18n="menu.catalog"></button>
-    </div>
-    <div class="menu-theme-row">
-      <button class="theme-toggle" id="menuThemeBtn" data-action="toggle-theme" data-i18n="theme.night"></button>
+
+    <!-- Weekly streak (E03): 7 day dots for this Monday-start week, gentle line only -->
+    <div class="week-streak" id="weekStreak" role="group" hidden>
+      <p class="week-title" id="weekTitle" data-testid="week-title"></p>
+      <div class="week-dots" id="weekDots" data-testid="week-dots"></div>
+      <p class="week-line" id="weekLine"></p>
     </div>
   </section>
 
-  <!-- ===== GAME ===== -->
+  <!-- ===== GAME (U01) ===== -->
   <section id="game" class="screen">
     <div class="topbar" id="gameTopbar">
-      <span class="stats" id="levelLabel"></span>
-      <span class="stats"><span data-i18n="game.score"></span> <b id="score">0</b></span>
-      <span class="stats"><span data-i18n="game.caught"></span> <b id="caughtCount">0</b></span>
-      <button class="theme-toggle small" id="gameThemeBtn" data-action="toggle-theme">🌙</button>
-      <button class="btn small red" data-action="go-menu" data-i18n="game.menu"></button>
+      <button class="icon-btn" type="button" data-action="go-menu" data-i18n-aria="game.menu">&larr;</button>
+      <!-- Session progress dots (E01): not a timer -->
+      <div class="session-dots" id="sessionDots"></div>
+      <button class="icon-btn" id="pmSettingsBtnGame" type="button" data-i18n-aria="settings.gameAria">&#9881;&#65039;</button>
     </div>
-
-    <!-- Caught-Pokémon strip (E11): under the top bar so it is visible without scrolling -->
-    <div class="caught-strip" id="caughtStripGame" role="group"></div>
-
-    <!-- Session progress dots (E01): not a timer, hidden outside a daily session -->
-    <div class="session-dots" id="sessionDots" hidden></div>
 
     <div class="question-box">
       <div class="question-emoji" id="questionEmoji" aria-hidden="true" style="display:none;"></div>
-      <div class="question" id="question">2 + 3 = ?</div>
-      <div class="feedback" id="feedback"></div>
+      <div class="question" id="question"></div>
+      <div class="feedback" id="feedback" aria-live="polite"></div>
     </div>
 
-
     <div class="english-area" id="englishArea" style="display:none;">
+      <div class="en-options" id="enOptions"></div>
       <div class="hint-row">
         <button class="btn small hint-btn" id="hintBtn" data-action="show-hint" data-i18n="hint.button" style="display:none;"></button>
       </div>
       <div class="hint-text" id="hintText" style="display:none;"></div>
-      <div class="en-options" id="enOptions"></div>
     </div>
+
+    <!-- Caught strip (E11): bottom of the game screen -->
+    <div class="caught-strip game-strip" id="caughtStripGame" role="group"></div>
   </section>
 
-  <!-- ===== DAILY SESSION END (E01): catch reveal, then the goodbye screen ===== -->
+  <!-- ===== SESSION END (U01): calm goodbye card ===== -->
   <section id="sessionEnd" class="screen">
-    <h1 data-i18n="session.endTitle"></h1>
-    <p class="center session-result" id="sessionEndCorrect"></p>
+    <h1 data-i18n="u01.end.title"></h1>
     <p class="center" id="sessionEndCaught"></p>
     <ul class="session-caught" id="sessionEndList"></ul>
-    <div class="row">
-      <button class="btn green big" type="button" data-testid="session-next" data-action="session-next" data-i18n="session.endNext"></button>
+    <div class="row end-actions">
+      <button class="btn primary big" type="button" data-testid="session-again" data-action="session-again" data-i18n="session.again"></button>
+      <button class="btn" type="button" data-testid="session-exit" data-action="go-menu" data-i18n="u01.menu"></button>
     </div>
   </section>
 
-  <section id="sessionBye" class="screen">
-    <h1 data-i18n="session.byeTitle"></h1>
-    <p class="center" data-i18n="session.byeText"></p>
-    <div class="row">
-      <button class="btn green big" type="button" data-testid="session-again" data-action="session-again" data-i18n="session.again"></button>
-      <button class="btn" type="button" data-testid="session-exit" data-action="go-menu" data-i18n="session.exit"></button>
-    </div>
-  </section>
-
-  <!-- ===== CATALOG ===== -->
+  <!-- ===== CATALOG / COLLECTION ===== -->
   <section id="catalog" class="screen">
     <div class="catalog-head">
-      <h2 style="margin:0;font-size:30px;" data-i18n="catalog.title"></h2>
-      <div style="display:flex;gap:10px;align-items:center;">
-        <button class="theme-toggle small" id="catalogThemeBtn" data-action="toggle-theme">🌙</button>
-        <button class="btn small" data-action="go-menu" data-i18n="game.menu"></button>
-      </div>
+      <button class="icon-btn" type="button" data-action="go-menu" data-i18n-aria="game.menu">&larr;</button>
+      <h2 data-i18n="catalog.title"></h2>
+      <button class="icon-btn" id="catalogThemeBtn" type="button" data-action="toggle-theme"></button>
     </div>
     <p class="center muted" id="catalogStats" data-i18n="catalog.stats"></p>
     <div class="catalog-grid" id="catalogGrid"></div>
@@ -183,18 +140,20 @@
 
 </div>
 
-<!-- Catch overlay -->
+<!-- Catch overlay (U01): the one place with motion -->
 <div class="overlay" id="overlay">
-  <div class="modal">
-    <div class="poke-emoji" id="modalEmoji" style="font-size:90px;">🦖</div>
-    <img id="modalImg" src="" alt="" style="display:block;width:220px;height:220px;margin:0 auto;object-fit:contain;image-rendering:pixelated;">
+  <div class="modal catch-modal">
+    <div class="catch-art">
+      <div class="poke-emoji" id="modalEmoji">&#129430;</div>
+      <img id="modalImg" src="" alt="">
+    </div>
     <div class="poke-name" id="modalName"></div>
-    <div class="stars" id="modalStars">★★★</div>
+    <div class="stars" id="modalStars">&#9733;&#9733;&#9733;</div>
     <div class="ability-note" id="modalAbility"></div>
     <div class="evo-note" id="modalEvo"></div>
-    <div class="row">
-      <button class="btn green" data-action="close-modal" data-i18n="modal.next"></button>
-      <button class="btn" data-action="close-modal-catalog" data-i18n="menu.catalog"></button>
+    <div class="catch-actions">
+      <button class="btn primary big" data-action="close-modal" data-i18n="modal.next"></button>
+      <button class="btn small link-btn" data-action="close-modal-catalog" data-i18n="menu.catalog"></button>
     </div>
   </div>
 </div>
@@ -204,7 +163,7 @@
   <div class="modal poke-detail" role="dialog" aria-modal="true">
     <div id="pdBody"></div>
     <div class="row">
-      <button class="btn green" id="pdClose" type="button" data-action="close-poke" data-i18n="detail.close"></button>
+      <button class="btn primary" id="pdClose" type="button" data-action="close-poke" data-i18n="detail.close"></button>
     </div>
   </div>
 </div>

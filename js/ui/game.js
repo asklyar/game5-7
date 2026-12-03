@@ -36,16 +36,16 @@ function newEnglishQuestion(){
   var seenInSession = PM.sessionUI.isSeen("en", item.key);
   if (!seenInSession && PM.noRepeat.check(question, 'en')) {
     PM.sessionUI.markSeen("en", item.key);
-    document.getElementById("question").textContent = item.prompt.text;
+    setQuestionText(item.prompt.text);
     var box = document.getElementById("enOptions");
     box.innerHTML = "";
     for (var o=0;o<options.length;o++){
       var btn = document.createElement("button");
-      btn.className = "en-option";
+      btn.className = optionClass(options[o]);
       btn.textContent = options[o];
-      (function(opt){
-        btn.onclick = function(){ checkEnglish(opt); };
-      })(options[o]);
+      (function(opt, el){
+        el.onclick = function(){ checkEnglish(opt, el); };
+      })(options[o], btn);
       box.appendChild(btn);
     }
     PM.noRepeat.record(question, 'en');
@@ -54,14 +54,21 @@ function newEnglishQuestion(){
   }
 }
 
-function checkEnglish(opt){
-  var fbEl = document.getElementById("feedback");
+// Tile text size: long labels get a smaller class so they stay inside the tile (U01).
+function optionClass(label){
+  return "en-option" + (String(label).length > 11 ? " long" : "");
+}
+function setQuestionText(text){
+  var el = document.getElementById("question");
+  el.textContent = text;
+  el.classList.toggle("long", String(text).length > 16);
+}
+
+function checkEnglish(opt, btn){
   var buttons = document.getElementById("enOptions").querySelectorAll(".en-option");
   if (opt === question.en){
-    for (var i=0;i<buttons.length;i++){
-      if (buttons[i].textContent === question.en.toUpperCase()) buttons[i].classList.add("correct");
-      buttons[i].onclick = null;
-    }
+    for (var i=0;i<buttons.length;i++) buttons[i].onclick = null;
+    btn.classList.add("correct");
     fb(PM.t("game.praise"), "good");
     if (PM && PM.emit) PM.emit("answer:correct");
     score++;
@@ -71,9 +78,7 @@ function checkEnglish(opt){
     catchPokemon();
   } else {
     PM.sessionUI.onWrong();
-    for (var k=0;k<buttons.length;k++){
-      if (buttons[k].textContent === opt.toUpperCase()) buttons[k].classList.add("wrong");
-    }
+    btn.classList.add("wrong");
     fb(PM.t("game.retry"), "bad");
     if (PM && PM.emit) PM.emit("answer:wrong");
   }
@@ -154,10 +159,8 @@ function catchPokemon(){
   var evoEl = document.getElementById("modalEvo");
   if (cur === -1){
     evoEl.textContent = PM.t("modal.newPokemon");
-    evoEl.style.color = "#2e8b2e";
   } else {
     evoEl.textContent = PM.t("modal.evolution", { from: stageOf(p, cur).name, to: st.name });
-    evoEl.style.color = "#c0392b";
   }
   document.getElementById("overlay").classList.add("active");
   PM.sessionUI.onCatch(st.name, st.dex);
@@ -177,7 +180,6 @@ function showCollectionComplete(){
   document.getElementById("modalAbility").textContent = "";
   var evoEl = document.getElementById("modalEvo");
   evoEl.textContent = PM.t("modal.completeNote");
-  evoEl.style.color = "#2e8b2e";
   document.getElementById("overlay").classList.add("active");
 }
 
@@ -220,12 +222,12 @@ function newChoiceFromIds(ids, subject, tries){
 
   renderPromptEmoji(item.prompt.emoji);
   renderHint(item.hint);
-  document.getElementById("question").textContent = item.prompt.text;
+  setQuestionText(item.prompt.text);
   var box = document.getElementById("enOptions");
   box.innerHTML = "";
   item.options.forEach(function(o){
     var btn = document.createElement("button");
-    btn.className = "en-option";
+    btn.className = optionClass(o.label);
     btn.textContent = (o.emoji ? o.emoji + " " : "") + o.label;
     btn.onclick = function(){ checkChoice(o.label, btn); };
     box.appendChild(btn);
