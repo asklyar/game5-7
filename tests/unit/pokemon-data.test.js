@@ -39,5 +39,5 @@ test('pokemon data: every stage is complete', () => {
 
 test('pokemon data: artwork URL is built from dex', () => {
   const data = load();
-  assert.match(data.artUrl(25), /\/25\.png$/);
+  assert.match(data.artUrl(25), /\/25\.webp$/);
 });

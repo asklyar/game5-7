@@ -186,7 +186,7 @@ function starsStr(n){
 }
 
 function stageOf(p, index){ return p.stages[index]; }
-function imgUrl(dex){ return ART + dex + ".png"; }
+function imgUrl(dex){ return PM.data.artUrl(dex); }
 
 function catchPokemon(){
   // Only pokemon that can still evolve may be caught.

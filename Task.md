@@ -96,7 +96,7 @@ Statuses: `TODO`, `DOING`, `BLOCKED`, `PARTIAL`, `READY FOR REVIEW` (needs Andre
 | R08 | Ukrainian-language subject (content + wiring) | P0 | L | R02 | R04, S-tasks | READY FOR REVIEW (2026-12-03, branch r04-r09-batch; Andrew checks docs/R08-ukr-review.md) |
 | R09 | Repo hygiene & README | P0 | S | R03, R04 | - | DONE (2026-12-03, branch r04-r09-batch) |
 | E04 | Per-kid profiles + migration | P1 | M | R02 | R08 | DONE (2026-12-03, branch e04-profiles) |
-| S01 | Self-host sprites, zero third-party requests | P1 | M | R02 | E04 | TODO |
+| S01 | Self-host sprites, zero third-party requests | P1 | M | R02 | E04 | DONE (2026-12-03, branch s01-selfhost-sprites) |
 | S02 | Meta CSP, no inline handlers | P1 | S | S01 | - | TODO |
 | S03 | Unofficial-fan notice + privacy note | P1 | S | R01 | most | TODO |
 | S04 | CI hardening | P1 | S | R04 | most | TODO |
@@ -222,8 +222,11 @@ Template fields: **Context / Files / Steps / AC / Tests / Out of scope / Notes**
 ### S01 — Self-host sprites, zero third-party requests  [P1·M·dep R02]
 **Context:** sprites hot-linked from `raw.githubusercontent.com/PokeAPI/sprites/...` (`js/data/pokemon.js`); child IP leaks. Andrew decided to keep official sprites.
 **Steps:** download only the sprites actually used by the collection (check `pokemon.js` list), store under `assets/sprites/<id>.png` (or webp), update URLs, keep a fallback emoji/placeholder on load error, note source and licence in `assets/sprites/README.md` (sprites are © Nintendo/Game Freak; non-commercial fan use). Keep total size reasonable (<3 MB; resize if needed).
-**AC:** [ ] No request to any other origin (e2e `page.on('request')` assertion). [ ] Collection art unchanged visually. [ ] Works offline after load.
+**Status:** DONE (2026-12-03, branch s01-selfhost-sprites). Offline AC only partly met, see notes.
+**AC:** [x] No request to any other origin (e2e `tests/e2e/no-third-party.spec.js`: menu, catalog, game). [x] Collection art unchanged visually (same official artwork, resized 475px -> 192px WebP; largest display size is 120px; not compared pixel by pixel). [ ] Works offline after load: sprites are plain same-origin files with no external dependency, but true offline needs the service worker (E08); not tested offline.
 **Note:** do the download step with network access; if blocked, report BLOCKED with the exact list of needed files.
+
+**Notes for next agents (S01):** 200 sprites in `assets/sprites/<dex>.webp` (192x192, 1.7 MB), source/licence in `assets/sprites/README.md`. `PM.data.artUrl(dex)` in `js/data/pokemon.js` is the single place building sprite URLs (`js/ui/game.js` now calls it). The emoji fallback via inline `onerror` is unchanged (S02 will replace it). `tests/unit/sprites.test.js` fails when a used dex has no file or the folder exceeds 3 MB. `subjects.spec.js` no longer allows `raw.githubusercontent.com`. Adding a Pokémon means adding its `<dex>.webp`. Assumption: WebP at 192px is acceptable (all targets of Chromium/Safari 14+); PNG originals were not kept.
 
 ### S02 — Meta CSP, no inline handlers  [P1·S·dep S01]
 **Steps:** remove inline `onerror=` (`catalog.js`) and inline styles/scripts as needed; add `<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">` plus `<meta name="referrer" content="no-referrer">`. (Meta CSP cannot do `frame-ancestors`; accept.) Replace inline `style="display:none"` by CSS classes if the policy requires it.
@@ -329,6 +332,7 @@ Template fields: **Context / Files / Steps / AC / Tests / Out of scope / Notes**
 - 2026-12-03: E11 (caught-Pokémon strip, bottom-left row on menu and game) added as a new requirement, TODO, deps E04 + R02. Branch e11-pokemon-strip from origin/main. No code changed.
 
 - 2026-12-03: E11 DONE on branch e11-pokemon-strip (on top of origin/main with E04): in-flow caught strip on menu and game, catch order per kid, 6 unit and 5 e2e tests. Placement deviates from fixed (see notes).
+- 2026-12-03: S01 (self-hosted sprites) DONE on branch s01-selfhost-sprites. 200 WebP files, zero third-party requests asserted in e2e; unit 112 pass; e2e 28 pass in cloud Chromium.
 
 ## Appendix A — Research sources
 Common Sense Media (Khan Academy Kids, Duolingo ABC, Prodigy); Android Central (Pokémon Smile); kmu.gov.ua ("Вивчаю - не чекаю"); arXiv 2512.17819 (dark patterns in kids' apps); deceptive.design "evil bird" article; PMC10950551 (spacing effect); NN/g "Children's UX: physical development"; readium.org Web Speech notes; FRA GDPR child consent; LevelUp (Pokémon Company fan projects). Not verified: COPPA/Ukrainian law, official Pokémon fan policy, uk-UA TTS availability.

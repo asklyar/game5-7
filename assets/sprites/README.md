@@ -1,0 +1,15 @@
+# Sprites
+
+Official artwork of Pokémon, one file per Pokédex number: `<dex>.webp` (192x192, WebP, 200 files, about 1.7 MB).
+
+**Source:** PokeAPI sprites repository, `sprites/pokemon/other/official-artwork/<dex>.png`
+(https://github.com/PokeAPI/sprites), downloaded 2026-12-03 and converted with ImageMagick:
+`convert <dex>.png -resize 192x192 -quality 80 <dex>.webp`.
+
+**Rights:** Pokémon and their artwork are (c) Nintendo / Creatures Inc. / Game Freak inc. They are used here only
+for a free, non-commercial, private family learning game. This repository does not own them and does not grant any licence.
+If a rights holder asks, remove this folder.
+
+**Adding a Pokémon:** put `<dex>.webp` here (same size/format) and use that dex number in `js/data/pokemon.js`.
+The unit test `tests/unit/sprites.test.js` fails if a used dex number has no file or the folder grows past 3 MB.
+The game never loads sprites from another host; if a file is missing the emoji fallback is shown.
