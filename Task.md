@@ -151,7 +151,7 @@ Template fields: **Context / Files / Steps / AC / Tests / Out of scope / Notes**
 **Steps:** One namespace per data file (e.g. `PM.data.nat0Body`), update each skill to its own namespace; fix typo; remove undefined globals; ensure every skill returns a valid item with non-empty options containing the answer, Ukrainian text from data/strings. Add a test that calls `generate` 200x per skill with seeds and validates via registry.
 **AC:** [ ] All 11 nature skills generate valid items (200 seeded runs each). [ ] No console errors on load. [ ] Leftover files removed. [ ] Facts in data checked for correctness; doubtful ones listed in Notes for Andrew.
 **Out of scope:** adding new nature content.
-**Notes (2026-12-03, c849299):** Old nat*.js skills and nat*-data.js files deleted (they produced 0/200 valid items). New content: `js/data/nature-grade0.js` (4 skills, 36 questions) and `js/data/nature-grade2.js` (7 skills, 52 questions); skills in `js/skills/nature.js`; tests in `tests/unit/nature.test.js`.
+**Notes (2026-12-03, c849299):** Old nat*.js skills and nat*-data.js files deleted (they produced 0/200 valid items). New content: `js/data/nature-grade0.js` (4 skills, 35 questions) and `js/data/nature-grade2.js` (7 skills, 48 questions); skills in `js/skills/nature.js`; tests in `tests/unit/nature.test.js`.
 **For Andrew to check (Ukrainian content and facts), priority order:**
 - nat2.safety: emergency numbers 101 (fire), 102 (police), 103 (ambulance), 112 (single number). Confirm 102 for police.
 - nat2.ukraine: state symbols (blue and yellow flag, trident on the coat of arms, Kyiv is the capital, Ukrainian is the state language), Hoverla is the highest mountain, Carpathians are in the west, Dnipro flows through Kyiv.
