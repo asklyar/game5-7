@@ -130,7 +130,7 @@ var PM = window.PM = window.PM || {};
         var input = document.createElement("input");
         input.type = "checkbox";
         input.setAttribute("data-setting-key", t.key);
-        input.checked = S.get(t.key) !== false;
+        input.checked = S.get(t.key) === true;
         input.onchange = function(){ S.set(t.key, input.checked); };
         row.appendChild(span);
         row.appendChild(input);
@@ -144,7 +144,7 @@ var PM = window.PM = window.PM || {};
     var inputs = listEl.querySelectorAll("input[data-setting-key]");
     for (var i=0;i<inputs.length;i++){
       var key = inputs[i].getAttribute("data-setting-key");
-      inputs[i].checked = P.settings.get(key) !== false;
+      inputs[i].checked = P.settings.get(key) === true;
     }
   }
 
@@ -172,7 +172,7 @@ var PM = window.PM = window.PM || {};
       var g = document.createElement("button");
       g.id = "pmSettingsBtnGame";
       g.className = "theme-toggle small";
-      g.textContent = "📝";
+      g.textContent = "⚙️";
       g.setAttribute("aria-label", P.t("settings.gameAria"));
       g.onclick = openSettings;
       var themeBtn = document.getElementById("gameThemeBtn");
@@ -181,13 +181,22 @@ var PM = window.PM = window.PM || {};
     }
   }
 
+  // "no-anim" turns off CSS animations and transitions (see css/main.css).
+  function applyAnimations(){
+    if (!document.body) return;
+    var off = P.settings && P.settings.get("animations") === false;
+    document.body.classList.toggle("no-anim", !!off);
+  }
+
   function initSettingsUI(){
     if (!P.settings || typeof P.settings.registerToggle !== "function") return;
-    P.settings.registerToggle({ key: "sound", label: P.t("settings.sound"), "default": true });
-    P.settings.registerToggle({ key: "voice", label: P.t("settings.voice"), "default": true });
+    P.settings.registerToggle({ key: "sound", label: P.t("settings.sound"), "default": false });
+    P.settings.registerToggle({ key: "voice", label: P.t("settings.voice"), "default": false });
     P.settings.registerToggle({ key: "animations", label: P.t("settings.animations"), "default": true });
     addGear();
     renderSettings();
+    applyAnimations();
+    if (P.on) P.on("settings:change", function(p){ if (p.key === "animations") applyAnimations(); });
   }
 
   if (document.readyState === "loading") {

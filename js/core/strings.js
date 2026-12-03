@@ -18,6 +18,9 @@ window.PM = window.PM || {};
       "menu.eng2.desc": "Їжа, часи, дії та тварини<br>англійською",
       "menu.nature0.desc": "Тварини, час, плоди<br>українською",
       "menu.nature2.desc": "Категорії рослин, природа<br>українською",
+      "menu.ukr": "📝 Українська мова",
+      "menu.ukr0.desc": "Букви, склади<br>та малюнки",
+      "menu.ukr2.desc": "Голосні, наголос<br>та речення",
       "menu.play": "Грати",
       "menu.catalog": "📖 Каталог",
       "theme.night": "🌙 Нічний режим",
@@ -27,6 +30,9 @@ window.PM = window.PM || {};
       "game.english": " · English",
       // R02 nature
       "game.nature": " · Природа",
+      // R08 ukrainian
+      "game.ukr": " · Українська",
+      "game.question.ukr": "Обери правильну відповідь",
       "game.question.nature": "Обери правильну відповідь",
       "game.score": "Стикування:",
       "game.caught": "Знайдено:",
@@ -79,6 +85,8 @@ window.PM = window.PM || {};
     if (!scope || !scope.querySelectorAll) return;
     if (typeof document !== "undefined" && (!root || root === document)) {
       document.title = P.t("app.title");
+      var meta = document.querySelector('meta[data-i18n-meta]');
+      if (meta) meta.setAttribute("content", P.t(meta.getAttribute("data-i18n-meta")));
     }
     var nodes = scope.querySelectorAll("[data-i18n], [data-i18n-html]");
     for (var i = 0; i < nodes.length; i++){

@@ -3,13 +3,26 @@
    Emits settings:change {key, value}. UI registers toggles via registerToggle. */
 window.PM = window.PM || {};
 (function(P){
+  // R05: sound and voice are OFF by default (kids should not get surprise audio).
   var DEFAULTS = {
-    sound: true,
-    voice: true,
+    sound: false,
+    voice: false,
     theme: "day",
     animations: true
   };
   var toggles = [];
+
+  // Animations default to off when the device asks for reduced motion.
+  function prefersReducedMotion(){
+    try {
+      return !!(typeof window !== "undefined" && window.matchMedia &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    } catch (e) { return false; }
+  }
+  function defaultFor(key){
+    if (key === "animations" && prefersReducedMotion()) return false;
+    return has(DEFAULTS, key) ? DEFAULTS[key] : undefined;
+  }
 
   function has(obj, key){ return Object.prototype.hasOwnProperty.call(obj, key); }
   function stored(){
@@ -28,7 +41,7 @@ window.PM = window.PM || {};
     get: function(key){
       var data = stored();
       if (has(data, key)) return data[key];
-      if (has(DEFAULTS, key)) return DEFAULTS[key];
+      if (has(DEFAULTS, key)) return defaultFor(key);
       var toggle = findToggle(key);
       return toggle ? toggle["default"] : undefined;
     },

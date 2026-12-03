@@ -1,18 +1,11 @@
-# T23: Add Local Andika Font
+# Andika font (self-hosted)
 
-## Prerequisites (User must do manually)
-1. Download Andika font from https://github.com/itfoundry/Andika/releases/download/v3.0/Andika-3.0.zip
-2. Extract the `.woff2` files for regular and bold weights
-3. Place them in `fonts/` directory
+The game ships its own copy of the Andika font, so no font is fetched from a third party.
 
-## Steps
-1. Create `/Users/as/pokemon-math/fonts/` directory
-2. Copy to `fonts/Andika-Regular.woff2` and `fonts/Andika-Bold.woff2`
-3. Add a copy of the SIL OFL license file as `fonts/ANDIKA-OFL-1.1.txt`
+- Files: `fonts/andika-latin-400.woff2`, `fonts/andika-latin-700.woff2` (English words),
+  `fonts/andika-cyrillic-400.woff2`, `fonts/andika-cyrillic-700.woff2` (Ukrainian).
+- Source: Fontsource `@fontsource/andika` 5.3.0 (WOFF2 subsets of Andika, SIL OFL 1.1).
+- License: `fonts/ANDIKA-OFL-1.1.txt`.
+- Declared in `css/main.css` (`@font-face`). Checked by `tests/unit/fonts.test.js`.
 
-## Then run
-```sh
-npm run test:unit -- fonts
-```
-
-This will verify the font files load correctly in tests.
+To update: take the newer `files/*.woff2` for the same four subsets from the package and keep the file names.

@@ -6,7 +6,7 @@ var EN_WORDS_7 = PM.data.words.grade2.map(function(w){ return [w.uk, w.en]; });
 
 /* ============ STATE ============ */
 var LEVEL = 5;
-var MODE = "math";       // "math", "en" or "nature"
+var MODE = "math";       // "math", "en", "nature" or "ukr"
 var question = null;     // math: {text, correct}   en: {uk, en, options:[...]}
 var inputStr = "";
 var score = 0;
@@ -70,7 +70,7 @@ updateLevelLabel();
 /* ============ MENU / NAV ============ */
 function startGame(level, mode){
   LEVEL = level;
-  MODE = (mode === "en" || mode === "nature") ? mode : "math";
+  MODE = (mode === "en" || mode === "nature" || mode === "ukr") ? mode : "math";
   loadGame(level);
   updateLevelLabel();
   updateStats();
@@ -86,6 +86,7 @@ function updateLevelLabel(){
 function modeSuffix(){
   if (MODE === "en") return PM.t("game.english");
   if (MODE === "nature") return PM.t("game.nature");
+  if (MODE === "ukr") return PM.t("game.ukr");
   return "";
 }
 function goMenu(){ show("menu"); }

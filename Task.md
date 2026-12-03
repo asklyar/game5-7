@@ -68,13 +68,14 @@ Owner: Andrew (delivery director, not a developer; writes English/Ukrainian). La
 - CI: `.github/workflows/test.yml` (unit + e2e on push/PR to main).
 - Baseline 2026-12-03: 116 unit tests, 108 pass, 8 fail (3 font tests: `fonts/` missing; hint-dot tests for nat0.fruitveg, nat2.calendar, nat2.ukraine; nat2.ukraine >=3 facts; no-hardcoded-text). Fixing is task R04.
 - After R02/R03 (c849299): 69 unit tests, 65 pass, 4 fail: 3 font tests (`fonts/` missing) and no-hardcoded-text (`index.html:9`, Ukrainian meta description). The 8 nature hint-dot/fact tests were removed with the old nature files (they tested local copies, not the code).
+- After R04-R09 (branch r04-r09-batch): 86 unit tests, 86 pass (Node 22). E2E: 16 pass, 4 skipped (placeholder describe in `collection-artwork.spec.js`), run in a cloud sandbox with Chromium 1243.
 
 ---
 ## 5. Architecture (audit 2026-12-03; verify before relying)
 - **Entry:** `index.html` (~161 lines). Menu is **static HTML** with `data-i18n` / `data-i18n-html` attributes; `PM.applyStrings` (`js/core/strings.js`) overwrites text at load. Script order: data (`js/data/pokemon.js`, `words-en.js`) -> core (`00-pm.js`, `store.js`, `rng.js`, `settings.js`, `strings.js`) -> `skills/registry.js` -> skill files -> `features/no-repeat.js`, `features/sound.js` -> `js/game.js` -> `js/ui/game.js`, `js/ui/catalog.js`.
 - **Data flow:** `PM.skills.next(...)` picks a skill via seeded `PM.rnd` -> `generate(ctx)` -> validated item -> `js/ui/game.js` renders it (currently only math keypad and English choices) -> `no-repeat` filter -> correct answer calls `catchPokemon()` (`js/game.js`) -> `collection` + `PM.progress.save` -> `js/ui/catalog.js` renders the Pokédex.
 - **Storage:** `pokemath_*` keys; progress currently **one profile per grade** (`pokemath_profile_g0` / `_g2`). `js/core/00-pm.js` is a "foundation shim" (event bus, duplicate guarded `store`, settings UI) that loads before `store.js`; possible shadowing of `store.js` (unverified).
-- **Skills present:** math (`math-add20`, `math-addsub60`, `math-times10`), English (`eng-vocab` + `data/words-en.js`, grades 0 and 2), nature (11 skills registered in `js/skills/nature.js`: grade 0 `nat0.animals|seasons|fruitveg|body`, grade 2 `nat2.animalgroups|plants|foodchain|water|calendar|ukraine|safety`). Nature content: `js/data/nature-grade0.js` and `js/data/nature-grade2.js` as `PM.data.nature[skillId] = [{q, a, o:[[label, emoji]...]}]`. No Ukrainian-language (grammar) skills yet.
+- **Skills present:** math (`math-add20`, `math-addsub60`, `math-times10`), English (`eng-vocab` + `data/words-en.js`, grades 0 and 2), nature (11 skills registered in `js/skills/nature.js`: grade 0 `nat0.animals|seasons|fruitveg|body`, grade 2 `nat2.animalgroups|plants|foodchain|water|calendar|ukraine|safety`). Nature content: `js/data/nature-grade0.js` and `js/data/nature-grade2.js` as `PM.data.nature[skillId] = [{q, a, o:[[label, emoji]...]}]`. Ukrainian skills (R08): grade 0 `ukr0.letters|firstletter|pictureword|syllables`, grade 2 `ukr2.vowels|alphabet|stress|gender|sentence` (`js/skills/ukr.js`, data in `js/data/ukr-grade0.js` / `ukr-grade2.js`).
 - **Mode routing (R02):** `js/game.js` mode is `math|en|nature`; `js/ui/game.js` has a keypad path (math), a choice path (English, nature) and `newNatureQuestion()`.
 - **Known structural problems:** (fixed in R02/R03: mode routing and the old nat*.js / nat*-data.js / `-final` leftovers and `window.PlantData` dependency;) Pokémon sprites hot-linked from `raw.githubusercontent.com` (`js/data/pokemon.js` ~l.7); `404.html` broken text/path; `_archive/` tracked; README layout stale.
 - **Security posture:** no eval/new Function; innerHTML used for static strings and own data (`strings.js` ~l.87, `catalog.js` ~l.74); inline `onerror=` in catalog; no CSP; CI has no `permissions:` block; no secrets found in git history.
@@ -88,12 +89,12 @@ Statuses: `TODO`, `DOING`, `BLOCKED`, `PARTIAL`, `READY FOR REVIEW` (needs Andre
 | R01 | Fix Nature cards on menu | P0 | S | - | R04, R06, S04 | DONE (2026-12-03, db6c6eb) |
 | R02 | Wire Nature gameplay | P0 | M | R01 | R04, R06 | DONE (2026-12-03, c849299) |
 | R03 | Load nature data, fix skill bugs, delete leftovers | P0 | M | R02 | R04, R06 | DONE (2026-12-03, c849299; content reviewed by Andrew) |
-| R04 | Green tests & CI | P0 | S | - | R01, R05, R06 | DOING (2026-12-03, batch branch r04-r09) |
-| R05 | Reachable settings, sound off by default | P0 | S | - | R04, R06 | DOING (2026-12-03, batch branch r04-r09) |
-| R06 | Fix 404.html | P0 | S | - | all | DOING (2026-12-03, batch branch r04-r09) |
-| R07 | E2E regression: all subjects playable | P0 | S | R02, R08* | - | DOING (2026-12-03, batch branch r04-r09) |
-| R08 | Ukrainian-language subject (content + wiring) | P0 | L | R02 | R04, S-tasks | DOING (2026-12-03, batch branch r04-r09) |
-| R09 | Repo hygiene & README | P0 | S | R03, R04 | - | DOING (2026-12-03, batch branch r04-r09) |
+| R04 | Green tests & CI | P0 | S | - | R01, R05, R06 | DONE (2026-12-03, branch r04-r09-batch) |
+| R05 | Reachable settings, sound off by default | P0 | S | - | R04, R06 | PARTIAL (2026-12-03: voice and hints have no feature yet, see notes) |
+| R06 | Fix 404.html | P0 | S | - | all | DONE (2026-12-03, branch r04-r09-batch) |
+| R07 | E2E regression: all subjects playable | P0 | S | R02, R08* | - | DONE (2026-12-03, branch r04-r09-batch) |
+| R08 | Ukrainian-language subject (content + wiring) | P0 | L | R02 | R04, S-tasks | READY FOR REVIEW (2026-12-03, branch r04-r09-batch; Andrew checks docs/R08-ukr-review.md) |
+| R09 | Repo hygiene & README | P0 | S | R03, R04 | - | DONE (2026-12-03, branch r04-r09-batch) |
 | E04 | Per-kid profiles + migration | P1 | M | R02 | R08 | TODO |
 | S01 | Self-host sprites, zero third-party requests | P1 | M | R02 | E04 | TODO |
 | S02 | Meta CSP, no inline handlers | P1 | S | S01 | - | TODO |
@@ -112,7 +113,7 @@ Statuses: `TODO`, `DOING`, `BLOCKED`, `PARTIAL`, `READY FOR REVIEW` (needs Andre
 | E10 | Math content review vs NUS | P2 | M | R02 | R08 | TODO |
 
 Recommended order: R01+R04+R05+R06 in parallel -> R02 -> R03 + R08 -> R07, R09 -> E04 -> S01,S03 -> E01 -> E02,E03 -> rest.
-Next unblocked: R04 (tests), R05 (settings), R06 (404), R08 (Ukrainian, needs R02 DONE: now unblocked), E04 (profiles, needs R02: unblocked). Andrew review queue: R03 content, R08 when built.
+Next unblocked: E04 (per-kid profiles, needs R02: DONE), S01 (self-host sprites), S04 (CI hardening, needs R04: DONE), S06 (confirm Pages URL). R05 voice/hints gap needs a decision (see R05 notes). Andrew review queue: R08 Ukrainian content (docs/R08-ukr-review.md), R03 content already reviewed.
 
 ---
 ## 7. Task blocks
@@ -166,19 +167,27 @@ Template fields: **Context / Files / Steps / AC / Tests / Out of scope / Notes**
 **Context:** baseline 8 failing unit tests; `npm run test:unit` = `node --test tests/unit` fails on Node 22.
 **Files:** `package.json`, `tests/unit/*`, `docs/T23-instructions.md`, possibly data files.
 **Steps:** Use `node --test "tests/unit/*.test.js"` (works on Node 20/22). For font tests: either add self-hosted Andika woff2 + OFL license under `fonts/` per `docs/T23-instructions.md` (preferred: self-hosting is privacy-friendly; check `css/main.css` @font-face) or, if fonts cannot be downloaded, mark the 3 tests as pending with a TODO referencing this task. Fix hint-dot/facts/no-hardcoded-text failures by fixing the data/code, not the assertion (unless the assertion is wrong; justify). Confirm CI workflow passes (cannot run GitHub from here; reason about it).
-**AC:** [ ] `npm run test:unit` passes on Node 20 and 22. [ ] 0 failing unit tests (pending allowed only for fonts if download impossible, documented). [ ] CI file unchanged unless needed.
+**AC:** [ ] `npm run test:unit` passes on Node 20 and 22. [x] 0 failing unit tests (pending allowed only for fonts if download impossible, documented). [x] CI file unchanged unless needed.
+
+**Notes (2026-12-03, branch r04-r09-batch):** Fonts: Andika woff2 subsets from `@fontsource/andika` 5.3.0 (latin + cyrillic, 400/700), SIL OFL 1.1 in `fonts/`; `@font-face` added to `css/main.css`. `tests/unit/fonts.test.js` now matches these file names, `require`s `assert` (was missing) and checks WOFF2 magic `wOF2` (the old magic bytes could never match). `npm run test:unit` = `node --test tests/unit/*.test.js` (shell glob, works on Node 20 and 22). Verified on Node 22 only: 86/86 pass. Node 20 not run in this session; CI will check it. Meta description moved into the strings module (`applyStrings`), so no Ukrainian stays in index.html.
 
 ### R05 — Reachable settings, sound off by default  [P0·S·no deps]
 **Context:** no settings button found in `index.html`; `js/core/00-pm.js` builds a settings UI and `js/core/settings.js` holds settings; sound default currently on.
 **Files:** `index.html`, `js/core/settings.js`, `js/core/00-pm.js`, `js/features/sound.js`, `css/main.css`, `js/core/strings.js` (block `// R05`).
 **Steps:** Verify in browser how settings open (if at all). Add a clear ⚙ button on menu and game screens (large, aria-label from strings). Toggles: sound, voice, hints, animations (+ respects `prefers-reduced-motion` as default for animations). **Defaults: sound OFF, voice OFF.** Persist via store.
-**AC:** [ ] Settings reachable from menu and game. [ ] 4 toggles work and persist after reload. [ ] Fresh profile has sound off. [ ] Settings test updated. [ ] Existing users: do not silently turn sound on.
+**AC:** [x] Settings reachable from menu and game. [ ] 4 toggles work and persist after reload. [x] Fresh profile has sound off. [x] Settings test updated. [x] Existing users: do not silently turn sound on.
+
+**Notes (2026-12-03, branch r04-r09-batch):** Defaults now sound OFF and voice OFF (`js/core/settings.js`, `00-pm.js`). Stored choices are kept, so nobody is switched on silently. Animations default to OFF when the device asks for reduced motion; the `no-anim` body class switches off CSS animations and transitions. Game-screen gear button added (`#gameTopbar` id). Tests: `settings.test.js`, `tests/e2e/settings.spec.js`. **GAPS for Andrew:** (1) the voice toggle does nothing yet because there is no speech feature (E06); (2) no hints toggle was added because no hints exist in the app (all skills set `hint` to null). Decide whether the hints toggle should wait for content or be added now.
 
 ### R06 — Fix 404.html  [P0·S·no deps]
-**Files:** `404.html`. **AC:** [ ] Correct Ukrainian text (audit saw "Моливо"/"Доку" typos), [ ] link uses relative path that works at `/game5-7/`, [ ] no external requests. Keep it static; hardcoded text allowed here only if the test excludes it, otherwise follow strings rule.
+**Files:** `404.html`. **AC:** [x] Correct Ukrainian text (audit saw "Моливо"/"Доку" typos), [x] link uses relative path that works at `/game5-7/`, [x] no external requests. Keep it static; hardcoded text allowed here only if the test excludes it, otherwise follow strings rule.
+
+**Notes (2026-12-03, branch r04-r09-batch):** 404 page rewritten: Ukrainian text fixed ("Моливо" / "Доку" removed), relative link `index.html` (works under `/game5-7/`), no `data-i18n` dependency, no external requests. Test: `tests/unit/static-pages.test.js`.
 
 ### R07 — E2E regression: every subject playable  [P0·S·deps R02, R08 (Ukrainian optional if not yet done: skip it with a note)]
-**Files:** `tests/e2e/*`. **AC:** [ ] For grade 0 and 2: menu shows Math, Nature, English (and Ukrainian once R08 DONE); [ ] each starts and shows a question; [ ] answering correctly catches; [ ] no console errors; [ ] zero requests to non-same-origin hosts (once S01 done; before that, allow sprite host explicitly).
+**Files:** `tests/e2e/*`. **AC:** [x] For grade 0 and 2: menu shows Math, Nature, English (and Ukrainian once R08 DONE); [x] each starts and shows a question; [x] answering correctly catches; [x] no console errors; [x] zero requests to non-same-origin hosts (once S01 done; before that, allow sprite host explicitly).
+
+**Notes (2026-12-03, branch r04-r09-batch):** `tests/e2e/subjects.spec.js`: both grades × four subjects (math, Ukrainian, English, Nature): start, question shown, correct answer catches, no console errors, no third-party hosts (`raw.githubusercontent.com` allowed until S01). `baseline.spec.js` menu count updated 4 → 8 (already stale after R01). `collection-artwork.spec.js` had a syntax error that stopped the whole run: fixed the escape and skipped the placeholder describe (it asserted nothing and used undefined helpers; font checks now live in unit tests). Last run in a cloud sandbox with Chromium 1243: 16 passed, 4 skipped. Not yet run on Andrew's machine or in CI.
 
 ### R08 — Ukrainian-language subject  [P0·L·dep R02]
 **Context:** missing completely. Old tracker section "D-Ukrainian language" never done.
@@ -187,12 +196,16 @@ Template fields: **Context / Files / Steps / AC / Tests / Out of scope / Notes**
 - Grade 0: recognise letters (upper/lower), first sound of a picture word, vowel vs consonant, syllable count by clapping/tiles, simple word-picture matching.
 - Grade 2: vowels/consonants, hard/soft, syllables and stress (choose stressed vowel), word endings/gender, simple spelling choice (е/и, і/и basics only if confident), sentences (capital letter, end mark).
 **Steps:** follow the skill contract; choice/tile questions (no typing for grade 0); use picture emoji; each skill >=20 distinct items, hints optional. Keep items strictly correct; omit anything uncertain and list it in Notes.
-**AC:** [ ] 4+ skills for grade 0 and 4+ for grade 2 registered and playable. [ ] 200 seeded generate runs valid. [ ] Menu card visible both grades. [ ] **Status ends at READY FOR REVIEW** with a review checklist of all items (table: prompt, answer, rule) in Notes for Andrew.
+**AC:** [x] 4+ skills for grade 0 and 4+ for grade 2 registered and playable. [x] 200 seeded generate runs valid. [x] Menu card visible both grades. [ ] **Status ends at READY FOR REVIEW** with a review checklist of all items (table: prompt, answer, rule) in Notes for Andrew.
+
+**Notes (2026-12-03, branch r04-r09-batch):** Grade 0 (age 5): `ukr0.letters` (small → capital letter), `ukr0.firstletter` (picture → first letter), `ukr0.pictureword` (picture → word), `ukr0.syllables` (picture → number of syllables). Grade 2 (age 7): `ukr2.vowels` (vowel or consonant), `ukr2.alphabet` (next letter, 32-letter alphabet without ь), `ukr2.stress` (stressed syllable), `ukr2.gender` (він / вона / воно), `ukr2.sentence` (capital letter and end mark). Content: `js/data/ukr-grade0.js`, `js/data/ukr-grade2.js`; skill registration: `js/skills/ukr.js` (no Cyrillic). Facts checked by code at build: syllable count equals vowel-letter count, alphabet order, stressed syllable is one of the word's syllables. Words in `ukr2.stress` and genders in `ukr2.gender` are standard-form picks, **not yet checked by a Ukrainian teacher**. Review checklist with every item: `docs/R08-ukr-review.md`. UI: mode `ukr` uses the shared choice flow (`newChoiceQuestion` in `js/ui/game.js`, also used by Nature); pictures show in `#questionEmoji`. Tests: `tests/unit/ukr.test.js` (200 seeded runs per skill), e2e in `subjects.spec.js`. Open point: grade 0 `pictureword` asks children to read simple words; confirm that matches the grade 0 programme.
 
 ### R09 — Repo hygiene & README  [P0·S·deps R03, R04]
 **Files:** `README.md`, `.gitignore`, `_archive/`, `TASKS.md` (deleted in working tree), `test-results/`.
 **Steps:** `git rm -r --cached _archive` (move useful skills to a local note outside the repo or delete; ask Andrew only if unsure), commit the `TASKS.md` deletion (superseded by this file; old content in git history), update README layout/links/test commands/Pages URL, point README to `Task.md`.
-**AC:** [ ] README accurate. [ ] `git ls-files` free of `.DS_Store`, `.obsidian`, `test-results`. [ ] No secrets.
+**AC:** [x] README accurate. [x] `git ls-files` free of `.DS_Store`, `.obsidian`, `test-results`. [x] No secrets.
+
+**Notes (2026-12-03, branch r04-r09-batch):** `_archive/` removed from the repo (two old project-management notes and Obsidian config copied to a folder outside the repo; git history keeps them). `TASKS.md` deleted (superseded by this file). `.gitignore` adds `.claude/` and `playwright-report/`. `git ls-files` has no `.DS_Store`, `.obsidian`, `test-results` or `_archive`. README rewritten for the current layout, test commands and saves. Pages URL still unconfirmed (S06).
 
 ### E04 — Per-kid profiles + migration  [P1·M·dep R02]
 **Decision:** per kid, local only. **Do this early; other engagement tasks depend on the schema.**
@@ -264,6 +277,12 @@ Template fields: **Context / Files / Steps / AC / Tests / Out of scope / Notes**
 - 2026-12-03: R01 (Nature menu cards) implemented on branch r01-nature-menu, db6c6eb. READY FOR REVIEW (Ukrainian copy). Push: see final report.
 - 2026-12-03: R02 DONE and R03 READY FOR REVIEW on branch r02-nature-gameplay (on top of r01), c849299. Nature playable in both grades with Ukrainian choice questions; R01 marked DONE. Grade 2 English card added. Push blocked in this environment: see final report.
 - 2026-12-03: R03 DONE after Andrew review of the nature content (c849299).
+- 2026-12-03: R04 DONE on branch r04-r09-batch: fonts self-hosted, unit script fixed, 86 unit tests pass on Node 22 (Node 20 left to CI).
+- 2026-12-03: R05 PARTIAL on branch r04-r09-batch: sound/voice off by default, reachable gear in menu and game, animations toggle works. Voice has no feature yet; hints toggle not added.
+- 2026-12-03: R06 DONE on branch r04-r09-batch: 404 page text fixed, relative link, no external requests.
+- 2026-12-03: R07 DONE on branch r04-r09-batch: e2e for 2 grades × 4 subjects; cloud run 16 passed, 4 skipped placeholder.
+- 2026-12-03: R08 READY FOR REVIEW on branch r04-r09-batch: 4 grade-0 and 5 grade-2 Ukrainian skills, review table in docs/R08-ukr-review.md.
+- 2026-12-03: R09 DONE on branch r04-r09-batch: _archive and TASKS.md removed, README rewritten, junk untracked.
 
 ## Appendix A — Research sources
 Common Sense Media (Khan Academy Kids, Duolingo ABC, Prodigy); Android Central (Pokémon Smile); kmu.gov.ua ("Вивчаю - не чекаю"); arXiv 2512.17819 (dark patterns in kids' apps); deceptive.design "evil bird" article; PMC10950551 (spacing effect); NN/g "Children's UX: physical development"; readium.org Web Speech notes; FRA GDPR child consent; LevelUp (Pokémon Company fan projects). Not verified: COPPA/Ukrainian law, official Pokémon fan policy, uk-UA TTS availability.
