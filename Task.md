@@ -102,7 +102,7 @@ Statuses: `TODO`, `DOING`, `BLOCKED`, `PARTIAL`, `READY FOR REVIEW` (needs Andre
 | S04 | CI hardening | P1 | S | R04 | most | TODO |
 | S05 | Validate stored data | P1 | S | E04 | - | TODO |
 | S06 | Confirm Pages URL | P1 | S | - | all | TODO |
-| E01 | Daily session (8-10 questions) + "до завтра" | P1 | M | R02, E04 | S-tasks | TODO |
+| E01 | Daily session (8-10 questions) + "до завтра" | P1 | M | R02, E04 | S-tasks | DOING (2026-12-03) |
 | E02 | Pokédex silhouettes, evolution, daily badge | P1 | M | E01 | E03 | TODO |
 | E03 | Gentle weekly streak | P1 | S | E01, E04 | E02 | TODO |
 | E11 | Caught-Pokémon strip on menu and game | P1 | S | E04, R02 | E02, E03 | DONE (2026-12-03, branch e11-pokemon-strip) |
@@ -247,6 +247,7 @@ Template fields: **Context / Files / Steps / AC / Tests / Out of scope / Notes**
 **Steps:** check `https://asklyar.github.io/game5-7/` responds (fetch only) and that paths (`/game5-7/` base) work, README/404 use correct URL. **AC:** [ ] URL documented in section 1 and README. If it does not load, report instead of guessing.
 
 ### E01 — Daily session + "до завтра"  [P1·M·deps R02, E04]
+**Status:** DOING (2026-12-03, branch e01-daily-session)
 **Design:** "Грати" starts a session of 8 questions (setting: 6/8/10), mixed across subjects of the kid's grade (or the subject picked); progress bar as dots (not a timer); after the last question: catch-reveal screen (the Pokémon earned, count of correct), then "До завтра!" screen with buttons "Ще раз" (optional) and "Вихід". Wrong answers just move on after a retry, session length is fixed regardless; the kid always catches something (no zero-reward sessions).
 **AC:** [ ] Session always ends; [ ] no failure state; [ ] stats saved per profile (sessions, date, correct per subject); [ ] unit tests for session builder (balance across subjects, no repeats); [ ] e2e full session.
 
