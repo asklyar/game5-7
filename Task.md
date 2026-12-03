@@ -87,7 +87,7 @@ Statuses: `TODO`, `DOING`, `BLOCKED`, `PARTIAL`, `READY FOR REVIEW` (needs Andre
 |---|---|---|---|---|---|---|
 | R01 | Fix Nature cards on menu | P0 | S | - | R04, R06, S04 | DONE (2026-12-03, db6c6eb) |
 | R02 | Wire Nature gameplay | P0 | M | R01 | R04, R06 | DONE (2026-12-03, c849299) |
-| R03 | Load nature data, fix skill bugs, delete leftovers | P0 | M | R02 | R04, R06 | READY FOR REVIEW (2026-12-03, c849299) |
+| R03 | Load nature data, fix skill bugs, delete leftovers | P0 | M | R02 | R04, R06 | DONE (2026-12-03, c849299; content reviewed by Andrew) |
 | R04 | Green tests & CI | P0 | S | - | R01, R05, R06 | TODO |
 | R05 | Reachable settings, sound off by default | P0 | S | - | R04, R06 | TODO |
 | R06 | Fix 404.html | P0 | S | - | all | TODO |
@@ -263,6 +263,7 @@ Template fields: **Context / Files / Steps / AC / Tests / Out of scope / Notes**
 - 2026-12-03: Audit + research done; Task.md written. Decisions 1-4 recorded. No code changed.
 - 2026-12-03: R01 (Nature menu cards) implemented on branch r01-nature-menu, db6c6eb. READY FOR REVIEW (Ukrainian copy). Push: see final report.
 - 2026-12-03: R02 DONE and R03 READY FOR REVIEW on branch r02-nature-gameplay (on top of r01), c849299. Nature playable in both grades with Ukrainian choice questions; R01 marked DONE. Grade 2 English card added. Push blocked in this environment: see final report.
+- 2026-12-03: R03 DONE after Andrew review of the nature content (c849299).
 
 ## Appendix A — Research sources
 Common Sense Media (Khan Academy Kids, Duolingo ABC, Prodigy); Android Central (Pokémon Smile); kmu.gov.ua ("Вивчаю - не чекаю"); arXiv 2512.17819 (dark patterns in kids' apps); deceptive.design "evil bird" article; PMC10950551 (spacing effect); NN/g "Children's UX: physical development"; readium.org Web Speech notes; FRA GDPR child consent; LevelUp (Pokémon Company fan projects). Not verified: COPPA/Ukrainian law, official Pokémon fan policy, uk-UA TTS availability.
