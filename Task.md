@@ -107,6 +107,7 @@ Statuses: `TODO`, `DOING`, `BLOCKED`, `PARTIAL`, `READY FOR REVIEW` (needs Andre
 | E03 | Gentle weekly streak | P1 | S | E01, E04 | E02 | DONE (2026-12-03, 3d151e1) |
 | E11 | Caught-Pokémon strip on menu and game | P1 | S | E04, R02 | E02, E03 | DONE (2026-12-03, branch e11-pokemon-strip) |
 | E12 | Pokémon detail card from the strip | P1 | S | E11 | E02 | DONE (2026-12-03, branch e12-pokemon-detail; commit on that branch) |
+| U01 | UI redesign for kids 5-7 (calm palette, 4-tile menu, clean game screen, session end) | P1 | L | E01, E11, E12 | - | DOING (2026-12-03) |
 | E05 | Spaced review (Leitner-lite) | P2 | M | E04 | E06 | TODO |
 | E06 | Audio prompts + TTS fallback | P2 | M | R05 | E05 | TODO |
 | E07 | Parent area + JSON backup | P2 | M | E04 | E06 | TODO |
@@ -361,6 +362,21 @@ Template fields: **Context / Files / Steps / AC / Tests / Out of scope / Notes**
   - Open for Andrew: icon cap. Currently the strip wraps and scrolls inside a box of at most 30% of the screen height, with no hard cap.
   - Verified: unit 109/109 pass (`tests/unit/strip.test.js` adds 6). E2E: full suite 27 passed, 4 skipped (the pre-existing placeholder). Run with system Chrome in a cloud sandbox, not on the user machine. Screenshots checked at 360x640 and 768x1024.
 
+### U01 — UI redesign for kids 5-7  [P1·L·deps E01, E11, E12]
+**Status:** DOING (2026-12-03)
+**Context:** Owner wants a calm, readable UI (Mac browser primary; iPad and iPhone Safari too). Old UI: diagonal gradient, thick black outlines and hard shadows, two grade columns, busy top bar, contrast failures, red used everywhere.
+**Files:** `index.html`, `css/main.css`, `js/core/strings.js` (new keys in a `// U01 redesign` block), `js/core/session.js`, `js/core/profiles.js`, `js/core/00-pm.js` (settings buttons), `js/game.js`, `js/ui/game.js`, `js/ui/session.js`, `js/ui/profiles.js`, tests.
+**Steps:**
+1. Palette as CSS variables on `:root` (night theme overrides the same variables): flat bg `#F4F8FB`, night `#14213D` / card `#1D2B44`, text navy `#1D2B44`, red `#E63946` only for the primary action per screen (Грати / Далі / Ще раз), secondary = white + 2px navy outline, subject tiles Math `#FFD166`, Ukrainian `#A8E6CF`, English `#BDE0FE`, Nature `#CDEAC0` with dark text. Correct = green tile + check mark; wrong = soft amber + "Спробуй ще" (no red, no shake). All text/background pairs >= 4.5:1 (large >= 3), checked by a Python script. Type scale: question 72px desktop / 48px phone, answer tiles 40px bold, buttons 28px, body >= 24px (>= 20px phone), title 48px.
+2. Menu: grade from the active profile (0 -> LEVEL 5, 2 -> LEVEL 7); 4 whole-tile subject buttons (2x2); header: avatar+name (switch profile) left, icon-only settings and theme right; caught strip + "Колекція"; one big red "Грати" = last played subject (stored per profile, default Math).
+3. Game: back arrow, 8 progress dots (centered), settings icon; centered question; 2x2 answer tiles (min 140px desktop, 96px phone); hint below tiles; caught strip at the bottom; fits 1440x900 and 390x844 without scrolling.
+4. Catch celebration is the only motion (sprite scale-in + soft glow ~600ms), one red "Далі!" button, small "Колекція" secondary. Static with `body.no-anim` / reduced motion.
+5. Every play is a session of 8 questions of the chosen subject; after the 8th catch a calm end card "Молодець! До завтра!" lists the Pokémon caught this session; "Ще раз" (primary) and "Меню". No timer, no score loss.
+6. Catalog, profiles, settings, detail card use the same tokens.
+**AC:** [ ] palette/contrast verified (script output in Notes) [ ] menu 4 tiles for the active grade, no grade columns [ ] Грати continues the last subject [ ] game screen layout, 8 dots, fits 1440x900 and 390x844 [ ] catch celebration only motion [ ] session end after 8 answers [ ] no horizontal scroll at 1440x900, 820x1180, 390x844 [ ] other screens restyled [ ] unit + e2e pass, no console errors, no third-party requests
+**Tests:** unit (session counter, last subject, grade to level); e2e (menu 4 tiles, 8 dots, session end after 8, no horizontal scroll at three viewports); existing e2e updated only where the DOM legitimately changed (listed in Notes).
+**Out of scope:** new content, audio, PWA, parent area, mixed-subject daily session UI (logic stays in `PM.session`).
+
 ## 8. Open questions (Andrew)
 - Branch/merge preference: agents push branch `<id>-<slug>`; you merge via GitHub PR (default assumed).
 - Number of Pokémon and art scope for Pokédex growth (E02).
@@ -390,3 +406,4 @@ Common Sense Media (Khan Academy Kids, Duolingo ABC, Prodigy); Android Central (
 - 2026-12-03: E12 (Pokémon detail card opened from a strip icon, with full evolution chain) DONE on branch e12-pokemon-detail on top of origin/main. Unit 118/118; e2e 30 pass, 4 skipped (placeholder). Not pushed; Andrew to push and review.
 - 2026-12-03: E01 (daily session of 6/8/10 mixed questions, progress dots, catch reveal, "До завтра!", per-kid stats) DONE (2026-12-03, ee67f7e) on branch e01-daily-session. Unit 131/131; e2e 35 pass, 4 skipped (placeholder). Re-run 2026-12-03 on the full stack (E03 HEAD): unit 145/145, e2e 38 pass, 4 skipped. Not pushed.
 - 2026-12-03: E03 (weekly streak: 7 dots on the menu, Monday-start week, one pause day for a single missed day, goal 4 days, stats.days per kid) DONE (2026-12-03, 3d151e1) on branch e03-gentle-streak. Unit 145/145; e2e 38 pass, 4 skipped (placeholder), streak 3/3; 360x640 weekly row reachable by scroll, no overlap. Not pushed.
+- 2026-12-03: U01 (UI redesign for kids 5-7) DOING on branch u01-ui-redesign.
