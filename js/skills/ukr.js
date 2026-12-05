@@ -23,7 +23,14 @@
     { id: 'ukr2.alphabet', grade: 2 },
     { id: 'ukr2.stress', grade: 2 },
     { id: 'ukr2.gender', grade: 2 },
-    { id: 'ukr2.sentence', grade: 2 }
+    { id: 'ukr2.sentence', grade: 2 },
+    { id: 'ukr1.softsign', grade: 1 },
+    { id: 'ukr1.capital', grade: 1 },
+    { id: 'ukr1.syllables', grade: 1 },
+    { id: 'ukr1.wordsentence', grade: 1 },
+    { id: 'ukr3.partsofspeech', grade: 3 },
+    { id: 'ukr3.opposites', grade: 3 },
+    { id: 'ukr3.synonyms', grade: 3 }
   ];
 
   // Wrong-option candidates per answer, used only to reach 4 options.

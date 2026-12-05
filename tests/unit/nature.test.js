@@ -11,6 +11,8 @@ const FILES = [
   'js/skills/registry.js',
   'js/data/nature-grade0.js',
   'js/data/nature-grade2.js',
+  'js/data/nature-grade1.js',
+  'js/data/nature-grade3.js',
   'js/skills/nature.js',
   'js/features/no-repeat.js',
 ];

@@ -3,7 +3,10 @@
    the question text, an optional hint, and exactly 4 answer buttons in 2 columns. */
 function rnd(a,b){ return PM.rndInt(a, b); }
 
+var missedThisQuestion = false;  // a wrong try on the current question (no catch then)
+
 function newQuestion(){
+  missedThisQuestion = false;
   document.getElementById("feedback").textContent = "";
   document.getElementById("feedback").className = "feedback";
   renderPromptEmoji(null);
@@ -18,17 +21,19 @@ function newQuestion(){
   newMathQuestion();
 }
 
-// Math: grade 0 uses math.add20; grade 2 uses math.addsub60 twice and math.times10 once.
+// Math: grades 0-1 use math.add20; grade 2 uses math.addsub60 twice and math.times10 once;
+// grade 3 uses the table skills (math.tables3, math.divide3).
 function newMathQuestion(){
-  var ids = (LEVEL === 5)
-    ? ['math.add20']
-    : ['math.addsub60', 'math.addsub60', 'math.times10'];
+  var ids;
+  if (LEVEL <= 6) ids = ['math.add20'];
+  else if (LEVEL === 7) ids = ['math.addsub60', 'math.addsub60', 'math.times10'];
+  else ids = ['math.tables3', 'math.tables3', 'math.divide3'];
   newChoiceFromIds(ids, 'math', 0);
 }
 
 /* ============ ENGLISH QUESTION ============ */
 function newEnglishQuestion(){
-  var skillId = (LEVEL === 5) ? 'eng.vocab.g0' : 'eng.vocab.g2';
+  var skillId = 'eng.vocab.g' + gradeForLevel(LEVEL);
   var item = PM.skills.next(skillId, { tier: 0 });
   var options = item.options.map(function(o){ return o.label; });
 
@@ -37,6 +42,7 @@ function newEnglishQuestion(){
   if (!seenInSession && PM.noRepeat.check(question, 'en')) {
     PM.sessionUI.markSeen("en", item.key);
     setQuestionText(item.prompt.text);
+    renderHint(null, "en");
     var box = document.getElementById("enOptions");
     box.innerHTML = "";
     for (var o=0;o<options.length;o++){
@@ -75,8 +81,9 @@ function checkEnglish(opt, btn){
     caught++;
     updateStats();
     PM.sessionUI.onCorrect();
-    catchPokemon();
+    rewardCorrect();
   } else {
+    missedThisQuestion = true;
     PM.sessionUI.onWrong();
     btn.classList.add("wrong");
     fb(PM.t("game.retry"), "bad");
@@ -92,6 +99,13 @@ function fb(msg, cls){
 }
 
 /* ============ CATCH + EVOLUTION ============ */
+// A correct answer catches a Pokémon only on a random 3-5 cadence and only when the
+// first try was right. Otherwise the praise shows and the session simply moves on.
+function rewardCorrect(){
+  if (PM.sessionUI.catchDue(!missedThisQuestion)) catchPokemon();
+  else PM.sessionUI.afterNoCatch();
+}
+
 function starsFor(stageIndex){
   // 1 star for stage 0, +1 per evolution, max 5
   return Math.min(5, 1 + stageIndex);
@@ -221,7 +235,7 @@ function newChoiceFromIds(ids, subject, tries){
   question = { key: item.key, answer: String(item.answer) };
 
   renderPromptEmoji(item.prompt.emoji);
-  renderHint(item.hint);
+  renderHint(item.hint, subject);
   setQuestionText(item.prompt.text);
   var box = document.getElementById("enOptions");
   box.innerHTML = "";
@@ -242,16 +256,18 @@ function renderPromptEmoji(emoji){
   else { el.textContent = ""; el.style.display = "none"; }
 }
 
-// Hint: optional per question. Shown only when the "hints" setting is on.
+// Hint under the question: every question has one. Shown only when the "hints" setting is on.
 // item.hint is {key} where key is a strings.js key; the text is looked up at click time.
-function renderHint(hint){
+// Items without their own hint get a general hint for their subject.
+var HINT_FALLBACK = { math: "hint.math", en: "hint.en" };
+function renderHint(hint, subject){
   var btn = document.getElementById("hintBtn");
   var text = document.getElementById("hintText");
   if (!btn || !text) return;
   text.textContent = "";
   text.style.display = "none";
   var on = !PM.settings || PM.settings.get("hints") !== false;
-  var key = (hint && hint.key) ? hint.key : "";
+  var key = (hint && hint.key) ? hint.key : (HINT_FALLBACK[subject] || "");
   btn.setAttribute("data-hint-key", key);
   btn.style.display = (on && key) ? "inline-block" : "none";
 }
@@ -275,8 +291,9 @@ function checkChoice(label, btn){
     caught++;
     updateStats();
     PM.sessionUI.onCorrect();
-    catchPokemon();
+    rewardCorrect();
   } else {
+    missedThisQuestion = true;
     PM.sessionUI.onWrong();
     btn.classList.add("wrong");
     fb(PM.t("game.retry"), "bad");

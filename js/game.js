@@ -5,7 +5,7 @@ var EN_WORDS_5 = PM.data.words.grade0.map(function(w){ return [w.uk, w.en]; });
 var EN_WORDS_7 = PM.data.words.grade2.map(function(w){ return [w.uk, w.en]; });
 
 /* ============ STATE ============ */
-var LEVEL = 5;
+var LEVEL = 5;           // 5 = grade 0, 6 = grade 1, 7 = grade 2, 8 = grade 3
 var MODE = "math";       // "math", "en", "nature", "ukr" or "session" (E01 mixed round)
 var question = null;     // choice: {key, answer}   en: {uk, en, options:[...]}
 var score = 0;
@@ -21,7 +21,7 @@ function show(id){
   document.getElementById(id).classList.add("active");
 }
 
-function gradeForLevel(level){ return level === 5 ? 0 : 2; }
+function gradeForLevel(level){ return PM.session.gradeForLevel(level); }  // 5..8 -> grade 0..3
 
 /* ============ PERSISTENCE (per-kid profiles, E04) ============ */
 // Progress belongs to the active kid (PM.profiles), not to the grade.
@@ -52,7 +52,7 @@ function onProfileChanged(){
 // Re-renders the strip from the active kid's collection. newId marks a fresh catch.
 function refreshStrip(newId){
   if (!PM.strip) return;
-  PM.strip.render(PM.strip.model(collection, POKEMON, caughtOrder), { newId: newId });
+  PM.strip.render(PM.strip.model(collection, POKEMON, caughtOrder), { newId: newId, total: POKEMON.length });
 }
 
 /* ============ THEME (day / night) ============ */

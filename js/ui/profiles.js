@@ -7,6 +7,7 @@
 
   var chosenAvatar = null;
   var chosenGrade = null;
+  var GRADE_IDS = [0, 1, 2, 3];
 
   function $(id){ return document.getElementById(id); }
 
@@ -107,7 +108,7 @@
   function saveNewKid(){
     var name = P.profiles.sanitizeName($("profileName").value);
     if (!name){ setError("profiles.nameError"); return; }
-    if (chosenGrade !== 0 && chosenGrade !== 2){ setError("profiles.gradeError"); return; }
+    if (GRADE_IDS.indexOf(chosenGrade) < 0){ setError("profiles.gradeError"); return; }
     var res = P.profiles.create({ name: name, avatar: chosenAvatar, grade: chosenGrade });
     if (res.ok){ enterMenu(); return; }
     if (res.reason === "full"){ showPicker(); return; }
@@ -135,10 +136,11 @@
     $("profileCancel").onclick = showPicker;
     $("profileBack").onclick = enterMenu;
     $("profileSwitch").onclick = showPicker;
-    $("profileGrade0").onclick = function(){ chosenGrade = 0; setPressed(gradeButtons(), 0); setError(""); };
-    $("profileGrade2").onclick = function(){ chosenGrade = 2; setPressed(gradeButtons(), 2); setError(""); };
-    $("profileGrade0").setAttribute("data-value", "0");
-    $("profileGrade2").setAttribute("data-value", "2");
+    GRADE_IDS.forEach(function(g){
+      var b = $("profileGrade" + g);
+      b.onclick = function(){ chosenGrade = g; setPressed(gradeButtons(), g); setError(""); };
+      b.setAttribute("data-value", String(g));
+    });
   }
 
   // Start-up routing: no kid -> create one; one kid -> straight to the menu;

@@ -1,7 +1,7 @@
 /* ============ PER-KID PROFILES (E04) ============
    Local only. Nothing leaves the device.
    pokemath_profiles = { version:1, order:[id..], active:id|null, migrated:bool }
-   pokemath_p_<id>   = { name, avatar, grade:0|2, collection, order, score, caught, stats }
+   pokemath_p_<id>   = { name, avatar, grade:0|1|2|3, collection, order, score, caught, stats }
    order = caught Pokémon ids in catch order (oldest first); used by the caught strip (E11).
    Legacy keys pokemath_profile_g0 / _g2 are never modified (rollback safety).
    Depends on PM.store (js/core/store.js). No DOM access, so unit tests run in Node. */
@@ -13,6 +13,7 @@ window.PM = window.PM || {};
   var ID_RE = /^[a-z0-9]{1,24}$/;
   var POKE_RE = /^[a-z0-9-]{1,40}$/;
   var SUBJECTS = ["math", "ukr", "nature", "en"];  // same keys as PM.session.SUBJECTS
+  var GRADES = [0, 1, 2, 3];  // school grades in the game (0 = age 5 ... 3 = age 9)
   var AVATARS = ["🦊", "🐸", "🐼", "🦁", "🐯", "🐨", "🐵", "🦄"];
 
   function isObj(v){ return v !== null && typeof v === "object" && !Array.isArray(v); }
@@ -66,7 +67,7 @@ window.PM = window.PM || {};
     var name = sanitizeName(r.name, STORED_NAME_MAX);
     if (!name) return null;
     var avatar = AVATARS.indexOf(r.avatar) >= 0 ? r.avatar : AVATARS[0];
-    var grade = (r.grade === 2) ? 2 : 0;
+    var grade = (GRADES.indexOf(r.grade) >= 0) ? r.grade : 0;
     return {
       name: name,
       avatar: avatar,
@@ -146,7 +147,7 @@ window.PM = window.PM || {};
     var name = sanitizeName(opts.name);
     if (!name) return { ok: false, reason: "name" };
     if (AVATARS.indexOf(opts.avatar) === -1) return { ok: false, reason: "avatar" };
-    if (opts.grade !== 0 && opts.grade !== 2) return { ok: false, reason: "grade" };
+    if (GRADES.indexOf(opts.grade) < 0) return { ok: false, reason: "grade" };
 
     var id = newId();
     while (idx.order.indexOf(id) !== -1) id = newId();

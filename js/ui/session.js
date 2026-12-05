@@ -40,7 +40,7 @@
   }
 
   // Menu (U01): subject tiles and the play button follow the active profile.
-  // Grade 0 -> LEVEL 5, grade 2 -> LEVEL 7; data-arg / data-testid carry the level.
+  // Grade 0..3 -> LEVEL 5..8; data-arg / data-testid carry the level.
   function refreshMenu(){
     renderWeek();
     var kid = P.profiles ? P.profiles.active() : null;
@@ -96,11 +96,11 @@
     renderDots();
   }
 
-  // Starts a session of one subject. level: 5 (grade 0) or 7 (grade 2); default from the profile.
+  // Starts a session of one subject. level: 5..8 (grade 0..3); default from the profile.
   function start(subject, level){
     var kid = P.profiles ? P.profiles.active() : null;
     subject = P.session.normalizeSubject(subject);
-    level = (Number(level) === 7 || Number(level) === 5) ? Number(level) : P.session.levelForGrade(kid ? kid.grade : 0);
+    level = (Number(level) >= 5 && Number(level) <= 8) ? Number(level) : P.session.levelForGrade(kid ? kid.grade : 0);
     lastRun = { subject: subject, level: level };
     state = P.session.createFor(subject, currentSize(), P.rnd);
     window.LEVEL = level;
@@ -128,6 +128,20 @@
     renderDots();
   }
   function onCatch(name, dex){ P.session.noteCatch(state, name, dex); }
+
+  // Catch cadence (random 3-5 first-try correct answers), see core/session.js.
+  function catchDue(firstTry){ return P.session.catchDue(state, firstTry); }
+
+  // A correct answer without a catch: short pause so the praise shows, then go on.
+  function afterNoCatch(){
+    var mine = state;
+    if (!mine){ window.newQuestion(); return; }
+    setTimeout(function(){
+      if (state !== mine) return;  // menu or another session in between
+      if (P.session.isDone(state)) finish();
+      else window.newQuestion();
+    }, 900);
+  }
 
   // Called when the catch popup closes during a session.
   function afterCatch(){
@@ -184,6 +198,8 @@
     onWrong: onWrong,
     onCorrect: onCorrect,
     onCatch: onCatch,
+    catchDue: catchDue,
+    afterNoCatch: afterNoCatch,
     afterCatch: afterCatch
   };
 
