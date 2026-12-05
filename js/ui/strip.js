@@ -94,6 +94,40 @@ window.PM = window.PM || {};
     return wrap;
   }
 
+  // Left / right arrows around each strip: a tap scrolls the row by most of its width.
+  function wireArrows(el){
+    if (el.parentNode && el.parentNode.classList.contains("strip-row")) return;
+    var row = document.createElement("div");
+    row.className = "strip-row";
+    function arrow(dir, key, glyph){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "strip-arrow strip-arrow-" + dir;
+      b.setAttribute("data-testid", "strip-" + dir);
+      b.setAttribute("aria-label", P.t(key));
+      b.textContent = glyph;
+      b.addEventListener("click", function(){
+        var step = Math.max(120, Math.round(el.clientWidth * 0.8)) * (dir === "prev" ? -1 : 1);
+        var calm = document.body.classList.contains("no-anim");
+        if (el.scrollBy) el.scrollBy({ left: step, behavior: calm ? "auto" : "smooth" });
+        else el.scrollLeft += step;
+      });
+      return b;
+    }
+    var prev = arrow("prev", "strip.prev", "\u2039");
+    var next = arrow("next", "strip.next", "\u203a");
+    el.parentNode.insertBefore(row, el);
+    row.appendChild(prev);
+    row.appendChild(el);
+    row.appendChild(next);
+    function update(){
+      prev.disabled = el.scrollLeft <= 1;
+      next.disabled = el.scrollLeft + el.clientWidth >= el.scrollWidth - 1;
+    }
+    el.addEventListener("scroll", update);
+    el._stripUpdate = update;
+  }
+
   // Renders items into the strip on the menu and on the game screen.
   // opts.newId marks the icon that was just caught (pop-in animation).
   function render(items, opts){
@@ -110,6 +144,7 @@ window.PM = window.PM || {};
     CONTAINER_IDS.forEach(function(cid){
       var el = document.getElementById(cid);
       if (!el) return;
+      wireArrows(el);
       el.setAttribute("aria-label", P.t("strip.label"));
       el.innerHTML = "";
       if (!items || items.length === 0){
@@ -122,6 +157,7 @@ window.PM = window.PM || {};
           el.appendChild(makeIcon(item, item.id === newId));
         });
       }
+      if (el._stripUpdate) el._stripUpdate();
     });
   }
 

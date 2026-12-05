@@ -25,7 +25,7 @@ function buildCatalog(){
       evoLine  = PM.t("catalog.notCaught");
       caughtCount += 0;
     } else {
-      nameLine = pp.stages[cur].name;
+      nameLine = PM.data.nameWithEn(pp.stages[cur]);
       caughtCount++;
       if (cur < pp.stages.length - 1){
         evoLine = PM.t("catalog.next", { name: pp.stages[cur + 1].name });
@@ -64,7 +64,7 @@ function buildCatalog(){
         '<div class="' + cls + '">' +
           stageImg +
           '<div class="es-info">' +
-            '<div class="es-name">' + stage.name + '</div>' +
+            '<div class="es-name">' + PM.data.nameWithEn(stage) + '</div>' +
             '<div class="es-stars">' + starsStr(starsFor(s)) + '</div>' +
             '<div class="es-ability">⚡ ' + (stage.ability || "") + '</div>' +
           '</div>' +

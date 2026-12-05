@@ -11,6 +11,8 @@ const root = path.join(__dirname, '..', '..');
 function load() {
   const w = {}; w.window = w; vm.createContext(w);
   vm.runInContext(fs.readFileSync(path.join(root, 'js/data/pokemon.js'), 'utf8'), w);
+  vm.runInContext(fs.readFileSync(path.join(root, 'js/data/pokemon-extra.js'), 'utf8'), w);
+  vm.runInContext(fs.readFileSync(path.join(root, 'js/data/names-en.js'), 'utf8'), w);
   return w.PM.data;
 }
 
@@ -34,4 +36,13 @@ test('sprites: artwork URL is relative and no code references another origin', (
   for (const f of ['js/data/pokemon.js', 'js/ui/game.js', 'js/ui/catalog.js', 'js/ui/strip.js']) {
     assert.doesNotMatch(fs.readFileSync(path.join(root, f), 'utf8'), /https?:\/\//, f);
   }
+});
+
+test('names: every stage has an English name shown next to the Ukrainian one', () => {
+  const D = load();
+  D.pokemon.forEach((p) => p.stages.forEach((s) => {
+    assert.ok(D.nameEn(s.dex), 'no English name for dex ' + s.dex);
+    assert.equal(D.nameWithEn(s), s.name + ' \u00b7 ' + D.nameEn(s.dex));
+  }));
+  assert.equal(D.nameEn(1), 'Bulbasaur');
 });

@@ -8,6 +8,8 @@ window.PM = window.PM || {};
   var OVERLAY_ID = "pokeDetail";
   var BODY_ID = "pdBody";
 
+  function enName(dex){ return (P.data && P.data.nameEn) ? P.data.nameEn(dex) : ""; }
+
   // Same rule as the Pokédex and the strip: 1 star for the first form, +1 per evolution, max 5.
   function starsFor(stageIndex){ return Math.min(5, 1 + stageIndex); }
 
@@ -23,6 +25,7 @@ window.PM = window.PM || {};
     return {
       id: id,
       name: stage.name,
+      en: enName(stage.dex),
       dex: stage.dex,
       emoji: stage.emoji || p.emoji || "⭐",
       stage: cur,
@@ -33,6 +36,7 @@ window.PM = window.PM || {};
       chain: p.stages.map(function(s, i){
         return {
           name: s.name,
+          en: enName(s.dex),
           dex: s.dex,
           emoji: s.emoji || p.emoji || "⭐",
           ability: s.ability || "",
@@ -85,7 +89,7 @@ window.PM = window.PM || {};
     var body = document.getElementById(BODY_ID);
     while (body.firstChild) body.removeChild(body.firstChild);
 
-    var title = el("h2", null, m.name);
+    var title = el("h2", null, m.en ? m.name + " \u00b7 " + m.en : m.name);
     title.id = "pdName";
     body.appendChild(title);
     body.appendChild(sprite(m.dex, m.emoji, "pd-art"));
@@ -101,7 +105,7 @@ window.PM = window.PM || {};
       var row = el("div", "evo-stage" + (s.done ? " done" : " locked") + (i === m.stage ? " current" : ""));
       row.appendChild(sprite(s.dex, s.emoji, "pd-chain-art"));
       var info = el("div", "es-info");
-      info.appendChild(el("div", "es-name", s.name));
+      info.appendChild(el("div", "es-name", s.en ? s.name + " \u00b7 " + s.en : s.name));
       info.appendChild(el("div", "es-stars", starsText(s.stars)));
       info.appendChild(el("div", "es-ability", P.t("detail.ability", { ability: s.ability })));
       row.appendChild(info);
