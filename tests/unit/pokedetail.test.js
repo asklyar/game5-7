@@ -43,7 +43,7 @@ test('pokedetail: first form shows next evolution, 1 star, full chain with only 
   const { chain, ...rest } = m;
   assert.deepStrictEqual(plain(rest), {
     id: '1', name: 'A1', dex: 1, emoji: '🌿', stage: 0, total: 3, stars: 1,
-    ability: 'X1', nextName: 'A2',
+    ability: 'X1', nextName: 'A2', en: '',
   });
   assert.deepStrictEqual(plain(m.chain.map((s) => [s.name, s.done, s.stars])), [
     ['A1', true, 1], ['A2', false, 2], ['A3', false, 3],

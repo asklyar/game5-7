@@ -247,6 +247,12 @@ h2 { font-size: 30px; }
   overflow-x: auto; overflow-y: hidden;
   background: transparent; border: 0; box-shadow: none;
 }
+.strip-row { display: flex; align-items: center; gap: 6px; min-width: 0; width: 100%; }
+.strip-arrow {
+  flex: 0 0 auto; width: 64px; height: 96px; padding: 0; font: inherit; font-size: 48px; line-height: 1; font-weight: bold;
+  color: var(--text, inherit); background: var(--card); border: 3px solid var(--outline); border-radius: 20px; cursor: pointer;
+}
+.strip-arrow:disabled { opacity: 0.35; cursor: default; }
 .strip-wrap { flex: 1 1 auto; min-width: 0; max-width: 100%; }
 .strip-count { margin: 4px 0 2px; text-align: center; font-size: var(--fs-caption); font-weight: bold; color: var(--muted); }
 .game-strip { flex: 0 0 auto; width: 100%; margin-top: auto; }

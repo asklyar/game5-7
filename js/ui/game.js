@@ -166,7 +166,7 @@ function catchPokemon(){
   img.style.display = "block";
   document.getElementById("modalEmoji").style.display = "none";
   img.src = imgUrl(st.dex);
-  document.getElementById("modalName").textContent = st.name;
+  document.getElementById("modalName").textContent = PM.data.nameWithEn(st);
   document.getElementById("modalStars").textContent = starsStr(stars) + "  (" + stars + "/5)";
   document.getElementById("modalAbility").textContent = "⚡ " + (st.ability || "");
 
