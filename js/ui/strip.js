@@ -6,6 +6,7 @@
 window.PM = window.PM || {};
 (function(P){
   var CONTAINER_IDS = ["caughtStripMenu", "caughtStripGame"];
+  var COUNT_IDS = ["stripCountMenu", "stripCountGame"];
 
   function has(obj, key){ return Object.prototype.hasOwnProperty.call(obj, key); }
 
@@ -97,6 +98,15 @@ window.PM = window.PM || {};
   // opts.newId marks the icon that was just caught (pop-in animation).
   function render(items, opts){
     var newId = opts && opts.newId;
+    var total = opts && typeof opts.total === "number" ? opts.total : null;
+    if (total !== null){
+      var opened = items ? items.length : 0;
+      var text = P.t("strip.count", { opened: opened, total: total, left: Math.max(0, total - opened) });
+      COUNT_IDS.forEach(function(id){
+        var el = document.getElementById(id);
+        if (el) el.textContent = text;
+      });
+    }
     CONTAINER_IDS.forEach(function(cid){
       var el = document.getElementById(cid);
       if (!el) return;

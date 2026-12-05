@@ -121,8 +121,8 @@ window.PM = window.PM || {};
     if (skill.subject !== undefined && !SUBJECTS[skill.subject]) {
       fail('skill "' + skill.id + '": subject must be math|ukr|nature|eng');
     }
-    if (skill.grade !== undefined && skill.grade !== 0 && skill.grade !== 2) {
-      fail('skill "' + skill.id + '": grade must be 0 or 2');
+    if (skill.grade !== undefined && [0, 1, 2, 3].indexOf(skill.grade) < 0) {
+      fail('skill "' + skill.id + '": grade must be 0, 1, 2 or 3');
     }
     skill.tiers = skill.tiers || 1; // default tier count is 1 (TASKS.md §1)
     registry[skill.id] = skill;

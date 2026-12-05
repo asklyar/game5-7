@@ -108,6 +108,7 @@ Statuses: `TODO`, `DOING`, `BLOCKED`, `PARTIAL`, `READY FOR REVIEW` (needs Andre
 | E11 | Caught-Pokémon strip on menu and game | P1 | S | E04, R02 | E02, E03 | DONE (2026-12-03, branch e11-pokemon-strip) |
 | E12 | Pokémon detail card from the strip | P1 | S | E11 | E02 | DONE (2026-12-03, branch e12-pokemon-detail; commit on that branch) |
 | U01 | UI redesign for kids 5-7 (calm palette, 4-tile menu, clean game screen, session end) | P1 | L | E01, E11, E12 | - | DONE (2026-12-03, 0e772c2, branch u01-ui-redesign) |
+| U02 | Feature batch: grades 1 and 3, 100 new Pokémon, random catch cadence, first-try catches, hints under the task, 2x strip in 3 rows with counts, cheerful sounds | P1 | L | U01 | - | READY FOR REVIEW (2026-12-05, branch u02-feature-batch; Andrew checks Ukrainian content and Pokémon names) |
 | E05 | Spaced review (Leitner-lite) | P2 | M | E04 | E06 | TODO |
 | E06 | Audio prompts + TTS fallback | P2 | M | R05 | E05 | TODO |
 | E07 | Parent area + JSON backup | P2 | M | E04 | E06 | TODO |
@@ -388,6 +389,14 @@ Template fields: **Context / Files / Steps / AC / Tests / Out of scope / Notes**
 - Not done / follow-ups: no sound or voice changes; sprite fallback and catalog `innerHTML` (static data) untouched; catalog is a long scrolling grid (as before); iOS Safari check; optional UI for session size.
 - Housekeeping: the working tree's local Task.md edit (table reformatting only) was backed up to `.Task.md.user-backup` (untracked) before branching from origin/main; `.opt-count.js`, `E04-e04-profiles.patch`, `TASKS.md` untouched and uncommitted.
 
+### U02 — Feature batch (grades 1 and 3, Pokémon batch 2, catch rules, hints, strip, sounds)  [P1·L·dep U01]
+**Status:** READY FOR REVIEW (2026-12-05, branch `u02-feature-batch`).
+**Done:** grades 1 (LEVEL 6) and 3 (LEVEL 8) in profiles, menu and sessions; new skills `math.tables3`/`math.divide3` (grade 3), `nat1.*`/`nat3.*`, `ukr1.*`/`ukr3.*`, `eng.vocab.g1`/`g3`; 100 new Pokémon families (ids 101-200, dex 251 and 252-460) in `js/data/pokemon-extra.js`; catch only after a random 3-5 first-try correct answers (`PM.session.catchDue`); a hint under every task (subject fallback for math/English); strip icons 2x, 3 rows, with "opened / remaining" count; cheerful sounds (triangle waves, major arpeggios; soft wrong sound).
+**Review needed (Andrew):** all grade 1/3 Ukrainian and nature content, English grade 1/3 words (`reviewed:false`), Ukrainian Pokémon names and abilities for ids 101-200 (approximate transliterations).
+**Open:** new Pokémon have no self-hosted sprites yet (emoji fallback shows). Adding official artwork needs a separate decision and download script.
+**Tests:** unit 162/162 (Node 22 in the sandbox). E2E not run on the Mac (Playwright browsers missing there); a cloud browser check covered grade-1 math, the wrong-then-right rule, the catch cadence, the hint and the menu width at 390px.
+**Notes for next agents:** `test: pokemon data 98 families` still loads only `pokemon.js`; the extra batch is covered by `grades-1-3.test.js`. Session levels are 5..8 (`session.levelForGrade`).
+
 ## 8. Open questions (Andrew)
 - Branch/merge preference: agents push branch `<id>-<slug>`; you merge via GitHub PR (default assumed).
 - Number of Pokémon and art scope for Pokédex growth (E02).
@@ -417,4 +426,5 @@ Common Sense Media (Khan Academy Kids, Duolingo ABC, Prodigy); Android Central (
 - 2026-12-03: E12 (Pokémon detail card opened from a strip icon, with full evolution chain) DONE on branch e12-pokemon-detail on top of origin/main. Unit 118/118; e2e 30 pass, 4 skipped (placeholder). Not pushed; Andrew to push and review.
 - 2026-12-03: E01 (daily session of 6/8/10 mixed questions, progress dots, catch reveal, "До завтра!", per-kid stats) DONE (2026-12-03, ee67f7e) on branch e01-daily-session. Unit 131/131; e2e 35 pass, 4 skipped (placeholder). Re-run 2026-12-03 on the full stack (E03 HEAD): unit 145/145, e2e 38 pass, 4 skipped. Not pushed.
 - 2026-12-03: E03 (weekly streak: 7 dots on the menu, Monday-start week, one pause day for a single missed day, goal 4 days, stats.days per kid) DONE (2026-12-03, 3d151e1) on branch e03-gentle-streak. Unit 145/145; e2e 38 pass, 4 skipped (placeholder), streak 3/3; 360x640 weekly row reachable by scroll, no overlap. Not pushed.
+- 2026-12-05: U02 (grades 1 and 3, 100 new Pokémon, random first-try catch cadence, hints under every task, 2x strip in 3 rows with counts, cheerful sounds) READY FOR REVIEW on branch u02-feature-batch. Unit 162/162. Ukrainian content and new Pokémon names need Andrew's review.
 - 2026-12-03: U01 (UI redesign for kids 5-7: flat palette tokens, 4-tile menu per profile grade, Play = last subject, clean game screen, catch card as only motion, 8-question sessions with calm end card) DONE (2026-12-03, 0e772c2) on branch u01-ui-redesign. Unit 152/152; e2e 46 pass, 4 skipped (placeholder); contrast 41 pairs pass; Chromium only, Safari unverified. Not pushed.

@@ -16,6 +16,8 @@ function loadAll() {
   sandbox.window = sandbox;
   const files = [
     'js/data/words-en.js',
+    'js/data/words-en-grades13.js',
+    'js/skills/math-grade3.js',
     'js/core/rng.js',
     'js/skills/registry.js',
     'js/skills/math-add20.js',
@@ -24,9 +26,13 @@ function loadAll() {
     'js/skills/eng-vocab.js',
     'js/data/nature-grade0.js',
     'js/data/nature-grade2.js',
+    'js/data/nature-grade1.js',
+    'js/data/nature-grade3.js',
     'js/skills/nature.js',
     'js/data/ukr-grade0.js',
     'js/data/ukr-grade2.js',
+    'js/data/ukr-grade1.js',
+    'js/data/ukr-grade3.js',
     'js/skills/ukr.js',
   ];
   for (const f of files) {

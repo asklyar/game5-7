@@ -27,38 +27,44 @@
   var isInitialized = false;
 
   // Sound effect configurations
+  // Cheerful set (F-sound): bright triangle waves and rising major arpeggios.
+  // Wrong answers get a soft, short "boop" instead of a harsh buzz.
   var sounds = {
     correct: {
-      type: "sine",
-      frequency: 880, // A5
-      duration: 150,
-      gain: 0.3
+      type: "triangle",
+      frequency: 783.99, // G5, the top note of the arpeggio
+      duration: 260,
+      gain: 0.3,
+      arpeggio: [523.25, 659.25, 783.99], // C5, E5, G5
+      arpeggioDuration: 90
     },
     wrong: {
-      type: "square",
-      frequency: 220, // A3
-      duration: 100,
-      gain: 0.2
+      type: "sine",
+      frequency: 392.00, // G4
+      duration: 160,
+      gain: 0.12
     },
     catch: {
-      type: "sine",
-      frequency: 440, // A4
-      duration: 300,
-      gain: 0.4
+      type: "triangle",
+      frequency: 1046.5, // C6
+      duration: 420,
+      gain: 0.4,
+      arpeggio: [659.25, 783.99, 987.77, 1318.51], // E5, G5, B5, E6
+      arpeggioDuration: 100
     },
     evolve: {
-      type: "sine",
-      frequency: 261.63, // C4
-      duration: 500,
+      type: "triangle",
+      frequency: 1318.51, // E6
+      duration: 700,
       gain: 0.5,
-      // Rising arpeggio effect using multiple frequencies
-      arpeggio: [261.63, 329.63, 392.00, 523.25], // C4, E4, G4, C5
-      arpeggioDuration: 125
+      // Fast rising fanfare
+      arpeggio: [523.25, 659.25, 783.99, 1046.5, 1318.51], // C5 .. E6
+      arpeggioDuration: 110
     },
     tap: {
-      type: "sine",
-      frequency: 523.25, // C5
-      duration: 50,
+      type: "triangle",
+      frequency: 880.00, // A5
+      duration: 60,
       gain: 0.1
     }
   };
@@ -133,7 +139,7 @@
       var endTime = startTime + (config.duration / 1000);
 
       // For evolve sound, create arpeggio effect
-      if (name === "evolve" && config.arpeggio) {
+      if (config.arpeggio) {
         playEvolveArpeggio(oscillator, gainNode, config, startTime);
       } else {
         // Simple single tone

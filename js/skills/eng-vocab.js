@@ -133,4 +133,6 @@ window.PM = window.PM || {};
 
   registerSkill('eng.vocab.g0', 0, 'grade0');
   registerSkill('eng.vocab.g2', 2, 'grade2');
+  registerSkill('eng.vocab.g1', 1, 'grade1');
+  registerSkill('eng.vocab.g3', 3, 'grade3');
 })(window.PM);

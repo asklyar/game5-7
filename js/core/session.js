@@ -14,9 +14,15 @@ window.PM = window.PM || {};
   var SHUFFLE_TRIES = 200;
   var DEFAULT_SUBJECT = "math";
 
-  // U01: grade comes from the active profile. Grade 0 -> LEVEL 5, grade 2 -> LEVEL 7.
-  function levelForGrade(grade){ return Number(grade) === 2 ? 7 : 5; }
-  function gradeForLevel(level){ return Number(level) === 7 ? 2 : 0; }
+  // Grade comes from the active profile: grade 0..3 -> LEVEL 5..8 (5 + grade).
+  function levelForGrade(grade){
+    var g = Number(grade);
+    return (g >= 1 && g <= 3) ? 5 + g : 5;
+  }
+  function gradeForLevel(level){
+    var l = Number(level);
+    return (l >= 5 && l <= 8) ? l - 5 : 0;
+  }
 
   // Unknown or missing subject falls back to Math.
   function normalizeSubject(s){ return SUBJECTS.indexOf(s) >= 0 ? s : DEFAULT_SUBJECT; }
@@ -69,9 +75,12 @@ window.PM = window.PM || {};
   // Fresh session state. Pass P.rnd for the seeded game, or any () => [0,1) in tests.
   function create(size, subjects, rnd){
     var n = normalizeSize(size);
+    var r = randomFn(rnd);
     return {
       size: n,
-      plan: plan(n, subjects, rnd),
+      rnd: r,
+      catchLeft: nextCatchGap(r),  // correct first-try answers until the next catch
+      plan: plan(n, subjects, r),
       index: 0,        // questions answered correctly so far
       missed: false,   // a wrong try on the current question
       seen: {},        // "subject:key" -> true
@@ -84,6 +93,23 @@ window.PM = window.PM || {};
   // U01: a session of one subject (the menu tile / "play" button).
   function createFor(subject, size, rnd){
     return create(size, [normalizeSubject(subject)], rnd);
+  }
+
+  // E-catch: a Pokémon is caught only after a random 3, 4 or 5 correct answers
+  // given on the first try. Wrong-then-right answers never count and never catch.
+  var CATCH_GAP_MIN = 3, CATCH_GAP_MAX = 5;
+  function nextCatchGap(rnd){
+    var r = randomFn(rnd)();
+    return CATCH_GAP_MIN + Math.floor(r * (CATCH_GAP_MAX - CATCH_GAP_MIN + 1));
+  }
+  // Called once per correct answer. Returns true when this answer earns a catch.
+  function catchDue(state, firstTry){
+    if (!state) return !!firstTry;
+    if (!firstTry) return false;
+    state.catchLeft = (state.catchLeft || 1) - 1;
+    if (state.catchLeft > 0) return false;
+    state.catchLeft = nextCatchGap(state.rnd);
+    return true;
   }
 
   function current(state){
@@ -192,6 +218,8 @@ window.PM = window.PM || {};
     markSeen: markSeen,
     answerWrong: answerWrong,
     answerRight: answerRight,
+    catchDue: catchDue,
+    nextCatchGap: nextCatchGap,
     noteCatch: noteCatch,
     summary: summary,
     applyStats: applyStats,
