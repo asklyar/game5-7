@@ -110,7 +110,8 @@ var PM = window.PM = window.PM || {};
       "#pmSettingsList { text-align: left; margin: 12px 0; }" +
       ".pm-setting-row { display: flex; align-items: center; justify-content: space-between;" +
       " gap: 14px; padding: 10px 0; min-height: 48px; font-size: 22px; }" +
-      ".pm-setting-row input { width: 28px; height: 28px; }";
+      ".pm-setting-row input { width: 28px; height: 28px; }" +
+      ".pm-setting-note { margin: 2px 0 6px; font-size: 18px; color: var(--muted, #4A3A5E); text-align: left; }";
     document.head.appendChild(style);
   }
 
@@ -136,6 +137,13 @@ var PM = window.PM = window.PM || {};
         row.appendChild(input);
         listEl.appendChild(row);
       })(list[i]);
+    }
+    // E06: when the device has no Ukrainian voice, the toggle alone is a broken promise.
+    if (P.voice && typeof P.voice.available === "function" && !P.voice.available()){
+      var note = document.createElement("p");
+      note.className = "pm-setting-note";
+      note.textContent = P.t("settings.voiceUnavailable");
+      listEl.appendChild(note);
     }
   }
 
@@ -173,6 +181,14 @@ var PM = window.PM = window.PM || {};
     document.body.classList.toggle("no-anim", !!off);
   }
 
+  // E06: toggling "voice" in the settings re-renders the panel (the note disappears
+  // or stays) and the question screen (the speak button appears or disappears).
+  function onSettingsChanged(p){
+    if (!p || p.key !== "voice") return;
+    if (overlay && overlay.classList.contains("active")) renderSettings();
+    if (typeof window.renderSpeakButton === "function") window.renderSpeakButton();
+  }
+
   function initSettingsUI(){
     if (!P.settings || typeof P.settings.registerToggle !== "function") return;
     P.settings.registerToggle({ key: "sound", label: P.t("settings.sound"), "default": false });
@@ -182,7 +198,10 @@ var PM = window.PM = window.PM || {};
     addGear();
     renderSettings();
     applyAnimations();
-    if (P.on) P.on("settings:change", function(p){ if (p.key === "animations") applyAnimations(); });
+    if (P.on) P.on("settings:change", function(p){
+      if (p.key === "animations") applyAnimations();
+      onSettingsChanged(p);
+    });
   }
 
   if (document.readyState === "loading") {
