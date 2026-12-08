@@ -47,7 +47,9 @@ function buildCatalog(){
         'style="display:block;width:120px;height:120px;margin:0 auto;object-fit:contain;image-rendering:pixelated;">' +
         '<div class="poke-emoji" style="display:none">' + pp.stages[cur].emoji + '</div>';
 
-    var abilityText = (cur === -1) ? "" : "⚡ " + (pp.stages[cur].ability || "");
+    // The card shows an evolution label above the next-stage line (text comes from
+    // strings, e.g. "catalog.evo"); the ability itself lives in the detail card.
+    var abilityText = (cur === -1) ? "" : PM.t("catalog.evo");
 
     card.innerHTML =
       imgHtml +

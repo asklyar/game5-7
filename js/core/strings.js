@@ -87,6 +87,7 @@ window.PM = window.PM || {};
       "catalog.stats": "Колекція",
       "catalog.unknown": "???",
       "catalog.notCaught": "Ще не знайдено",
+      "catalog.evo": "Еволюції",
       "catalog.next": "→ {name} далі",
       "catalog.strongest": "Найсильніша форма!",
       "catalog.summary": "Знайдено покемонів: {caught} з {total}  |  Усього зірок: {stars}/{max}",

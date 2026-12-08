@@ -90,7 +90,9 @@ body.night {
 }
 /* Page-level text that sits straight on the stage (not on a card) must stay readable in both themes. */
 body.night h1, body.night h2.on-stage, body.night .strip-count, body.night .week-title, body.night .week-line,
-body.night #catalogStats, body.night #sessionEndCaught, body.night .profile-label.on-stage { color: #FFFDF4; }
+body.night #sessionEndCaught, body.night .profile-label.on-stage { color: #FFFDF4; }
+/* .muted elements (#catalogStats etc.) sit on the light --card background in both themes,
+   so their text must stay dark — an #FFFDF4 override here made it invisible at night. */
 body.night .catalog-head h2, body.night #profiles h1, body.night #sessionEnd h1 { color: #FFFDF4; text-shadow: 0 4px 0 #0B0818; }
 
 /* Phone: smaller type scale, still >= 20px for body and captions. */
@@ -474,7 +476,9 @@ body.no-anim, body.no-anim *, body.no-anim *::before, body.no-anim *::after { an
 #catalog.active { max-width: 900px; margin: 0 auto; }
 .catalog-head { display: grid; grid-template-columns: 56px 1fr 56px; align-items: center; gap: 12px; }
 .catalog-head h2 { margin: 0; font-size: 34px; color: #FFFDF4; text-shadow: 3px 3px 0 var(--ink), -2px -2px 0 var(--ink), 2px -2px 0 var(--ink), -2px 2px 0 var(--ink), 0 5px 0 var(--ink); }
-.catalog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; margin-top: 18px; }
+/* Fixed 4 columns so every card is wide enough for the full name line; 2 columns on narrow screens. */
+.catalog-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
+@media (max-width: 700px) { .catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .poke-card {
   background: var(--card); border: var(--bw) solid var(--outline); border-radius: var(--radius-sm); padding: 12px; text-align: center; box-shadow: var(--shadow);
   transition: transform 0.14s var(--ease-pop); color: var(--ink);
@@ -482,10 +486,10 @@ body.no-anim, body.no-anim *, body.no-anim *::before, body.no-anim *::after { an
 .poke-card:hover { transform: translateY(-3px) rotate(-1deg); }
 .poke-card.locked { border-style: dashed; background: #E7DFF0; }
 .poke-emoji { font-size: 64px; }
-.poke-card .pname { font-family: var(--font-display); font-size: var(--fs-body); font-weight: 700; }
+.poke-card .pname { font-family: var(--font-display); font-size: var(--fs-body); font-weight: 700; overflow-wrap: anywhere; }
 .poke-card .pstars { font-size: 24px; color: var(--star); }
-.poke-card .pevo { font-size: var(--fs-caption); color: var(--muted); }
-.poke-card .ability { font-size: var(--fs-caption); color: var(--info); margin-top: 4px; font-weight: bold; }
+.poke-card .pevo { font-size: var(--fs-caption); color: var(--muted); overflow-wrap: anywhere; }
+.poke-card .ability { font-size: var(--fs-caption); color: var(--info); margin-top: 4px; font-weight: bold; overflow-wrap: anywhere; }
 .poke-card[data-action="open-poke"] { cursor: pointer; }
 .evo-stage { display: flex; align-items: center; gap: 8px; text-align: left; background: #F1EAF7; border-radius: 12px; padding: 6px 8px; }
 .evo-stage.done { background: var(--ok-bg); color: var(--ink); }

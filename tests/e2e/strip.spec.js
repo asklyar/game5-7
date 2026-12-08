@@ -1,20 +1,19 @@
 // E11: caught-Pokémon strip on menu and game. Per kid, catch order, no overlap.
+//
+// U02 catch cadence: a Pokémon is caught only after a random 3–5 correct first-try
+// answers, so catchOneMath below answers correctly until the catch card appears —
+// see catch-helper.js.
 const { test, expect } = require('@playwright/test');
 const { createKid, openMenu } = require('./profiles-helper');
+const { answerUntilCatch, closeCatch } = require('./catch-helper');
 
-function solve(text) {
-  const m = text.match(/(\d+)\s*([+−×])\s*(\d+)/);
-  const a = Number(m[1]); const b = Number(m[3]);
-  return m[2] === '+' ? a + b : m[2] === '−' ? a - b : a * b;
-}
-
+// Start a math session and answer correctly until a Pokémon is caught, then dismiss
+// the catch card so the session moves on.
 async function catchOneMath(page) {
   await page.getByTestId('start-math-5').click();
   await expect(page.locator('#game')).toBeVisible();
-  const correct = solve((await page.locator('#question').textContent()).trim());
-  await page.locator('#enOptions .en-option').filter({ hasText: new RegExp('^' + correct + '$') }).click();
-  await expect(page.locator('#overlay')).toHaveClass(/active/);
-  await page.getByRole('button', { name: 'Далі!' }).click();
+  await answerUntilCatch(page);
+  await closeCatch(page);
 }
 
 async function stripNames(page) {
