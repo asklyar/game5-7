@@ -123,7 +123,14 @@ for (const vp of VIEWPORTS) {
 // "no horizontal scroll and every control reachable", not "fits without scrolling"
 // (that only holds on tall viewports like the iPad). The game and end screens are
 // fixed-size stages and must fit the viewport exactly.
+//
+// This is the longest spec in the suite: 2 viewports x 4 subjects x 3 answers, and
+// every answer pays the app's 900ms afterNoCatch pause plus the option entry
+// animation, so it needs well over the default 30s test timeout on slower CI
+// runners. Give it an explicit, generous budget instead of letting the default cut
+// it off mid-run.
 test('menu has no horizontal scroll at any viewport and stays fully reachable; game fits 1440x900 and 390x844 for every subject', async ({ page }) => {
+  test.setTimeout(120_000);
   await page.setViewportSize({ width: 1440, height: 900 });
   await openMenu(page, { name: 'Аня', grade: 2 });
   expect(await noHScroll(page), 'menu 1440x900: no horizontal scroll').toBe(true);
