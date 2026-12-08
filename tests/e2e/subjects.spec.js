@@ -2,39 +2,22 @@
 // Each run: start the subject, check a question is shown, answer it correctly,
 // expect a catch, and check there are no console errors and no third-party requests.
 // Zero third-party hosts: sprites are self-hosted (S01).
+//
+// U02 catch cadence: a Pokémon is caught only after a random 3–5 correct first-try
+// answers, so these tests answer correctly until the catch card (#overlay) appears —
+// see catch-helper.js. The assertions below are unchanged; they just no longer
+// expect a catch on the very first answer.
 const { test, expect } = require('@playwright/test');
 const { openMenu } = require('./profiles-helper');
+const { answerUntilCatch } = require('./catch-helper');
 
 const ALLOWED_HOSTS = ['localhost', '127.0.0.1'];
 const SUBJECTS = ['math', 'ukr', 'en', 'nature'];
 const GRADES = [5, 7];
 
-// Choice modes (ukr, en, nature): find the option whose label is the answer.
-async function clickChoice(page, answer) {
-  const index = await page.evaluate((a) => {
-    const buttons = [...document.querySelectorAll('#enOptions .en-option')];
-    return buttons.findIndex((b) => {
-      const t = b.textContent.trim();
-      return t === a || t.endsWith(' ' + a);
-    });
-  }, answer);
-  expect(index, `option "${answer}" is shown`).toBeGreaterThanOrEqual(0);
-  await page.locator('#enOptions .en-option').nth(index).click();
-}
-
-async function answerCurrent(page, mode) {
-  if (mode === 'math') {
-    const correct = await page.evaluate(() => String(window.question.answer));
-    await clickChoice(page, correct);
-    return;
-  }
-  const answer = await page.evaluate((m) => (m === 'en' ? window.question.en : window.question.answer), mode);
-  await clickChoice(page, answer);
-}
-
 for (const level of GRADES) {
   for (const mode of SUBJECTS) {
-    test(`grade ${level === 5 ? 0 : 2} · ${mode}: starts, asks, and a correct answer catches`, async ({ page }) => {
+    test(`grade ${level === 5 ? 0 : 2} · ${mode}: starts, asks, and correct answers catch`, async ({ page }) => {
       const errors = [];
       const hosts = new Set();
       page.on('console', (msg) => { if (msg.type() === 'error') errors.push(`console.error: ${msg.text()}`); });
@@ -51,7 +34,8 @@ for (const level of GRADES) {
         await expect(page.locator('#enOptions .en-option')).not.toHaveCount(0);
       }
 
-      await answerCurrent(page, mode);
+      // Answer correctly until the cadence earns a catch (3–5 first-try correct answers).
+      await answerUntilCatch(page);
 
       await expect(page.locator('#feedback')).toHaveText(/Молодець/);
       await expect(page.locator('#overlay')).toHaveClass(/active/);

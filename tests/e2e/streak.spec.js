@@ -1,7 +1,23 @@
 // Weekly streak (E03): 7 dots on the menu, a played day is saved after a
 // finished session, and the line stays gentle. Nothing resets to zero.
+//
+// U02 catch cadence: a Pokémon is caught only after a random 3–5 correct first-try
+// answers, so the session loop below no longer expects a catch on every answer — it
+// answers correctly and dismisses the catch card only when one appears (see catch-helper.js).
 const { test, expect } = require('@playwright/test');
 const { openMenu, activeRecord } = require('./profiles-helper');
+const { answerOnce, closeCatch, waitNextQuestion } = require('./catch-helper');
+
+// Taps the right answer on the current question. If the cadence earns a catch, closes
+// the catch card; otherwise waits for the next question and returns.
+async function answerCorrectly(page) {
+  const caught = await answerOnce(page);
+  if (caught) {
+    await closeCatch(page);
+  } else {
+    await waitNextQuestion(page);
+  }
+}
 
 function watchErrors(page) {
   const errors = [];
@@ -34,18 +50,7 @@ test('finished session adds today to the streak and the menu shows it', async ({
   await openMenu(page, { name: 'Аня', grade: 2 });
   await page.getByTestId('start-math-7').click();  // U01: a session is started from a subject tile
   await expect(page.locator('#game')).toHaveClass(/active/);
-  for (let i = 0; i < 8; i++) {
-    await expect(page.locator('#enOptions .en-option').first()).toBeVisible();
-    const index = await page.evaluate(() => {
-      const answer = String(typeof question.answer !== 'undefined' ? question.answer : question.en);
-      const labels = [...document.querySelectorAll('#enOptions .en-option')].map((b) => b.textContent);
-      return labels.findIndex((t) => t === answer || t.endsWith(' ' + answer));
-    });
-    await page.locator('#enOptions .en-option').nth(index).click();
-    await expect(page.locator('#overlay')).toHaveClass(/active/);
-    await page.locator('#overlay [data-action="close-modal"]').click();
-    await expect(page.locator('#overlay')).not.toHaveClass(/active/);
-  }
+  for (let i = 0; i < 8; i++) await answerCorrectly(page);
   await expect(page.locator('#sessionEnd')).toHaveClass(/active/);
   const today = await localKey(page, 0);
   const rec = await activeRecord(page);

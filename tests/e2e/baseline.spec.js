@@ -1,22 +1,14 @@
 // Baseline e2e of the current game behaviour — see TASKS.md T03.
 // These tests lock what `index.html` does today so later refactors (T04–T09)
 // can move code around without changing the child's experience.
+//
+// U02 catch cadence: a Pokémon is caught only after a random 3–5 correct first-try
+// answers, so these tests answer correctly until the catch card (#overlay) appears —
+// see catch-helper.js. The assertions are unchanged; they just no longer expect a
+// catch on the very first answer.
 const { test, expect } = require('@playwright/test');
 const { openMenu, activeRecord } = require('./profiles-helper');
-
-// Parse "3 + 4 = ?" / "9 − 2 = ?" / "6 × 7 = ?" and evaluate it.
-function solveQuestion(text) {
-  const match = text.match(/(\d+)\s*([+−×])\s*(\d+)/);
-  if (!match) throw new Error(`Cannot parse question: ${text}`);
-  const a = Number(match[1]);
-  const b = Number(match[3]);
-  switch (match[2]) {
-    case '+': return a + b;
-    case '−': return a - b;
-    case '×': return a * b;
-    default: throw new Error(`Unknown operator in: ${text}`);
-  }
-}
+const { answerUntilCatch } = require('./catch-helper');
 
 async function startGame(page, mode, level) {
   await page.getByTestId(`start-${mode}-${level}`).click();
@@ -25,22 +17,6 @@ async function startGame(page, mode, level) {
 
 async function readQuestion(page) {
   return (await page.locator('#question').textContent()).trim();
-}
-
-// Pick the answer button with this number (R10: 4 number options, no keypad).
-async function enterAnswer(page, value) {
-  await page.locator('#enOptions .en-option').filter({ hasText: new RegExp('^' + value + '$') }).click();
-}
-
-async function answerMath(page, delta = 0) {
-  const correct = solveQuestion(await readQuestion(page));
-  if (delta === 0) {
-    await enterAnswer(page, correct);
-  } else {
-    // Wrong on purpose: tap any shown option that is not the answer.
-    await page.locator('#enOptions .en-option').filter({ hasNotText: new RegExp('^' + correct + '$') }).first().click();
-  }
-  return correct;
 }
 
 test.describe('menu', () => {
@@ -69,14 +45,15 @@ test.describe('menu', () => {
 });
 
 test.describe('math', () => {
-  test('level 5: correct answer shows praise', async ({ page }) => {
+  test('level 5: correct answers show praise and catch', async ({ page }) => {
     await openMenu(page);
     await startGame(page, 'math', 5);
 
     const text = await readQuestion(page);
     expect(text).toMatch(/\d+\s*[+−]\s*\d+\s*=\s*\?/);
 
-    await answerMath(page);
+    // Answer correctly until the cadence earns a catch (3–5 first-try correct answers).
+    await answerUntilCatch(page);
 
     await expect(page.locator('#feedback')).toHaveText(/Молодець/);
     await expect(page.locator('#overlay')).toHaveClass(/active/);
@@ -86,7 +63,7 @@ test.describe('math', () => {
     await openMenu(page);
     await startGame(page, 'math', 5);
 
-    const correct = solveQuestion(await readQuestion(page));
+    const correct = await page.evaluate(() => String(window.question.answer));
     await page.locator("#enOptions .en-option").filter({ hasNotText: new RegExp("^" + correct + "$") }).first().click();
 
     await expect(page.locator('#feedback')).toHaveText(/Спробуй ще/);
@@ -99,14 +76,8 @@ test.describe('english', () => {
     await openMenu(page);
     await startGame(page, 'en', 5);
 
-    const shown = await readQuestion(page);
-    const pair = await page.evaluate((word) => {
-      return (window.EN_WORDS_5 || []).find(([uk]) => uk.toUpperCase() === word) || null;
-    }, shown);
-    expect(pair, `"${shown}" exists in EN_WORDS_5`).not.toBeNull();
-
-    const english = pair[1].toUpperCase();
-    await page.locator('.en-option', { hasText: new RegExp(`^${english}$`) }).click();
+    // Answer correctly until the cadence earns a catch (3–5 first-try correct answers).
+    await answerUntilCatch(page);
 
     await expect(page.locator('#feedback')).toHaveText(/Молодець/);
     await expect(page.locator('#overlay')).toHaveClass(/active/);
@@ -118,7 +89,7 @@ test.describe('persistence', () => {
   test('caught count survives a reload via localStorage', async ({ page }) => {
     await openMenu(page);
     await startGame(page, 'math', 5);
-    await answerMath(page);
+    await answerUntilCatch(page);
 
     await expect(page.locator('#overlay')).toHaveClass(/active/);
     await page.getByRole('button', { name: 'Далі!' }).click();

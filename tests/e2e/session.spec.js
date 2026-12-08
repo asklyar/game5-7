@@ -1,22 +1,22 @@
 // Session (E01, reshaped by U01): every play is a session of 8 questions of one subject,
 // progress dots, catch reveal, calm end card. Nothing here times out or fails.
+//
+// U02 catch cadence: a Pokémon is caught only after a random 3–5 correct first-try
+// answers, so answerCorrectly below no longer expects a catch on every answer — it
+// answers correctly and dismisses the catch card only when one appears (see catch-helper.js).
 const { test, expect } = require('@playwright/test');
 const { openMenu, activeRecord } = require('./profiles-helper');
+const { answerOnce, closeCatch, waitNextQuestion } = require('./catch-helper');
 
-// Taps the right answer on the current question (reads the answer from the page state).
+// Taps the right answer on the current question. If the cadence earns a catch, closes
+// the catch card; otherwise waits for the next question and returns.
 async function answerCorrectly(page) {
-  // Grade 2 Ukrainian questions may have 2-3 options (R10 exemption), so wait for any options.
-  await expect(page.locator('#enOptions .en-option').first()).toBeVisible();
-  const index = await page.evaluate(() => {
-    const answer = String(typeof question.answer !== 'undefined' ? question.answer : question.en);
-    const labels = [...document.querySelectorAll('#enOptions .en-option')].map((b) => b.textContent);
-    return labels.findIndex((t) => t === answer || t.endsWith(' ' + answer));
-  });
-  expect(index).toBeGreaterThanOrEqual(0);
-  await page.locator('#enOptions .en-option').nth(index).click();
-  await expect(page.locator('#overlay')).toHaveClass(/active/);
-  await page.locator('#overlay [data-action="close-modal"]').click();
-  await expect(page.locator('#overlay')).not.toHaveClass(/active/);
+  const caught = await answerOnce(page);
+  if (caught) {
+    await closeCatch(page);
+  } else {
+    await waitNextQuestion(page);
+  }
 }
 
 function watchErrors(page) {
