@@ -5,7 +5,7 @@
 // answers, so catchOneMath below answers correctly until the catch card appears —
 // see catch-helper.js.
 const { test, expect } = require('@playwright/test');
-const { openMenu } = require('./profiles-helper');
+const { openMenu, activeRecord } = require('./profiles-helper');
 const { answerUntilCatch, closeCatch } = require('./catch-helper');
 
 // Start a math session and answer correctly until a Pokémon is caught, then dismiss
@@ -41,14 +41,24 @@ test('menu strip icon opens the card with the whole evolution chain; close butto
   expect(size.w).toBeGreaterThanOrEqual(64);
   expect(size.h).toBeGreaterThanOrEqual(64);
 
-  const name = await icon.getAttribute('aria-label');
   const id = await icon.getAttribute('data-pokemon-id');
+  const record = await activeRecord(page);
+  // Expected card title: "{Ukrainian} · {English}" for the Pokémon's current form.
+  // Read both names from the catalogue and compose the same format the detail card
+  // uses, so the assertion pins the full "{ukr} · {en}" text, not just the Ukrainian
+  // name the strip icon exposes via aria-label.
+  const title = await page.evaluate(([pid, stageIndex]) => {
+    const p = PM.data.pokemon.find((x) => x.id === pid);
+    const s = p.stages[stageIndex];
+    const en = PM.data.nameEn(s.dex);
+    return en ? s.name + ' \u00b7 ' + en : s.name;
+  }, [id, record.collection[id]]);
   const stageCount = await page.evaluate((pid) => PM.data.pokemon.find((p) => p.id === pid).stages.length, id);
 
   await icon.click();
   await expect(page.locator('#pokeDetail')).toHaveClass(/active/);
   // The card shows the name with its English gloss ("Торкоал · Torkoal").
-  await expect(page.locator('#pdName')).toContainText(name);
+  await expect(page.locator('#pdName')).toHaveText(title);
   await expect(page.locator('#pokeDetail .evo-stage')).toHaveCount(stageCount);
   await expect(page.locator('#pokeDetail .evo-stage.current')).toHaveCount(1);
 
