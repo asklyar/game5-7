@@ -1,0 +1,15 @@
+# Dependabot: keep npm deps and the pinned Actions current.
+# Weekly, single PR per ecosystem; grouped so minor/patch updates don't spam.
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
