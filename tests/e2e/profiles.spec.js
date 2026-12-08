@@ -40,17 +40,15 @@ test('two kids of the same grade keep separate collections', async ({ page }) =>
   await expect(page.locator('#profiles')).toHaveClass(/active/);
   await page.locator('#profileAdd').click();
   await createKid(page, { name: 'Іван', grade: 0 });
-  await page.getByTestId('start-math-5').click();
-  // U01: the "caught" counter text is gone from the game screen; the bottom strip shows the collection.
-  await expect(page.locator('#caughtStripGame .strip-empty')).toBeVisible();
-  await page.getByRole('button', { name: '🏠 Меню' }).click();
+  // The menu strip shows the collection; a new kid starts with an empty one.
+  await expect(page.locator('#caughtStripMenu .strip-empty')).toBeVisible();
+  await expect(page.locator('#caughtStripMenu .strip-icon')).toHaveCount(0);
 
   // Back to the first kid: her catch is still there.
   await page.locator('#profileSwitch').click();
   await page.locator('.kid-card', { hasText: 'Аня' }).click();
   await expect(page.locator('#menu')).toHaveClass(/active/);
-  await page.getByTestId('start-math-5').click();
-  await expect(page.locator('#caughtStripGame .strip-icon')).toHaveCount(1);
+  await expect(page.locator('#caughtStripMenu .strip-icon')).toHaveCount(1);
 });
 
 test('names are shown as text, never as markup', async ({ page }) => {
@@ -76,8 +74,8 @@ test('existing per-grade saves become profiles and the old keys stay', async ({ 
 
   await page.locator('.kid-card', { hasText: 'Гравець 0 клас' }).click();
   await expect(page.locator('#menu')).toHaveClass(/active/);
-  await page.getByTestId('start-math-5').click();
-  await expect(page.locator('#caughtStripGame .strip-icon')).toHaveCount(1);  // U01: legacy save has 1 Pokémon (counter text removed)
+  // The legacy save has 1 Pokémon; the menu strip shows it (the game screen has none).
+  await expect(page.locator('#caughtStripMenu .strip-icon')).toHaveCount(1);
 
   const old = await page.evaluate(() => JSON.parse(localStorage.getItem('pokemath_profile_g0')));
   expect(old).toEqual(legacy0);

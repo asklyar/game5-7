@@ -1,12 +1,13 @@
 /* ============ CAUGHT STRIP (E11) ============
-   A row of the active kid's caught Pokémon under the title (menu) and the top bar
-   (game). model/orderIds are pure (Node-testable). render touches the DOM
+   A row of the active kid's caught Pokémon under the title (menu only; the
+   game screen shows no strip so nothing distracts from the question).
+   model/orderIds are pure (Node-testable). render touches the DOM
    only through createElement, textContent and attributes, never innerHTML.
    Each icon is a button: a tap opens the detail card (E12, data-action open-poke). */
 window.PM = window.PM || {};
 (function(P){
-  var CONTAINER_IDS = ["caughtStripMenu", "caughtStripGame"];
-  var COUNT_IDS = ["stripCountMenu", "stripCountGame"];
+  var CONTAINER_IDS = ["caughtStripMenu"];
+  var COUNT_IDS = ["stripCountMenu"];
 
   function has(obj, key){ return Object.prototype.hasOwnProperty.call(obj, key); }
 
