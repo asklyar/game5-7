@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/asklyar/game5-7/actions/workflows/test.yml/badge.svg)](https://github.com/asklyar/game5-7/actions/workflows/test.yml)
 [![No build step](https://img.shields.io/badge/build-none-brightgreen)](#run-it-locally)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 A free, no-account, browser-based learning game for young Ukrainian kids.
 Kids answer questions in **Math** ("Математика"), **Ukrainian language**
@@ -88,7 +89,9 @@ All keys use the `pokemath_` prefix and stay on the device.
 | `pokemath_settings` | settings object: `sound`, `voice`, `animations`, `theme` |
 | `pokemath_l5`, `pokemath_l7` | legacy saves, read once for migration and kept untouched |
 
-## Acknowledgements & disclaimer
+## License & disclaimer
+
+The code in this repository is released under the [MIT License](LICENSE).
 
 Fan-made, non-commercial educational project. Pokémon is © Nintendo /
 Game Freak / Creatures. Pokémon artwork is hot-linked, not copied.
