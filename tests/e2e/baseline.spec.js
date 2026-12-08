@@ -102,7 +102,8 @@ test.describe('persistence', () => {
     await page.reload();
     await expect(page.locator('#menu')).toHaveClass(/active/);
 
-    // The menu strip shows the saved collection; the game screen shows no strip at all.
-    await expect(page.locator('#caughtStripMenu .strip-icon')).toHaveCount(Object.keys(saved.collection).length);
+    // The menu strip shows the five most recent catches (the saved collection has one);
+    // the game screen shows no strip at all.
+    await expect(page.locator('#caughtStripMenu .strip-icon')).toHaveCount(Math.min(Object.keys(saved.collection).length, 5));
   });
 });

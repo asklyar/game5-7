@@ -1,4 +1,5 @@
 // Caught-Pokémon strip (E11): ordering model and catch-order persistence.
+// The strip shows only the five most recent catches (SHOW_MAX), no arrows.
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
@@ -54,9 +55,30 @@ test('strip: model returns the current stage of each caught Pokémon in order', 
   ]);
 });
 
+test('strip: model keeps only the five most recent catches (newest last)', () => {
+  const strip = loadStrip();
+  const big = {};
+  const order = [];
+  for (let i = 1; i <= 8; i++){ big[String(i)] = 0; order.push(String(i)); }
+  assert.deepStrictEqual(plain(strip.model(big, CATALOG.concat(extraCatalog()), order).map((m) => m.id)), ['4', '5', '6', '7', '8']);
+});
+
 test('strip: empty collection gives an empty list', () => {
   const strip = loadStrip();
   assert.deepStrictEqual(plain(strip.model({}, CATALOG, [])), []);
+});
+
+function extraCatalog(){
+  return ['5', '6', '7', '8'].map((id) => ({ id, emoji: '⭐', stages: [{ name: 'X' + id, dex: Number(id), emoji: '⭐' }] }));
+}
+
+test('strip: no arrow controls anywhere in the module or the page', () => {
+  const src = read('js', 'ui', 'strip.js');
+  assert.doesNotMatch(src, /scrollBy|scrollLeft|wireArrows|strip-arrow|strip-row/, 'arrow/scroll logic must be gone');
+  const html = read('index.html');
+  assert.doesNotMatch(html, /strip-arrow|strip-row|strip-wrap/, 'arrow markup must be gone');
+  const css = read('css', 'main.css');
+  assert.doesNotMatch(css, /strip-arrow|strip-row|strip-wrap|overflow-x:\s*auto/, 'arrow/scroll styles must be gone');
 });
 
 test('profiles: catch order is saved per kid, cleaned, and kept across reads', () => {
