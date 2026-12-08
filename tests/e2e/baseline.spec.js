@@ -100,9 +100,9 @@ test.describe('persistence', () => {
     expect(Object.keys(saved.collection).length).toBeGreaterThan(0);
 
     await page.reload();
-    await startGame(page, 'math', 5);
+    await expect(page.locator('#menu')).toHaveClass(/active/);
 
-    // U01: the "caught" counter text is gone; the bottom strip shows the collection instead.
-    await expect(page.locator('#caughtStripGame .strip-icon')).toHaveCount(Object.keys(saved.collection).length);
+    // The menu strip shows the saved collection; the game screen shows no strip at all.
+    await expect(page.locator('#caughtStripMenu .strip-icon')).toHaveCount(Object.keys(saved.collection).length);
   });
 });

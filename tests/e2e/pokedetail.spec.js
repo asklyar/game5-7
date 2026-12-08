@@ -1,4 +1,5 @@
-// E12: tapping a strip icon opens the Pokémon detail card (menu and game screens).
+// E12: tapping a strip icon opens the Pokémon detail card (menu screen; the game
+// screen shows no strip, so there is nothing to tap there).
 //
 // U02 catch cadence: a Pokémon is caught only after a random 3–5 correct first-try
 // answers, so catchOneMath below answers correctly until the catch card appears —
@@ -46,30 +47,13 @@ test('menu strip icon opens the card with the whole evolution chain; close butto
 
   await icon.click();
   await expect(page.locator('#pokeDetail')).toHaveClass(/active/);
-  await expect(page.locator('#pdName')).toHaveText(name);
+  // The card shows the name with its English gloss ("Торкоал · Torkoal").
+  await expect(page.locator('#pdName')).toContainText(name);
   await expect(page.locator('#pokeDetail .evo-stage')).toHaveCount(stageCount);
   await expect(page.locator('#pokeDetail .evo-stage.current')).toHaveCount(1);
 
   await page.locator('#pdClose').click();
   await expect(page.locator('#pokeDetail')).not.toHaveClass(/active/);
   await expect(page.locator('#menu')).toHaveClass(/active/);
-  expect(errors).toEqual([]);
-});
-
-test('game strip icon opens the card without changing the question; Escape closes it', async ({ page }) => {
-  const errors = trackErrors(page);
-  await openMenu(page, { name: 'Аня', grade: 0 });
-  await catchOneMath(page);
-  await goMenu(page);
-  await page.getByTestId('start-math-5').click();
-  await expect(page.locator('#game')).toBeVisible();
-
-  const questionBefore = await page.locator('#question').textContent();
-  await page.locator('#caughtStripGame .strip-icon').first().click();
-  await expect(page.locator('#pokeDetail')).toHaveClass(/active/);
-
-  await page.keyboard.press('Escape');
-  await expect(page.locator('#pokeDetail')).not.toHaveClass(/active/);
-  await expect(page.locator('#question')).toHaveText(questionBefore);
   expect(errors).toEqual([]);
 });

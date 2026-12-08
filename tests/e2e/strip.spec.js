@@ -1,4 +1,5 @@
-// E11: caught-Pokémon strip on menu and game. Per kid, catch order, no overlap.
+// E11: caught-Pokémon strip on the menu. The game screen shows no strip on purpose,
+// so nothing distracts the kid from the question. Per kid, catch order, no overlap.
 //
 // U02 catch cadence: a Pokémon is caught only after a random 3–5 correct first-try
 // answers, so catchOneMath below answers correctly until the catch card appears —
@@ -17,7 +18,7 @@ async function catchOneMath(page) {
 }
 
 async function stripNames(page) {
-  return page.locator('.caught-strip:visible .strip-icon').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')));
+  return page.locator('#caughtStripMenu .strip-icon').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')));
 }
 
 async function goMenu(page) {
@@ -31,7 +32,7 @@ test('strip is empty for a new kid, then grows by one icon per catch', async ({ 
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 
   await openMenu(page, { name: 'Аня', grade: 0 });
-  await expect(page.locator('.caught-strip:visible .strip-empty')).toBeVisible();
+  await expect(page.locator('#caughtStripMenu .strip-empty')).toBeVisible();
   expect(await stripNames(page)).toEqual([]);
 
   await catchOneMath(page);
@@ -39,9 +40,12 @@ test('strip is empty for a new kid, then grows by one icon per catch', async ({ 
   const first = await stripNames(page);
   expect(first.length).toBe(1);
 
+  // The game screen shows no caught strip at all: the child sees only the question
+  // and the answer buttons.
   await page.getByTestId('start-math-5').click();
-  await expect(page.locator('.caught-strip:visible .strip-icon')).toHaveCount(1);
-  await page.getByRole('button', { name: '🏠 Меню' }).click();
+  await expect(page.locator('#game')).toBeVisible();
+  await expect(page.locator('#game .caught-strip, #game .strip-count')).toHaveCount(0);
+  await goMenu(page);
   expect(errors, errors.join('\n')).toEqual([]);
 });
 
@@ -50,21 +54,11 @@ test('a new catch appends one icon at the end, without reload', async ({ page })
   await catchOneMath(page);
   await goMenu(page);
   const before = await stripNames(page);
-  const url = page.url();
-  await page.getByTestId('start-math-5').click();
-  await expect(page.locator('#game')).toBeVisible();
-  // Catch until a different Pokémon appears (the catch pool is random).
-  for (let i = 0; i < 40; i++) {
-    const current = await stripNames(page);
-    if (current.length > before.length) break;
-    await page.locator('#question').waitFor();
-    const correct = solve((await page.locator('#question').textContent()).trim());
-    await page.locator('#enOptions .en-option').filter({ hasText: new RegExp('^' + correct + '$') }).click();
-    await expect(page.locator('#overlay')).toHaveClass(/active/);
-    await page.getByRole('button', { name: 'Далі!' }).click();
-  }
+
+  // A second session catches one more; the menu strip is rebuilt on the spot.
+  await catchOneMath(page);
+  await goMenu(page);
   const after = await stripNames(page);
-  expect(page.url()).toBe(url);
   expect(after.length).toBe(before.length + 1);
   expect(after.slice(0, before.length)).toEqual(before);
 });
@@ -78,7 +72,7 @@ test('strip is per kid: switching kids shows the other kid\'s collection', async
   await page.getByTestId('profile-switch').click();
   await page.getByRole('button', { name: '+ Новий гравець' }).click();
   await createKid(page, { name: 'Богдан', grade: 2 });
-  await expect(page.locator('.caught-strip:visible .strip-empty')).toBeVisible();
+  await expect(page.locator('#caughtStripMenu .strip-empty')).toBeVisible();
   expect(await stripNames(page)).toEqual([]);
 });
 
@@ -92,21 +86,19 @@ test('strip survives a reload', async ({ page }) => {
   expect(await stripNames(page)).toEqual(before);
 });
 
-test('strip never overlaps the question, answers or buttons (360x640)', async ({ page }) => {
+test('menu strip never overlaps the controls (360x640)', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 640 });
   await openMenu(page, { name: 'Аня', grade: 0 });
   await catchOneMath(page);
   await goMenu(page);
-  await page.getByTestId('start-math-5').click();
-  await expect(page.locator('#game')).toBeVisible();
 
-  const strip = await page.locator('.caught-strip:visible').boundingBox();
+  const strip = await page.locator('#caughtStripMenu').boundingBox();
   expect(strip).not.toBeNull();
-  const targets = ['#question', '#enOptions', '#gameTopbar', '#hintBtn'];  // U01: no theme button on the game screen
-  // Check at the top and at the bottom of the scrolled page, where the answer buttons sit.
+  const targets = ['#profileSwitch', '#playLast', '#subjectGrid', '#dailyBadge'];
+  // Check at the top and at the bottom of the scrolled page, where the tiles sit.
   for (const where of ['top', 'bottom']) {
     if (where === 'bottom') await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-    const now = await page.locator('.caught-strip:visible').boundingBox();
+    const now = await page.locator('#caughtStripMenu').boundingBox();
     for (const sel of targets) {
       const box = await page.locator(sel).first().boundingBox();
       if (!box || box.width === 0 || box.height === 0) continue;
