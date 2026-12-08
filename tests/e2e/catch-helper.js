@@ -39,13 +39,24 @@ async function isCatchOpen(page) {
 
 // Wait until the next question replaces the current one. A correct answer without a
 // catch pauses 900ms (js/ui/session.js `afterNoCatch`) before the next question, and
-// the feedback line is cleared when it loads.
+// the feedback line is cleared when it loads. On the LAST question the session ends
+// instead: `finish()` shows the #sessionEnd card and never clears the feedback, so
+// the wait also resolves when the end card is on screen (there is no next question
+// to appear then, and the option buttons are hidden along with the game screen).
 async function waitNextQuestion(page) {
   await page.waitForFunction(() => {
     const fb = document.getElementById('feedback');
+    const end = document.getElementById('sessionEnd');
+    if (end && end.classList.contains('active')) return true;
     return fb && fb.textContent === '';
   }, null, { timeout: 5000 });
-  await expect(page.locator('#enOptions .en-option').first()).toBeVisible();
+  const ended = await page.evaluate(() => {
+    const end = document.getElementById('sessionEnd');
+    return !!(end && end.classList.contains('active'));
+  });
+  if (!ended) {
+    await expect(page.locator('#enOptions .en-option').first()).toBeVisible();
+  }
 }
 
 // Close the catch card ("Далі!") and wait for it to close.
