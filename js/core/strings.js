@@ -107,6 +107,10 @@ window.PM = window.PM || {};
       "settings.aria": "Налаштування",
       "settings.gameAria": "Налаштування",
 
+      // E06 voice prompts
+      "game.speakAria": "Прослушати запитання",
+      "settings.voiceUnavailable": "Голос недоступний на цьому пристрої",
+
       // E04 profiles
       "profiles.title": "Хто грає?",
       "profiles.add": "+ Новий гравець",

@@ -390,7 +390,10 @@ body.night .week-line { color: var(--muted); }
   .en-option { min-height: 100px; }
   .en-option.long { font-size: 22px; }
 }
-.hint-row { text-align: center; margin-top: 12px; }
+.hint-row { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 12px; }
+/* E06: the read-aloud button. A round icon button, same family as the hint button. */
+.speak-btn { font-size: 24px; width: 48px; height: 48px; }
+.speak-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
 .hint-text {
   font-family: var(--font-body); font-size: var(--fs-caption); font-weight: bold; text-align: center;
   background: var(--hint-bg); color: var(--ink); border: var(--bw) dashed var(--outline);

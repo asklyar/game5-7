@@ -5,12 +5,18 @@ function rnd(a,b){ return PM.rndInt(a, b); }
 
 var missedThisQuestion = false;  // a wrong try on the current question (no catch then)
 
+// E06: what the speak button reads aloud on the current question.
+// prompt.speak (when a skill provides one, e.g. the English word) wins over prompt.text.
+var speakText = null;
+var speakKey = null;
+
 function newQuestion(){
   missedThisQuestion = false;
   document.getElementById("feedback").textContent = "";
   document.getElementById("feedback").className = "feedback";
   renderPromptEmoji(null);
   renderHint(null);
+  renderSpeakButton();
   document.getElementById("englishArea").style.display = "block";
 
   // In a daily session (E01) the subject comes from the session plan.
@@ -42,6 +48,7 @@ function newEnglishQuestion(){
   if (!seenInSession && PM.noRepeat.check(question, 'en')) {
     PM.sessionUI.markSeen("en", item.key);
     setQuestionText(item.prompt.text);
+    setSpeakPrompt(item);
     renderHint(null, "en");
     var box = document.getElementById("enOptions");
     box.innerHTML = "";
@@ -54,6 +61,7 @@ function newEnglishQuestion(){
       })(options[o], btn);
       box.appendChild(btn);
     }
+    renderSpeakButton();
     PM.noRepeat.record(question, 'en');
   } else {
     newEnglishQuestion();
@@ -68,6 +76,37 @@ function setQuestionText(text){
   var el = document.getElementById("question");
   el.textContent = text;
   el.classList.toggle("long", String(text).length > 16);
+}
+
+/* ============ VOICE (E06) ============
+   The speak button sits next to the hint. It shows only when the "voice" setting
+   is on AND the device can actually speak Ukrainian; a tap reads the question
+   aloud (a pre-recorded file wins over TTS, see js/features/voice.js). */
+function setSpeakPrompt(item){
+  var p = item && item.prompt;
+  var text = (p && p.speak) ? p.speak : (p ? p.text : "");
+  speakText = text ? String(text) : null;
+  speakKey = (item && item.key) ? String(item.key) : null;
+}
+
+function renderSpeakButton(){
+  var btn = document.getElementById("speakBtn");
+  if (!btn) return;
+  var on = false;
+  try {
+    on = !!(PM.voice && PM.voice.enabled() && PM.voice.available() && speakText);
+  } catch (e) { on = false; }
+  btn.setAttribute("aria-label", PM.t("game.speakAria"));
+  if (speakKey) btn.setAttribute("data-speak-key", speakKey);
+  else btn.removeAttribute("data-speak-key");
+  btn.style.display = on ? "inline-flex" : "none";
+}
+
+// Tap on the speak button: pre-recorded audio first, TTS fallback (js/features/voice.js).
+function speakQuestion(){
+  if (!PM.voice || !PM.voice.enabled()) return;
+  if (!speakText) return;
+  PM.voice.speak(speakKey, speakText);
 }
 
 function checkEnglish(opt, btn){
@@ -246,6 +285,8 @@ function newChoiceFromIds(ids, subject, tries){
     btn.onclick = function(){ checkChoice(o.label, btn); };
     box.appendChild(btn);
   });
+  setSpeakPrompt(item);
+  renderSpeakButton();
 }
 
 // Big picture above the question (pre-readers can answer from the picture).
