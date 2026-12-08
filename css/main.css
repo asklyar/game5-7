@@ -275,6 +275,30 @@ h2 { font-size: 30px; }
 body.night .week-title, body.night .week-line { color: var(--ink); }
 body.night .week-line { color: var(--muted); }
 
+/* ---------- Daily badge (E02): medal plate on the menu ---------- */
+.daily-badge {
+  text-align: center; margin: 18px auto 0; width: 100%; max-width: 440px; padding: 12px;
+  background: var(--card); border: var(--bw) solid var(--outline); border-radius: var(--radius); box-shadow: var(--shadow);
+}
+/* Not earned yet: a faded medal on a dashed ring, the same locked language as the catalog. */
+.badge-medal {
+  width: 88px; height: 88px; margin: 0 auto; border-radius: 50%;
+  border: 3px dashed var(--outline); background: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 48px; line-height: 1; filter: grayscale(1); opacity: 0.55;
+}
+/* Earned today: gold medal on a solid ring with the gentle bulb glow (stops with animations off). */
+.daily-badge.earned .badge-medal {
+  border-style: solid; background: var(--candy-yellow);
+  filter: none; opacity: 1; box-shadow: 0 3px 0 var(--ink);
+  animation: bulb 1.2s ease-in-out infinite;
+}
+.badge-line { font-size: var(--fs-caption); margin: 8px 0 0; color: var(--muted); }
+/* Calm celebration: the glow stops when the device asks for reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  .daily-badge .badge-medal { animation: none; }
+}
+
 /* ---------- Game screen ---------- */
 #game.active { display: flex; flex-direction: column; gap: 14px; }
 .topbar { display: grid; grid-template-columns: 56px minmax(0, 1fr) 56px; align-items: center; gap: 12px; position: relative; }
