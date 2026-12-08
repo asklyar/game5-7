@@ -209,7 +209,7 @@ h2 { font-size: 30px; }
   display: inline-flex; align-items: center; justify-content: center;
 }
 .who-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-.collection-row { display: flex; align-items: center; gap: 12px; margin: 14px 0; }
+.collection-row { display: flex; flex-direction: column; align-items: center; gap: 0; margin: 14px 0; }
 .play-btn { display: block; width: 100%; margin: 0 0 20px; animation: play-glow 1.3s ease-in-out infinite; }
 /* Glow ring only (no movement), so the button stays a stable tap target. */
 @keyframes play-glow { 0%, 100% { box-shadow: var(--shadow-lg), 0 0 0 0 rgba(255,253,244,0.95); } 50% { box-shadow: var(--shadow-lg), 0 0 0 12px rgba(255,253,244,0); } }
@@ -399,29 +399,19 @@ body.night .week-line { color: var(--muted); }
 }
 
 /* ---------- Caught strip (E11): sticker cards ---------- */
-/* F-strip: 3 rows, scrolls sideways; icons are 2x the E11 size. */
+/* At most five icons (the most recent catches), one centered row, no arrows. */
 .caught-strip {
-  display: grid; grid-template-rows: repeat(3, auto); grid-auto-flow: column; grid-auto-columns: max-content;
-  align-items: center; gap: 10px;
-  flex: 1 1 auto; min-width: 0; padding: 6px 4px 10px;
-  overflow-x: auto; overflow-y: hidden;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px;
+  min-width: 0; padding: 6px 4px 10px;
   background: transparent; border: 0; box-shadow: none;
 }
-.strip-row { display: flex; align-items: center; gap: 6px; min-width: 0; width: 100%; }
-.strip-arrow {
-  flex: 0 0 auto; width: 64px; height: 96px; padding: 0; font-family: var(--font-display); font-size: 48px; line-height: 1; font-weight: 700;
-  color: var(--ink); background: var(--card); border: var(--bw) solid var(--outline); border-radius: 20px; box-shadow: var(--shadow-sm); cursor: pointer;
-}
-.strip-arrow:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
-.strip-arrow:disabled { opacity: 0.35; cursor: default; }
-.strip-wrap { flex: 1 1 auto; min-width: 0; max-width: 100%; }
 .strip-count {
   margin: 6px auto 4px; text-align: center; font-family: var(--font-display); font-size: var(--fs-caption); font-weight: 700; color: var(--ink);
   width: fit-content; max-width: 100%; background: var(--card); border: 3px solid var(--outline); border-radius: 999px; padding: 2px 16px; box-shadow: 0 3px 0 var(--ink);
 }
 .strip-count:empty { display: none; }
 .caught-strip .strip-empty {
-  margin: 0; font-size: var(--fs-caption); line-height: 1.3; color: var(--ink); padding: 8px 12px; grid-row: 1 / span 3; width: 240px; white-space: normal;
+  margin: 0; font-size: var(--fs-caption); line-height: 1.3; color: var(--ink); padding: 8px 12px; width: 240px; white-space: normal;
   background: var(--card); border: 3px dashed var(--outline); border-radius: var(--radius-sm);
 }
 .strip-icon {

@@ -1,13 +1,16 @@
 /* ============ CAUGHT STRIP (E11) ============
    A row of the active kid's caught Pokémon under the title (menu only; the
    game screen shows no strip so nothing distracts from the question).
-   model/orderIds are pure (Node-testable). render touches the DOM
+   Shows the five most recent catches (newest last); older catches stay in the
+   Pokédex. model/orderIds are pure (Node-testable). render touches the DOM
    only through createElement, textContent and attributes, never innerHTML.
    Each icon is a button: a tap opens the detail card (E12, data-action open-poke). */
 window.PM = window.PM || {};
 (function(P){
   var CONTAINER_IDS = ["caughtStripMenu"];
   var COUNT_IDS = ["stripCountMenu"];
+  // The strip shows only the most recent catches; the rest live in the Pokédex.
+  var SHOW_MAX = 5;
 
   function has(obj, key){ return Object.prototype.hasOwnProperty.call(obj, key); }
 
@@ -47,11 +50,12 @@ window.PM = window.PM || {};
     return out;
   }
 
-  // Icon data: current stage of each caught Pokémon, in catch order.
+  // Icon data: current stage of the five most recent catches, oldest first.
+  // Older catches stay in the Pokédex; the strip is a short recency window.
   function model(collection, catalog, order){
     var byId = {};
     (catalog || []).forEach(function(p){ byId[p.id] = p; });
-    return orderIds(collection, catalog, order).map(function(id){
+    return orderIds(collection, catalog, order).slice(-SHOW_MAX).map(function(id){
       var p = byId[id];
       var st = p.stages[collection[id]];
       return { id: id, name: st.name, dex: st.dex, emoji: st.emoji || p.emoji || "⭐" };
@@ -95,41 +99,8 @@ window.PM = window.PM || {};
     return wrap;
   }
 
-  // Left / right arrows around each strip: a tap scrolls the row by most of its width.
-  function wireArrows(el){
-    if (el.parentNode && el.parentNode.classList.contains("strip-row")) return;
-    var row = document.createElement("div");
-    row.className = "strip-row";
-    function arrow(dir, key, glyph){
-      var b = document.createElement("button");
-      b.type = "button";
-      b.className = "strip-arrow strip-arrow-" + dir;
-      b.setAttribute("data-testid", "strip-" + dir);
-      b.setAttribute("aria-label", P.t(key));
-      b.textContent = glyph;
-      b.addEventListener("click", function(){
-        var step = Math.max(120, Math.round(el.clientWidth * 0.8)) * (dir === "prev" ? -1 : 1);
-        var calm = document.body.classList.contains("no-anim");
-        if (el.scrollBy) el.scrollBy({ left: step, behavior: calm ? "auto" : "smooth" });
-        else el.scrollLeft += step;
-      });
-      return b;
-    }
-    var prev = arrow("prev", "strip.prev", "\u2039");
-    var next = arrow("next", "strip.next", "\u203a");
-    el.parentNode.insertBefore(row, el);
-    row.appendChild(prev);
-    row.appendChild(el);
-    row.appendChild(next);
-    function update(){
-      prev.disabled = el.scrollLeft <= 1;
-      next.disabled = el.scrollLeft + el.clientWidth >= el.scrollWidth - 1;
-    }
-    el.addEventListener("scroll", update);
-    el._stripUpdate = update;
-  }
-
-  // Renders items into the strip on the menu and on the game screen.
+  // Renders items into the strip on the menu. One row, no arrows: at most
+  // SHOW_MAX icons, so the row always fits without scrolling.
   // opts.newId marks the icon that was just caught (pop-in animation).
   function render(items, opts){
     var newId = opts && opts.newId;
@@ -145,7 +116,6 @@ window.PM = window.PM || {};
     CONTAINER_IDS.forEach(function(cid){
       var el = document.getElementById(cid);
       if (!el) return;
-      wireArrows(el);
       el.setAttribute("aria-label", P.t("strip.label"));
       el.innerHTML = "";
       if (!items || items.length === 0){
@@ -158,7 +128,6 @@ window.PM = window.PM || {};
           el.appendChild(makeIcon(item, item.id === newId));
         });
       }
-      if (el._stripUpdate) el._stripUpdate();
     });
   }
 

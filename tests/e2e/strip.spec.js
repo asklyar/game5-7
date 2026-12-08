@@ -1,5 +1,6 @@
-// E11: caught-Pokémon strip on the menu. The game screen shows no strip on purpose,
-// so nothing distracts the kid from the question. Per kid, catch order, no overlap.
+// E11: caught-Pokémon strip on the menu — the five most recent catches, one row,
+// no arrows. The game screen shows no strip on purpose, so nothing distracts the
+// kid from the question. Per kid, no overlap.
 //
 // U02 catch cadence: a Pokémon is caught only after a random 3–5 correct first-try
 // answers, so catchOneMath below answers correctly until the catch card appears —
@@ -49,7 +50,7 @@ test('strip is empty for a new kid, then grows by one icon per catch', async ({ 
   expect(errors, errors.join('\n')).toEqual([]);
 });
 
-test('a new catch appends one icon at the end, without reload', async ({ page }) => {
+test('a new catch adds one icon at the end, without reload', async ({ page }) => {
   await openMenu(page, { name: 'Аня', grade: 0 });
   await catchOneMath(page);
   await goMenu(page);
@@ -61,6 +62,32 @@ test('a new catch appends one icon at the end, without reload', async ({ page })
   const after = await stripNames(page);
   expect(after.length).toBe(before.length + 1);
   expect(after.slice(0, before.length)).toEqual(before);
+});
+
+test('the strip never shows more than five icons, whatever the collection size', async ({ page }) => {
+  await openMenu(page, { name: 'Аня', grade: 0 });
+  // Seed a collection larger than the strip window directly in the active profile.
+  await page.evaluate(() => {
+    const idx = JSON.parse(localStorage.getItem('pokemath_profiles'));
+    const id = idx.active;
+    const rec = JSON.parse(localStorage.getItem('pokemath_p_' + id));
+    for (let i = 1; i <= 8; i++) rec.collection[String(i)] = 0;
+    rec.order = ['1', '2', '3', '4', '5', '6', '7', '8'];
+    localStorage.setItem('pokemath_p_' + id, JSON.stringify(rec));
+  });
+  await page.reload();
+  await expect(page.locator('#menu')).toHaveClass(/active/);
+
+  const names = await stripNames(page);
+  expect(names.length).toBe(5);
+  // Newest last: the five most recent catches in the saved order.
+  const ids = await page.locator('#caughtStripMenu .strip-icon').evaluateAll((els) => els.map((e) => e.getAttribute('data-pokemon-id')));
+  expect(ids).toEqual(['4', '5', '6', '7', '8']);
+
+  // No arrows and no sideways scroll: the row simply shows the five most recent.
+  await expect(page.locator('#caughtStripMenu .strip-arrow, #caughtStripMenu .strip-row')).toHaveCount(0);
+  const overflow = await page.locator('#caughtStripMenu').evaluate((el) => el.scrollWidth - el.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
 });
 
 test('strip is per kid: switching kids shows the other kid\'s collection', async ({ page }) => {
