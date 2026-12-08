@@ -137,11 +137,7 @@ function updateStats(){
     "close-modal-catalog": function(){ closeModalOpenCatalog(); },
     "show-hint": function(){ showHint(); },
     "open-poke": function(el){ PM.pokeDetail.open(el.getAttribute("data-arg"), collection, POKEMON); },
-    "close-poke": function(){ PM.pokeDetail.close(); },
-    "toggle-chain": function(el){
-      var card = el.parentElement;
-      if (card) card.classList.toggle("expanded");
-    }
+    "close-poke": function(){ PM.pokeDetail.close(); }
   };
 
   document.addEventListener("click", function(e){

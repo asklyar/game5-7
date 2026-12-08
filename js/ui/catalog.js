@@ -34,6 +34,12 @@ function buildCatalog(){
       }
     }
 
+    // Tapping a caught Pokémon opens the same detail card as on the main screen (E12).
+    if (cur !== -1){
+      card.setAttribute("data-action", "open-poke");
+      card.setAttribute("data-arg", pp.id);
+    }
+
     var imgHtml = (cur === -1)
       ? '<div class="poke-emoji">❔</div>'
       : '<img src="' + imgUrl(pp.stages[cur].dex) + '" alt="' + nameLine + '" ' +
@@ -43,42 +49,12 @@ function buildCatalog(){
 
     var abilityText = (cur === -1) ? "" : "⚡ " + (pp.stages[cur].ability || "");
 
-    // full evolution chain, each stage marked done/locked
-    var chainHtml = "";
-    for (var s = 0; s < pp.stages.length; s++){
-      var stage = pp.stages[s];
-      var cls = "evo-stage";
-      if (cur === -1){
-        cls += " locked";
-      } else if (s <= cur){
-        cls += " done";
-      } else {
-        cls += " locked";
-      }
-      var stageImg =
-        '<img src="' + imgUrl(stage.dex) + '" alt="' + stage.name + '" ' +
-        'onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\';" ' +
-        'style="display:block;width:72px;height:72px;object-fit:contain;image-rendering:pixelated;">' +
-        '<div class="es-emoji" style="display:none">' + stage.emoji + '</div>';
-      chainHtml +=
-        '<div class="' + cls + '">' +
-          stageImg +
-          '<div class="es-info">' +
-            '<div class="es-name">' + PM.data.nameWithEn(stage) + '</div>' +
-            '<div class="es-stars">' + starsStr(starsFor(s)) + '</div>' +
-            '<div class="es-ability">⚡ ' + (stage.ability || "") + '</div>' +
-          '</div>' +
-        '</div>';
-    }
-
     card.innerHTML =
       imgHtml +
       '<div class="pname">' + nameLine + '</div>' +
       '<div class="pstars">' + starsStr(caughtStarsVal) + '</div>' +
       '<div class="ability">' + abilityText + '</div>' +
-      '<div class="pevo">' + evoLine + '</div>' +
-      '<div class="chain-toggle" data-action="toggle-chain">' + PM.t("catalog.chainToggle") + '</div>' +
-      '<div class="evo-expand">' + chainHtml + '</div>';
+      '<div class="pevo">' + evoLine + '</div>';
     grid.appendChild(card);
   }
   document.getElementById("catalogStats").textContent =
