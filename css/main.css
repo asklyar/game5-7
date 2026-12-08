@@ -190,11 +190,13 @@ h2 { font-size: 30px; }
 }
 
 /* ---------- Menu ---------- */
-.menu-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.head-actions { display: flex; gap: 10px; }
+/* Top row: player switch, collection button and icon actions — one single line. */
+.menu-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: nowrap; }
+.head-actions { display: flex; gap: 10px; flex: 0 0 auto; }
+.head-catalog { flex: 0 1 auto; white-space: nowrap; }
 .who {
   font-family: var(--font-display); font-size: var(--fs-btn); font-weight: 700; color: var(--ink);
-  display: inline-flex; align-items: center; gap: 10px; min-height: 60px; max-width: 70%;
+  display: inline-flex; align-items: center; gap: 10px; min-height: 60px; min-width: 0;
   padding: 4px 20px 4px 8px; background: var(--card); border: var(--bw) solid var(--outline); border-radius: 999px;
   box-shadow: var(--shadow-sm); cursor: pointer; transform: rotate(-1deg);
 }
@@ -204,7 +206,7 @@ h2 { font-size: 30px; }
   background: var(--candy-yellow); border: 3px solid var(--outline);
   display: inline-flex; align-items: center; justify-content: center;
 }
-.who-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.who-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .collection-row { display: flex; align-items: center; gap: 12px; margin: 14px 0; }
 .play-btn { display: block; width: 100%; margin: 0 0 20px; animation: play-glow 1.3s ease-in-out infinite; }
 /* Glow ring only (no movement), so the button stays a stable tap target. */
