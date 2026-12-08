@@ -16,6 +16,22 @@
     return P.session.normalizeSize(P.settings ? P.settings.get("sessionSize") : undefined);
   }
 
+  // Daily badge (E02): the medal plate on the menu. Today's key in the stored days
+  // list earns the glow; the count line keeps the history. Built with textContent
+  // only, like the weekly row.
+  function renderBadge(){
+    var box = $("dailyBadge");
+    if (!box) return;
+    var kid = P.profiles ? P.profiles.active() : null;
+    box.hidden = !kid;
+    if (!kid) return;
+    var today = P.session.dayKey(P.now());
+    var view = P.session.badgeView(kid.stats, today);
+    box.classList.toggle("earned", view.earned);
+    box.setAttribute("aria-label", P.t("badge.aria"));
+    $("badgeLine").textContent = P.t(view.earned ? "badge.earned" : "badge.none", { n: view.count });
+  }
+
   // Weekly streak row (E03): 7 dots for this Monday-start week and a gentle line.
   // Built with createElement and textContent only.
   function renderWeek(){
@@ -42,6 +58,7 @@
   // Menu (U01): subject tiles and the play button follow the active profile.
   // Grade 0..3 -> LEVEL 5..8; data-arg / data-testid carry the level.
   function refreshMenu(){
+    renderBadge();
     renderWeek();
     var kid = P.profiles ? P.profiles.active() : null;
     var level = P.session.levelForGrade(kid ? kid.grade : 0);

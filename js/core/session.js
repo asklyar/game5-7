@@ -3,9 +3,10 @@
    A session is a fixed number of questions (6, 8 or 10; default 8) spread evenly
    over the four subjects. A question key is asked at most once per session.
    Stats live in the active kid's profile record (`stats`):
-     { sessions, lastDate (local YYYY-MM-DD), asked:{subject:n}, correct:{subject:n} }
-   `correct` counts answers right on the first try. Nothing resets to zero and a
-   missed day shows nothing (streaks are E03). */
+     { sessions, lastDate (local YYYY-MM-DD), asked:{subject:n}, correct:{subject:n}, days:[keys] }
+   `correct` counts answers right on the first try. `days` is the list of local day
+   keys the badge (E02) and the weekly streak (E03) read. Nothing resets to zero and
+   a missed day shows nothing. */
 window.PM = window.PM || {};
 (function(P){
   var SIZES = [6, 8, 10];
@@ -176,6 +177,17 @@ window.PM = window.PM || {};
     return out;
   }
 
+  // E02 daily badge: the days list from the stored stats, validated on read (the
+  // same rules as the weekly streak: unique, sorted, capped, junk dropped), plus
+  // whether today is already earned and how many days are on record. Pure, no DOM.
+  function badgeView(stats, today){
+    var days = P.streak ? P.streak.cleanDays(stats ? stats.days : null) : [];
+    return {
+      earned: typeof today === "string" && days.indexOf(today) >= 0,
+      count: days.length
+    };
+  }
+
   // New stats object after one finished session. `date` is a local YYYY-MM-DD.
   function applyStats(stats, state, date){
     var s = (stats && typeof stats === "object" && !Array.isArray(stats)) ? stats : {};
@@ -223,6 +235,7 @@ window.PM = window.PM || {};
     noteCatch: noteCatch,
     summary: summary,
     applyStats: applyStats,
+    badgeView: badgeView,
     dayKey: dayKey
   };
 })(window.PM);

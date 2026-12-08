@@ -170,6 +170,11 @@ window.PM = window.PM || {};
       "streak.d5": "Сб",
       "streak.d6": "Нд",
 
+      // E02 daily badge (gentle: the count never drops, no guilt or urgency copy)
+      "badge.aria": "Значок дня",
+      "badge.earned": "Сьогодні вже є значок! Молодець! Днів зіграно: {n}",
+      "badge.none": "Пограй сьогодні — і значок з'явиться! Днів зіграно: {n}",
+
       // U01 redesign
       "u01.tile.math": "Математика",
       "u01.tile.ukr": "Українська мова",
