@@ -9,6 +9,8 @@
 
 ## Conventions
 
+- Always use `curl` for web searching/scraping (the `web_search` and
+  `web_fetch` tools are disabled — their API returns 402).
 - Run `npm test` (unit + e2e) and make it green before pushing or merging.
 - Keep `README.md` a short public page: no "Run it locally", "Project layout",
   "Tests" or "Saves" sections.
