@@ -38,12 +38,21 @@ function newMathQuestion(){
 }
 
 /* ============ ENGLISH QUESTION ============ */
+// Grade 2 English mixes word questions and sentence-translation questions.
+// The sentence skill is used on every other question so both get equal practice.
+function englishSkillIds(){
+  var grade = gradeForLevel(LEVEL);
+  var ids = ['eng.vocab.g' + grade];
+  if (grade === 2 && PM.skills.get && PM.skills.get('eng.sent.g2')) ids.push('eng.sent.g2');
+  return ids;
+}
+
 function newEnglishQuestion(){
-  var skillId = 'eng.vocab.g' + gradeForLevel(LEVEL);
-  var item = PM.skills.next(skillId, { tier: 0 });
+  var ids = englishSkillIds();
+  var item = PM.skills.next(ids, { tier: 0 });
   var options = item.options.map(function(o){ return o.label; });
 
-  question = { uk: item.prompt.text, en: item.answer, options: options };
+  question = { key: item.key, uk: item.prompt.text, en: item.answer, options: options };
   var seenInSession = PM.sessionUI.isSeen("en", item.key);
   if (!seenInSession && PM.noRepeat.check(question, 'en')) {
     PM.sessionUI.markSeen("en", item.key);
