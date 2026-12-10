@@ -12,4 +12,5 @@ test-results/
 
 # Claude/agent local state and Playwright output
 .claude/
+.pi/
 playwright-report/
