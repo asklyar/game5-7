@@ -56,7 +56,6 @@
         input: 'choice',
         answer: it.a,
         options: options,
-        hint: { key: 'hint.' + id }
       };
     };
   }

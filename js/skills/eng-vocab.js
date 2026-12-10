@@ -102,13 +102,11 @@ window.PM = window.PM || {};
       key: target.en,
       prompt: {
         text: formatWord(target.uk),
-        emoji: target.emoji || null,
-        speak: target.en
+        emoji: target.emoji || null
       },
       input: 'choice',
       answer: formatWord(target.en),
       options: options,
-      hint: { text: null }
     };
   }
 

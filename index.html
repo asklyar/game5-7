@@ -110,13 +110,6 @@
     <div class="question-box">
       <div class="question-emoji" id="questionEmoji" aria-hidden="true" style="display:none;"></div>
       <div class="question" id="question"></div>
-      <!-- Small hint under the task (tap to read); hidden when the "hints" setting is off -->
-      <div class="hint-row">
-        <button class="btn small hint-btn" id="hintBtn" data-action="show-hint" data-i18n="hint.button" style="display:none;"></button>
-        <!-- E06: read the question aloud; hidden unless the "voice" setting is on and the device has a Ukrainian voice -->
-        <button class="icon-btn speak-btn" id="speakBtn" type="button" data-action="speak-question" data-i18n-aria="game.speakAria" style="display:none;">&#128266;</button>
-      </div>
-      <div class="hint-text" id="hintText" style="display:none;"></div>
       <div class="feedback" id="feedback" aria-live="polite"></div>
     </div>
 
@@ -211,7 +204,6 @@
 <script src="js/skills/ukr.js"></script>
 <script src="js/features/no-repeat.js"></script>
 <script src="js/features/sound.js"></script>
-<script src="js/features/voice.js"></script>
 <script src="js/ui/strip.js"></script>
 <script src="js/ui/pokedetail.js"></script>
 <script src="js/game.js"></script>

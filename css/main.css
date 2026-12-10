@@ -58,7 +58,6 @@
   --ok-ink: #0B5A2A;
   --wrong-bg: #FFD08A;
   --wrong-ink: #7A4A00;
-  --hint-bg: #FFF1B8;
   --shadow: 0 6px 0 var(--ink);
   --shadow-lg: 0 10px 0 var(--ink);
   --shadow-sm: 0 4px 0 var(--ink);
@@ -390,17 +389,6 @@ body.night .week-line { color: var(--muted); }
   .en-option { min-height: 100px; }
   .en-option.long { font-size: 22px; }
 }
-.hint-row { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 12px; }
-/* E06: the read-aloud button. A round icon button, same family as the hint button. */
-.speak-btn { font-size: 24px; width: 48px; height: 48px; }
-.speak-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
-.hint-text {
-  font-family: var(--font-body); font-size: var(--fs-caption); font-weight: bold; text-align: center;
-  background: var(--hint-bg); color: var(--ink); border: var(--bw) dashed var(--outline);
-  border-radius: var(--radius-sm); padding: 10px 14px; max-width: 520px; margin: 12px auto 0;
-  animation: judge-pop 0.4s var(--ease-pop) both;
-}
-
 /* ---------- Caught strip (E11): sticker cards ---------- */
 /* At most five icons (the most recent catches), one centered row, no arrows. */
 .caught-strip {
