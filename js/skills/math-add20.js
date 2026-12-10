@@ -59,11 +59,10 @@ window.PM = window.PM || {};
     var numbers = shuffle([answer].concat(distractors(answer, rInt)), rInt);
     return {
       key: '',
-      prompt: { text: text, emoji: null, speak: null },
+      prompt: { text: text, emoji: null,  },
       input: 'choice',
       answer: String(answer),
       options: numbers.map(function (n) { return { label: String(n), emoji: null }; }),
-      hint: null
     };
   }
 

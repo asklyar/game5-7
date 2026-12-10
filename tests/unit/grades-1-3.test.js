@@ -29,7 +29,7 @@ test('grades: skill registry accepts grades 0..3 and rejects 4', () => {
   const P = run(sb, ['js/skills/registry.js']);
   const base = { subject: 'math', titleKey: 'x', tiers: 1,
     generate: () => ({ key: 'k', prompt: { text: 'q', emoji: null }, input: 'choice', answer: 'a',
-      options: [{ label: 'a', emoji: null }, { label: 'b', emoji: null }], hint: null }) };
+      options: [{ label: 'a', emoji: null }, { label: 'b', emoji: null }] }) };
   for (const g of [0, 1, 2, 3]) P.skills.register(Object.assign({ id: 'g' + g, grade: g }, base));
   assert.throws(() => P.skills.register(Object.assign({ id: 'g4', grade: 4 }, base)), /grade must be 0, 1, 2 or 3/);
 });

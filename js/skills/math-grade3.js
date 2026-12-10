@@ -37,11 +37,10 @@ window.PM = window.PM || {};
   function choiceItem(key, text, answer, numbers) {
     return {
       key: key,
-      prompt: { text: text, emoji: null, speak: null },
+      prompt: { text: text, emoji: null,  },
       input: 'choice',
       answer: String(answer),
       options: numbers.map(function (n) { return { label: String(n), emoji: null }; }),
-      hint: null
     };
   }
 

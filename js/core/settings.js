@@ -3,11 +3,9 @@
    Emits settings:change {key, value}. UI registers toggles via registerToggle. */
 window.PM = window.PM || {};
 (function(P){
-  // R05: sound and voice are OFF by default (kids should not get surprise audio).
+  // R05: sound is OFF by default (kids should not get surprise audio).
   var DEFAULTS = {
     sound: false,
-    voice: false,
-    hints: true,
     theme: "day",
     animations: true
   };

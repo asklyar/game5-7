@@ -95,13 +95,11 @@ window.PM = window.PM || {};
         key: target.id,
         prompt: {
           text: target.en,
-          emoji: target.emoji || null,
-          speak: target.en
+          emoji: target.emoji || null
         },
         input: 'choice',
         answer: target.uk,
         options: options,
-        hint: { key: 'hint.eng.sent.g2' }
       };
     }
   });

@@ -1,14 +1,12 @@
-// R05: settings are reachable from the menu and the game, the sound/voice
-// defaults are OFF, and the choices persist across a reload.
+// R05: settings are reachable from the menu and the game, the sound
+// default is OFF, and the choices persist across a reload.
 const { test, expect } = require('@playwright/test');
 const { openMenu } = require('./profiles-helper');
 
-test('fresh profile: sound and voice are off; settings open from the menu', async ({ page }) => {
+test('fresh profile: sound is off; settings open from the menu', async ({ page }) => {
   await openMenu(page);
   const sound = await page.evaluate(() => window.PM.settings.get('sound'));
-  const voice = await page.evaluate(() => window.PM.settings.get('voice'));
   expect(sound).toBe(false);
-  expect(voice).toBe(false);
 
   await page.locator('#pmSettingsBtnMenu').click();
   await expect(page.locator('#pmSettingsOverlay')).toHaveClass(/active/);

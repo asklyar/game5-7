@@ -37,9 +37,6 @@ window.PM = window.PM || {};
     if (prompt.emoji !== undefined && prompt.emoji !== null && typeof prompt.emoji !== 'string') {
       fail('item.prompt.emoji must be a string or null');
     }
-    if (prompt.speak !== undefined && prompt.speak !== null && typeof prompt.speak !== 'string') {
-      fail('item.prompt.speak must be a string or null');
-    }
   }
 
   // A 'choice' question must offer a non-empty, unique-labelled set of options
@@ -95,11 +92,6 @@ window.PM = window.PM || {};
     }
 
     if (item.input === 'choice') validateChoices(item);
-
-    // hint — optional, but must be an object when present.
-    if (item.hint !== undefined && item.hint !== null && typeof item.hint !== 'object') {
-      fail('item.hint must be an object or null');
-    }
 
     return item;
   }

@@ -138,13 +138,6 @@ var PM = window.PM = window.PM || {};
         listEl.appendChild(row);
       })(list[i]);
     }
-    // E06: when the device has no Ukrainian voice, the toggle alone is a broken promise.
-    if (P.voice && typeof P.voice.available === "function" && !P.voice.available()){
-      var note = document.createElement("p");
-      note.className = "pm-setting-note";
-      note.textContent = P.t("settings.voiceUnavailable");
-      listEl.appendChild(note);
-    }
   }
 
   function updateCheckboxes(){
@@ -181,26 +174,15 @@ var PM = window.PM = window.PM || {};
     document.body.classList.toggle("no-anim", !!off);
   }
 
-  // E06: toggling "voice" in the settings re-renders the panel (the note disappears
-  // or stays) and the question screen (the speak button appears or disappears).
-  function onSettingsChanged(p){
-    if (!p || p.key !== "voice") return;
-    if (overlay && overlay.classList.contains("active")) renderSettings();
-    if (typeof window.renderSpeakButton === "function") window.renderSpeakButton();
-  }
-
   function initSettingsUI(){
     if (!P.settings || typeof P.settings.registerToggle !== "function") return;
     P.settings.registerToggle({ key: "sound", label: P.t("settings.sound"), "default": false });
-    P.settings.registerToggle({ key: "voice", label: P.t("settings.voice"), "default": false });
-    P.settings.registerToggle({ key: "hints", label: P.t("settings.hints"), "default": true });
     P.settings.registerToggle({ key: "animations", label: P.t("settings.animations"), "default": true });
     addGear();
     renderSettings();
     applyAnimations();
     if (P.on) P.on("settings:change", function(p){
-      if (p.key === "animations") applyAnimations();
-      onSettingsChanged(p);
+      if (p && p.key === "animations") applyAnimations();
     });
   }
 

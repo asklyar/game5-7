@@ -25,12 +25,10 @@ function load() {
   return sandbox.PM;
 }
 
-test('settings: defaults (R05: sound and voice OFF by default)', () => {
+test('settings: defaults (R05: sound OFF by default)', () => {
   const PM = load();
   assert.strictEqual(PM.settings.get('sound'), false);
-  assert.strictEqual(PM.settings.get('voice'), false);
   assert.strictEqual(PM.settings.get('theme'), 'day');
-  assert.strictEqual(PM.settings.get('hints'), true);
   assert.strictEqual(PM.settings.get('animations'), true);
   assert.strictEqual(PM.settings.get('unknown'), undefined);
 });
@@ -48,13 +46,12 @@ test('settings: animations default to off when the device asks for reduced motio
 });
 
 test('settings: a stored choice is kept (existing users are not switched on silently)', () => {
-  const sandbox = { localStorage: fakeLocalStorage({ pokemath_settings: '{"voice":false}' }) };
+  const sandbox = { localStorage: fakeLocalStorage({ pokemath_settings: '{"sound":false}' }) };
   sandbox.window = sandbox;
   sandbox.console = console;
   vm.runInNewContext(fs.readFileSync(path.join(root, 'js/core/store.js'), 'utf8'), sandbox);
   vm.runInNewContext(fs.readFileSync(path.join(root, 'js/core/settings.js'), 'utf8'), sandbox);
   assert.strictEqual(sandbox.PM.settings.get('sound'), false);
-  assert.strictEqual(sandbox.PM.settings.get('voice'), false);
 });
 
 test('settings: persist under pokemath_settings and survive reload', () => {
@@ -81,6 +78,6 @@ test('settings: emits settings:change', () => {
   const PM = load();
   const seen = [];
   PM.emit = (name, payload) => seen.push({ name, payload });
-  PM.settings.set('voice', false);
-  assert.deepEqual(seen, [{ name: 'settings:change', payload: { key: 'voice', value: false } }]);
+  PM.settings.set('sound', false);
+  assert.deepEqual(seen, [{ name: 'settings:change', payload: { key: 'sound', value: false } }]);
 });

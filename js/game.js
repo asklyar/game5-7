@@ -135,8 +135,6 @@ function updateStats(){
     "toggle-theme": function(){ toggleTheme(); },
     "close-modal": function(){ closeModal(); },
     "close-modal-catalog": function(){ closeModalOpenCatalog(); },
-    "show-hint": function(){ showHint(); },
-    "speak-question": function(){ speakQuestion(); },
     "open-poke": function(el){ PM.pokeDetail.open(el.getAttribute("data-arg"), collection, POKEMON); },
     "close-poke": function(){ PM.pokeDetail.close(); }
   };
