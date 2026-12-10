@@ -5,6 +5,8 @@
 window.PM = window.PM || {};
 PM.data = PM.data || {};
 var ART = "assets/sprites/";
+/* 3D models are self-hosted too, no external requests. */
+var MODEL = "assets/models/";
 
 PM.data.pokemon = [
   { id: "1", emoji: "🌿", stages:[ {name:"Бульбазавр",dex:1,emoji:"🌿",ability:"Переростання"},  {name:"Аівсавр",dex:2,emoji:"🌿",ability:"Переростання"},  {name:"Венозавр",dex:3,emoji:"🌿",ability:"Переростання"}] },
@@ -107,3 +109,4 @@ PM.data.pokemon = [
   { id: "100", emoji: "🔥", stages:[ {name:"Хо-о",dex:250,emoji:"🔥",ability:"Тиск"}] },
 ];
 PM.data.artUrl = function(dex){ return ART + dex + ".webp"; };
+PM.data.modelUrl = function(dex){ return MODEL + dex + ".glb"; };
