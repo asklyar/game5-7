@@ -449,6 +449,18 @@ body.night .week-line { color: var(--muted); }
 }
 .catch-art img { width: 200px; height: 200px; object-fit: contain; image-rendering: pixelated; display: block; animation: idle-hop 1s ease-in-out 0.7s infinite; }
 .catch-art .poke-emoji { font-size: 90px; }
+/* 3D viewer (3D plan, phase 3): same layering as the detail card (E12) — the 2D
+   sprite layer sits on top and stays visible while the model loads, then fades
+   out on the viewer's first "load" event, so the modal is never empty. */
+.catch-art3d { position: relative; width: 240px; height: 240px; margin: 0 auto; }
+.catch-art3d .catch-art { position: absolute; inset: 0; z-index: 2; transition: opacity 0.4s ease; }
+.catch-art3d model-viewer {
+  width: 100%; height: 100%;
+  background: var(--card);
+  border: var(--bw) solid var(--outline); border-radius: 50%; box-shadow: var(--shadow);
+  --poster-color: transparent;
+}
+.catch-art3d.ready .catch-art { opacity: 0; pointer-events: none; }
 @keyframes catch-in { from { transform: scale(0.2) rotate(-25deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
 /* Settings: animations OFF (also the default when the device asks for reduced motion). */
 body.no-anim, body.no-anim *, body.no-anim *::before, body.no-anim *::after { animation: none !important; transition: none !important; }
