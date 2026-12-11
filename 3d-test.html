@@ -65,6 +65,14 @@
 <script src="js/data/pokemon.js"></script>
 <script src="assets/vendor/model-viewer.min.js"></script>
 <script>
+// Point the viewer at the self-hosted Draco decoder (the vendor default is a
+gstatic.com CDN, which the no-third-party rule forbids). The static setter
+lives on the class the UMD exports under the same name.
+(function(){
+  var MV = self.ModelViewerElement;
+  var cls = MV && MV.ModelViewerElement;
+  if (cls && "dracoDecoderLocation" in cls) cls.dracoDecoderLocation = "assets/vendor/draco/";
+})();
 (function(){
   var GLB_REMOTE = "https://raw.githubusercontent.com/Pokemon-3D-api/assets/main/models/opt/regular/";
   var GLB_LOCAL = "assets/models/";

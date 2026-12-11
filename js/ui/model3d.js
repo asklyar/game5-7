@@ -6,11 +6,26 @@
    later opens never re-inject it. Until the custom element is defined the
    element below is an inert unknown tag, so the card keeps showing its 2D
    sprite. The DOM is touched only through createElement and setAttribute,
-   never innerHTML. */
+   never innerHTML. The Draco decoder is self-hosted under assets/vendor/draco/
+   (the viewer defaults to a gstatic.com CDN, which the no-third-party rule
+   forbids). */
 window.PM = window.PM || {};
 (function(P){
   var VENDOR = "assets/vendor/model-viewer.min.js";
+  var DRACO = "assets/vendor/draco/";
   var loading = null;
+
+  // Points the viewer at the self-hosted Draco decoder before any model loads.
+  // The vendor script's UMD wrapper replaces the global with a plain exports
+  // object, so the static setter lives on the class it exports under the same
+  // name: self.ModelViewerElement.ModelViewerElement.dracoDecoderLocation = ...
+  function useLocalDraco(){
+    try {
+      var MV = self.ModelViewerElement;
+      var cls = MV && MV.ModelViewerElement;
+      if (cls && "dracoDecoderLocation" in cls) cls.dracoDecoderLocation = DRACO;
+    } catch (e) { /* viewer not defined yet — the setter runs on next open */ }
+  }
 
   // Injects the vendor script once; the promise is cached so later opens don't
   // re-inject it. On a failed injection the cache is cleared, so the next open
@@ -27,7 +42,7 @@ window.PM = window.PM || {};
         });
         s.src = VENDOR;
         document.head.appendChild(s);
-      });
+      }).then(function(){ useLocalDraco(); });
     }
     return loading;
   }
