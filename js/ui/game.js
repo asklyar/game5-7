@@ -125,15 +125,14 @@ function starsStr(n){
 
 function stageOf(p, index){ return p.stages[index]; }
 function imgUrl(dex){ return PM.data.artUrl(dex); }
+function enName(dex){ return PM.data.nameEn(dex); }
 
-/* ============ CATCH MODAL 3D ART (3D plan, phase 3) ============
-   Same layering as the detail card (E12): the 2D sprite layer (.catch-art, on
-   top) stays visible while the model loads, and on the viewer's first "load"
-   event the wrapper (.catch-art3d) gets .ready, the sprite fades out and the 3D
-   view takes over. If the vendor script or the model fails, the sprite simply
-   remains the only view, so the modal is never empty. The vendor script is
-   lazy: it is injected on demand, the first time the modal opens. The DOM is
-   touched only through createElement and attributes, never innerHTML. */
+/* ============ CATCH MODAL: wide two-column layout (AND-38) ============
+   Left column: large square 3D viewer. Right column: english-only info — name,
+   five-star rarity, properties and the evolution chain with a current-form marker.
+   The 2D sprite layer stays on top of the 3D layer until the viewer's first
+   "load" event, then fades out. The DOM is touched only through createElement
+   and textContent, never innerHTML. */
 function unmountCatchViewer(){
   var wrap = document.getElementById("catchArt3d");
   if (!wrap) return;
@@ -156,6 +155,46 @@ function mountCatchViewer(dex, name){
   wrap.appendChild(viewer);
   PM.model3d.load().catch(function(){ /* vendor failed: the sprite stays */ });
   viewer.addEventListener("load", function(){ wrap.classList.add("ready"); });
+}
+
+// One evolution-chain row: small sprite (emoji fallback) + english name.
+// The current form gets a .current marker (outline); future forms stay locked.
+function chainStageEl(stage, isCurrent, isDone){
+  var row = document.createElement("div");
+  row.className = "evo-stage" + (isDone ? " done" : " locked") + (isCurrent ? " current" : "");
+  var art = document.createElement("span");
+  art.className = "es-art";
+  var url = imgUrl(stage.dex);
+  if (url){
+    var img = document.createElement("img");
+    img.alt = "";
+    img.src = url;
+    img.addEventListener("error", function(){
+      img.style.display = "none";
+      emo.style.display = "block";
+    });
+    art.appendChild(img);
+  }
+  var emo = document.createElement("span");
+  emo.className = "es-emoji";
+  emo.textContent = stage.emoji || "⭐";
+  emo.style.display = url ? "none" : "block";
+  art.appendChild(emo);
+  row.appendChild(art);
+  var info = document.createElement("div");
+  info.className = "es-info";
+  var name = document.createElement("div");
+  name.className = "es-name";
+  name.textContent = enName(stage.dex) || stage.name;
+  info.appendChild(name);
+  if (isCurrent){
+    var tag = document.createElement("div");
+    tag.className = "es-tag";
+    tag.textContent = PM.t("modal.currentForm");
+    info.appendChild(tag);
+  }
+  row.appendChild(info);
+  return row;
 }
 
 function catchPokemon(){
@@ -206,15 +245,26 @@ function catchPokemon(){
   document.getElementById("modalEmoji").style.display = "none";
   img.src = imgUrl(st.dex);
   mountCatchViewer(st.dex, st.name);
-  document.getElementById("modalName").textContent = PM.data.nameWithEn(st);
+
+  // English-only info (AND-38): name, rarity, properties, evolution chain.
+  document.getElementById("modalName").textContent = enName(st.dex) || st.name;
   document.getElementById("modalStars").textContent = starsStr(stars) + "  (" + stars + "/5)";
   document.getElementById("modalAbility").textContent = "⚡ " + (st.ability || "");
+
+  // Evolution chain: small images, english names, current-form marker.
+  var chainEl = document.getElementById("modalChain");
+  while (chainEl.firstChild) chainEl.removeChild(chainEl.firstChild);
+  p.stages.forEach(function(s, i){
+    chainEl.appendChild(chainStageEl(s, i === newStage, i <= newStage));
+  });
 
   var evoEl = document.getElementById("modalEvo");
   if (cur === -1){
     evoEl.textContent = PM.t("modal.newPokemon");
+  } else if (newStage < p.stages.length - 1){
+    evoEl.textContent = PM.t("modal.nextForm", { name: enName(p.stages[newStage + 1].dex) || p.stages[newStage + 1].name });
   } else {
-    evoEl.textContent = PM.t("modal.evolution", { from: stageOf(p, cur).name, to: st.name });
+    evoEl.textContent = PM.t("modal.strongestForm");
   }
   document.getElementById("overlay").classList.add("active");
   PM.sessionUI.onCatch(st.name, st.dex);
@@ -235,6 +285,8 @@ function showCollectionComplete(){
   document.getElementById("modalName").textContent = PM.t("modal.completeTitle");
   document.getElementById("modalStars").textContent = PM.t("modal.complete");
   document.getElementById("modalAbility").textContent = "";
+  var chainEl = document.getElementById("modalChain");
+  while (chainEl.firstChild) chainEl.removeChild(chainEl.firstChild);
   var evoEl = document.getElementById("modalEvo");
   evoEl.textContent = PM.t("modal.completeNote");
   document.getElementById("overlay").classList.add("active");

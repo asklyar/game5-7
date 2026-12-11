@@ -442,6 +442,44 @@ body.night .week-line { color: var(--muted); }
 }
 .catch-modal > * { position: relative; }
 @keyframes sunburst { to { transform: rotate(360deg); } }
+
+/* ---------- Wide catch modal (AND-38): two columns, big 3D viewer ---------- */
+.catch-modal.wide { max-width: 980px; }
+.catch-modal.wide .close-btn {
+  position: absolute; top: 14px; right: 14px; z-index: 6;
+  width: 48px; height: 48px; font-size: 24px;
+}
+.catch-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 20px; align-items: start; }
+.catch-viewer-col { min-width: 0; }
+.catch-viewer-col .catch-art3d {
+  width: 100%; aspect-ratio: 1 / 1; height: auto; margin: 0;
+  border-radius: var(--radius); background: var(--card);
+  border: var(--bw) solid var(--outline); box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.catch-viewer-col .catch-art3d .catch-art { border: 0; border-radius: 0; box-shadow: none; background: transparent; }
+.catch-viewer-col .catch-art3d model-viewer { border: 0; border-radius: 0; box-shadow: none; background: transparent; }
+.drag-hint {
+  margin: 8px auto 0; width: fit-content; padding: 2px 14px;
+  font-family: var(--font-display); font-size: 20px; font-weight: 700; color: var(--ink);
+  background: var(--card); border: 3px solid var(--outline); border-radius: 999px; box-shadow: 0 3px 0 var(--ink);
+}
+.catch-info-col { min-width: 0; text-align: left; display: flex; flex-direction: column; gap: 10px; }
+.catch-info-col .poke-name { font-family: var(--font-display); font-size: 38px; font-weight: 700; margin-top: 0; color: var(--ink); }
+.catch-info-col .stars { font-size: 34px; color: var(--star); text-shadow: 0 2px 0 var(--ink); }
+.catch-info-col .ability-note { font-size: var(--fs-caption); font-weight: bold; color: var(--info); margin: 0; min-height: 24px; }
+.catch-info-col .evo-note { font-size: var(--fs-caption); font-weight: bold; color: var(--ink); margin: 0; }
+.evo-chain { display: flex; flex-wrap: wrap; gap: 8px; }
+.evo-chain .evo-stage { flex: 1 1 0; min-width: 96px; flex-direction: column; gap: 4px; padding: 8px 6px; text-align: center; }
+.evo-chain .evo-stage img { width: 56px; height: 56px; margin: 0 auto; }
+.evo-chain .evo-stage .es-emoji { font-size: 36px; }
+.evo-chain .evo-stage .es-name { font-size: 20px; overflow-wrap: anywhere; }
+.evo-chain .evo-stage.current { outline: 4px solid var(--candy-sky); outline-offset: 2px; }
+.evo-chain .evo-stage .es-tag {
+  font-family: var(--font-display); font-size: 16px; font-weight: 700; color: #fff;
+  background: var(--info); border: 2px solid var(--outline); border-radius: 999px; padding: 0 10px;
+}
+
 .catch-art {
   width: 240px; height: 240px; margin: 0 auto; display: flex; align-items: center; justify-content: center;
   border-radius: 50%; background: var(--card); border: var(--bw) solid var(--outline); box-shadow: var(--shadow);
@@ -461,11 +499,19 @@ body.night .week-line { color: var(--muted); }
   --poster-color: transparent;
 }
 .catch-art3d.ready .catch-art { opacity: 0; pointer-events: none; }
+/* Touch devices: the viewer must not turn a drag into a page scroll. */
+.catch-art3d model-viewer { touch-action: none; }
 @keyframes catch-in { from { transform: scale(0.2) rotate(-25deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
 /* Settings: animations OFF (also the default when the device asks for reduced motion). */
 body.no-anim, body.no-anim *, body.no-anim *::before, body.no-anim *::after { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) {
   body, .screen.active, .catch-art, .play-btn, .tile-icon, .question-emoji, .catch-modal::before { animation: none; }
+}
+/* Narrow screens: the model window moves above the info column, square proportions kept. */
+@media (max-width: 820px) {
+  .catch-grid { grid-template-columns: minmax(0, 1fr); }
+  .catch-viewer-col .catch-art3d { max-width: 420px; margin: 0 auto; }
+  .catch-info-col .poke-name { font-size: 32px; }
 }
 .modal .poke-name { font-family: var(--font-display); font-size: 38px; font-weight: 700; margin-top: 12px; }
 .modal .stars { font-size: 34px; color: var(--star); }

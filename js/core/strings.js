@@ -60,6 +60,10 @@ window.PM = window.PM || {};
       "modal.completeTitle": "Ура!",
       "modal.complete": "Колекцію завершено!",
       "modal.completeNote": "Усі покемони досягли найсильнішої форми!",
+      "modal.currentForm": "Current form",
+      "modal.nextForm": "Next form: {name}",
+      "modal.strongestForm": "Strongest form!",
+      "modal.dragHint": "Drag to rotate",
 
       "settings.title": "⚙️ Налаштування",
       "settings.done": "Готово",

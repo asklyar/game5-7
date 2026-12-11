@@ -59,9 +59,11 @@ async function waitNextQuestion(page) {
   }
 }
 
-// Close the catch card ("Далі!") and wait for it to close.
+// Close the catch card via the primary "Далі!" action and wait for it to close.
+// The wide modal (AND-38) also has a corner ✕ button with the same data-action,
+// so the locator is scoped to the big primary button to stay unambiguous.
 async function closeCatch(page) {
-  await page.locator('#overlay [data-action="close-modal"]').click();
+  await page.locator('#overlay .catch-actions [data-action="close-modal"]').click();
   await expect(page.locator('#overlay')).not.toHaveClass(/active/);
 }
 
