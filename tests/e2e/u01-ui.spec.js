@@ -58,7 +58,13 @@ function watch(page) {
   const hosts = new Set();
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-  page.on('request', (r) => hosts.add(new URL(r.url()).hostname));
+  // Same-origin convention as models3d.spec.js: only http(s) requests count as
+  // "third-party" candidates; blob:/data: URLs are same-origin by definition.
+  page.on('request', (r) => {
+    const u = new URL(r.url());
+    if (!['http:', 'https:'].includes(u.protocol)) return;
+    hosts.add(u.hostname);
+  });
   return { errors, hosts };
 }
 

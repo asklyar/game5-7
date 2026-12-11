@@ -126,6 +126,38 @@ function starsStr(n){
 function stageOf(p, index){ return p.stages[index]; }
 function imgUrl(dex){ return PM.data.artUrl(dex); }
 
+/* ============ CATCH MODAL 3D ART (3D plan, phase 3) ============
+   Same layering as the detail card (E12): the 2D sprite layer (.catch-art, on
+   top) stays visible while the model loads, and on the viewer's first "load"
+   event the wrapper (.catch-art3d) gets .ready, the sprite fades out and the 3D
+   view takes over. If the vendor script or the model fails, the sprite simply
+   remains the only view, so the modal is never empty. The vendor script is
+   lazy: it is injected on demand, the first time the modal opens. The DOM is
+   touched only through createElement and attributes, never innerHTML. */
+function unmountCatchViewer(){
+  var wrap = document.getElementById("catchArt3d");
+  if (!wrap) return;
+  wrap.classList.remove("ready");
+  var viewer = wrap.getElementsByTagName("model-viewer")[0];
+  if (viewer){
+    // Drop the src before detaching so the model stops loading; listeners on
+    // the element are garbage-collected with it.
+    viewer.removeAttribute("src");
+    wrap.removeChild(viewer);
+  }
+}
+
+function mountCatchViewer(dex, name){
+  unmountCatchViewer();
+  var wrap = document.getElementById("catchArt3d");
+  if (!wrap) return;
+  var viewer = PM.model3d ? PM.model3d.viewer(dex, name) : null;
+  if (!viewer) return;
+  wrap.appendChild(viewer);
+  PM.model3d.load().catch(function(){ /* vendor failed: the sprite stays */ });
+  viewer.addEventListener("load", function(){ wrap.classList.add("ready"); });
+}
+
 function catchPokemon(){
   // Only pokemon that can still evolve may be caught.
   // A pokemon that already reached its strongest form is excluded,
@@ -167,12 +199,13 @@ function catchPokemon(){
   var st = stageOf(p, newStage);
   var stars = starsFor(newStage);
 
-  // image with emoji fallback
+  // image with emoji fallback, on top of the 3D layer
   var img = document.getElementById("modalImg");
   img.onerror = function(){ img.style.display="none"; document.getElementById("modalEmoji").style.display="block"; };
   img.style.display = "block";
   document.getElementById("modalEmoji").style.display = "none";
   img.src = imgUrl(st.dex);
+  mountCatchViewer(st.dex, st.name);
   document.getElementById("modalName").textContent = PM.data.nameWithEn(st);
   document.getElementById("modalStars").textContent = starsStr(stars) + "  (" + stars + "/5)";
   document.getElementById("modalAbility").textContent = "⚡ " + (st.ability || "");
@@ -191,6 +224,9 @@ function catchPokemon(){
 }
 
 function showCollectionComplete(){
+  // The trophy is a plain emoji: no model, and any viewer left from a previous
+  // catch is unmounted so the modal never shows a stale model.
+  unmountCatchViewer();
   var img = document.getElementById("modalImg");
   img.style.display = "none";
   var emo = document.getElementById("modalEmoji");
@@ -205,11 +241,13 @@ function showCollectionComplete(){
 }
 
 function closeModal(){
+  unmountCatchViewer();
   document.getElementById("overlay").classList.remove("active");
   if (PM.sessionUI.active()) { PM.sessionUI.afterCatch(); return; }
   newQuestion();
 }
 function closeModalOpenCatalog(){
+  unmountCatchViewer();
   document.getElementById("overlay").classList.remove("active");
   if (PM.sessionUI) PM.sessionUI.abort();
   openCatalog();

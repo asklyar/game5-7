@@ -22,7 +22,13 @@ for (const level of GRADES) {
       const hosts = new Set();
       page.on('console', (msg) => { if (msg.type() === 'error') errors.push(`console.error: ${msg.text()}`); });
       page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
-      page.on('request', (req) => hosts.add(new URL(req.url()).hostname));
+      // Same-origin convention as models3d.spec.js: only http(s) requests count as
+      // "third-party" candidates; blob:/data: URLs are same-origin by definition.
+      page.on('request', (req) => {
+        const u = new URL(req.url());
+        if (!['http:', 'https:'].includes(u.protocol)) return;
+        hosts.add(u.hostname);
+      });
 
       // U01: the menu shows the tiles of the active profile's grade only.
       await openMenu(page, { grade: level === 5 ? 0 : 2 });
