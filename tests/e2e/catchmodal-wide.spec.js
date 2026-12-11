@@ -5,7 +5,7 @@
 // A Pokémon is caught only on a random 3-5 cadence, so every flow here answers
 // correctly until the catch card appears — see catch-helper.js.
 const { test, expect } = require('@playwright/test');
-const { openMenu } = require('./profiles-helper');
+const { openMenu, activeRecord } = require('./profiles-helper');
 const { answerUntilCatch, closeCatch } = require('./catch-helper');
 
 test.describe('wide catch modal (AND-38)', () => {
@@ -93,21 +93,31 @@ test.describe('wide catch modal (AND-38)', () => {
     const chain = page.locator('#overlay .evo-chain');
     await expect(chain).toBeVisible();
 
-    // Every stage of the family is shown as a row with an image (or emoji fallback).
+    // Every stage of the family is shown as a row. The caught family comes from the
+    // saved record; the expected english names are read from the same catalogue the
+    // modal uses, so the chain must have exactly that many rows.
+    const record = await activeRecord(page);
+    // On a fresh save the collection has exactly one entry (the catch).
+    const caughtId = Object.keys(record.collection)[0];
+    const stageNames = await page.evaluate((pid) => {
+      const p = PM.data.pokemon.find((x) => x.id === pid);
+      return p.stages.map((s) => PM.data.nameEn(s.dex) || s.name);
+    }, caughtId);
+    expect(stageNames.length).toBeGreaterThanOrEqual(1);
+
     const stages = chain.locator('.evo-stage');
-    const count = await stages.count();
-    expect(count).toBeGreaterThanOrEqual(2);
+    await expect(stages).toHaveCount(stageNames.length);
 
     // The current form is clearly marked.
     const current = chain.locator('.evo-stage.current');
     await expect(current).toHaveCount(1);
     await expect(current.locator('.es-tag')).toHaveText('Current form');
 
-    // Every row shows an english name, never a Ukrainian one.
-    for (let i = 0; i < count; i++) {
-      const name = await stages.nth(i).locator('.es-name').textContent();
-      expect(name).not.toBe('');
-      const hasCyrillic = /[А-Яа-яІіЇїЄєҐґ]/.test(name);
+    // Every row shows the english name of its stage, never a Ukrainian one.
+    for (let i = 0; i < stageNames.length; i++) {
+      const name = stages.nth(i).locator('.es-name');
+      await expect(name).toHaveText(stageNames[i]);
+      const hasCyrillic = /[А-Яа-яІіЇїЄєҐґ]/.test(stageNames[i]);
       expect(hasCyrillic).toBe(false);
     }
 
