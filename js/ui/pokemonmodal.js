@@ -1,10 +1,14 @@
-/* ============ SHARED POKÉMON MODAL (AND-40) ============
+/* ============ SHARED POKÉMON MODAL (AND-40 / AND-41) ============
    One wide two-column modal used by both entry points, so the catch screen and
    the detail screen can never drift apart again:
    - the catch flow (a correct answer catches a Pokémon and reveals it here),
    - the detail flow (a tap on a caught icon in the strip or the catalog).
    Left column: large square 3D viewer. Right column: name, five-star rarity,
-   properties and the evolution chain with a current-form marker.
+   properties and the evolution chain. Every stage of the chain is a button, so
+   ANY form — caught or not — can be selected and viewed in 3D: tapping a stage
+   swaps the viewer, the sprite layer and the info column to that form. The
+   caught form keeps its "Current form" marker, distinct from the selection, and
+   viewing a form never implies owning it.
    The 2D sprite layer stays on top of the 3D layer until the viewer's first
    "load" event, then fades out, so the modal is never empty while a heavy
    model loads. The DOM is touched only through createElement and textContent,
@@ -15,8 +19,23 @@ window.PM = window.PM || {};
   var lastFocus = null;
   var closeCallback = null;  // game-flow hook: advance the session when the modal closes
 
+  // Module state for the open modal: the model data, the caught stage (the
+  // .current marker), the selected stage (what the viewer and info column show)
+  // and the mounted viewer. One viewer instance per modal: switching forms swaps
+  // its src, it never recreates the element.
+  var view = {
+    m: null,       // model() output for the opened Pokémon
+    caught: 0,     // caught stage index — the .current marker
+    selected: 0,   // stage shown in the viewer and the info column
+    note: null,    // opts.evoNote override from the open call
+    wrap: null,    // #catchArt3d
+    viewer: null   // the mounted <model-viewer>, or null
+  };
+  var stageEls = [];  // the built chain buttons, in chain order
+
   function enName(dex){ return (P.data && P.data.nameEn) ? P.data.nameEn(dex) : ""; }
   function artUrl(dex){ return (P.data && P.data.artUrl) ? P.data.artUrl(dex) : ""; }
+  function modelUrl(dex){ return (P.data && P.data.modelUrl) ? P.data.modelUrl(dex) : ""; }
 
   // Same rule as the Pokédex and the strip: 1 star for the first form, +1 per evolution, max 5.
   function starsFor(stageIndex){ return Math.min(5, 1 + stageIndex); }
@@ -60,11 +79,39 @@ window.PM = window.PM || {};
     };
   }
 
-  // One evolution-chain row: small sprite (emoji fallback) + english name.
-  // The current form gets a .current marker (outline); future forms stay locked.
-  function chainStageEl(stage, isCurrent, isDone){
-    var row = document.createElement("div");
-    row.className = "evo-stage" + (isDone ? " done" : " locked") + (isCurrent ? " current" : "");
+  // Pure: display data for one chain stage, so the info column, the sprite layer
+  // and the viewer can never disagree about what "the selected form" is.
+  function stageView(m, i){
+    var chain = m.chain;
+    var s = chain[i] || chain[0];
+    var next = i + 1 < chain.length ? chain[i + 1] : null;
+    return {
+      name: s.en || s.name,
+      stars: s.stars,
+      ability: s.ability || "",
+      emoji: s.emoji || "⭐",
+      dex: s.dex,
+      nextName: next ? (next.en || next.name) : null
+    };
+  }
+
+  // The evolution note under the chain: "Next form: {name}" for the stage after
+  // the selected one, or the "strongest form" note when the selected stage is
+  // the last. The {name} is the english name, matching the info column.
+  function evoNote(d){
+    return d.nextName ? P.t("modal.nextForm", { name: d.nextName }) : P.t("modal.strongestForm");
+  }
+
+  // One evolution-chain row: a button with the stage's sprite (emoji fallback),
+  // english name and a per-stage star row, plus a "Current form" tag on the
+  // caught stage. Tapping any stage selects it; the caught form keeps its
+  // .current marker and the tapped one gets .selected, so the two stay distinct.
+  function chainStageEl(stage, i){
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "evo-stage";
+    btn.setAttribute("aria-label", P.t("modal.viewForm", { name: stage.en || stage.name }));
+
     var art = document.createElement("span");
     art.className = "es-art";
     var url = artUrl(stage.dex);
@@ -83,21 +130,73 @@ window.PM = window.PM || {};
     emo.textContent = stage.emoji || "⭐";
     emo.style.display = url ? "none" : "block";
     art.appendChild(emo);
-    row.appendChild(art);
-    var info = document.createElement("div");
+    btn.appendChild(art);
+
+    var info = document.createElement("span");
     info.className = "es-info";
-    var name = document.createElement("div");
+    var name = document.createElement("span");
     name.className = "es-name";
-    name.textContent = enName(stage.dex) || stage.name;
+    name.textContent = stage.en || stage.name;
     info.appendChild(name);
-    if (isCurrent){
-      var tag = document.createElement("div");
+    var stars = document.createElement("span");
+    stars.className = "es-stars";
+    stars.textContent = starsText(stage.stars);
+    info.appendChild(stars);
+    if (i === view.caught){
+      var tag = document.createElement("span");
       tag.className = "es-tag";
       tag.textContent = P.t("modal.currentForm");
       info.appendChild(tag);
     }
-    row.appendChild(info);
-    return row;
+    btn.appendChild(info);
+
+    btn.addEventListener("click", function(){ selectStage(i); });
+    return btn;
+  }
+
+  // Rebuild the chain from the model data, then mark the caught (.current) and
+  // selected stages.
+  function renderChain(){
+    var chainEl = document.getElementById("modalChain");
+    while (chainEl.firstChild) chainEl.removeChild(chainEl.firstChild);
+    stageEls = [];
+    view.m.chain.forEach(function(s, i){
+      var btn = chainStageEl(s, i);
+      stageEls.push(btn);
+      chainEl.appendChild(btn);
+    });
+    updateChainMarks();
+  }
+
+  // .current marks the caught form, .selected the one the viewer shows; the two
+  // are always distinct, even when the selected stage is the caught one.
+  function updateChainMarks(){
+    stageEls.forEach(function(btn, i){
+      btn.classList.toggle("current", i === view.caught);
+      btn.classList.toggle("selected", i === view.selected);
+      btn.setAttribute("aria-pressed", i === view.selected ? "true" : "false");
+    });
+  }
+
+  // The sprite layer (2D image with emoji fallback) on top of the 3D layer,
+  // keyed off the SELECTED stage.
+  function fillSprite(d){
+    var img = document.getElementById("modalImg");
+    var emo = document.getElementById("modalEmoji");
+    img.onerror = function(){ img.style.display = "none"; emo.style.display = "block"; };
+    img.style.display = "block";
+    emo.style.display = "none";
+    emo.textContent = d.emoji || "⭐";
+    img.src = artUrl(d.dex);
+  }
+
+  // The info column (name, stars, ability, evolution note), keyed off the
+  // SELECTED stage.
+  function fillInfo(d, note){
+    document.getElementById("modalName").textContent = d.name;
+    document.getElementById("modalStars").textContent = starsText(d.stars) + "  (" + d.stars + "/5)";
+    document.getElementById("modalAbility").textContent = "⚡ " + d.ability;
+    document.getElementById("modalEvo").textContent = note;
   }
 
   // Tear the 3D layer down: drop the src before detaching so the model stops
@@ -111,46 +210,63 @@ window.PM = window.PM || {};
       viewer.removeAttribute("src");
       wrap.removeChild(viewer);
     }
+    view.viewer = null;
+    view.wrap = null;
   }
 
   // Mount the 3D viewer under the sprite layer. The sprite stays on top and
   // visible while the model loads, then fades out on the viewer's first "load".
-  function mountViewer(dex, name){
+  function mountViewer(d){
     unmountViewer();
     var wrap = document.getElementById("catchArt3d");
     if (!wrap) return;
-    var viewer = P.model3d ? P.model3d.viewer(dex, name) : null;
+    var viewer = P.model3d ? P.model3d.viewer(d.dex, d.name) : null;
     if (!viewer) return;
     wrap.appendChild(viewer);
+    view.viewer = viewer;
+    view.wrap = wrap;
     P.model3d.load().catch(function(){ /* vendor failed: the sprite stays */ });
     viewer.addEventListener("load", function(){ wrap.classList.add("ready"); });
   }
 
-  // The sprite layer (2D image with emoji fallback) on top of the 3D layer.
-  function fillSprite(m){
-    var img = document.getElementById("modalImg");
-    var emo = document.getElementById("modalEmoji");
-    img.onerror = function(){ img.style.display = "none"; emo.style.display = "block"; };
-    img.style.display = "block";
-    emo.style.display = "none";
-    emo.textContent = m.emoji || "⭐";
-    img.src = artUrl(m.dex);
+  // Swap the mounted viewer to another form without remounting: one viewer
+  // instance per modal, and the "load" listener on the element re-hides the
+  // sprite layer when the new model finishes. A tap on the already-selected
+  // stage is a no-op, so the sprite never gets stuck visible.
+  function setViewerForm(d){
+    if (!view.viewer || !view.wrap) return;
+    var url = modelUrl(d.dex);
+    if (!url || view.viewer.getAttribute("src") === url) return;
+    view.wrap.classList.remove("ready");
+    view.viewer.setAttribute("src", url);
+    view.viewer.setAttribute("alt", P.t("detail.model3d.alt", { name: d.name }));
+  }
+
+  // Tap on a chain stage: the viewer, the sprite layer and the info column all
+  // switch to that form. The chain is not rebuilt — only the marks move — so a
+  // tap never loses focus mid-interaction.
+  function selectStage(i){
+    if (!view.m) return;
+    var chain = view.m.chain;
+    if (i < 0 || i >= chain.length) return;
+    view.selected = i;
+    updateChainMarks();
+    var d = stageView(view.m, i);
+    fillSprite(d);
+    fillInfo(d, evoNote(d));
+    setViewerForm(d);
   }
 
   function fill(m, opts){
-    fillSprite(m);
-    mountViewer(m.dex, m.en || m.name);
-    document.getElementById("modalName").textContent = m.en || m.name;
-    document.getElementById("modalStars").textContent = starsText(m.stars) + "  (" + m.stars + "/5)";
-    document.getElementById("modalAbility").textContent = "⚡ " + (m.ability || "");
-    var chainEl = document.getElementById("modalChain");
-    while (chainEl.firstChild) chainEl.removeChild(chainEl.firstChild);
-    m.chain.forEach(function(s, i){
-      chainEl.appendChild(chainStageEl(s, i === m.stage, i <= m.stage));
-    });
-    var evoEl = document.getElementById("modalEvo");
-    evoEl.textContent = (opts && opts.evoNote) ? opts.evoNote :
-      (m.nextName ? P.t("modal.nextForm", { name: m.nextName }) : P.t("modal.strongestForm"));
+    view.m = m;
+    view.caught = m.stage;
+    view.selected = m.stage;
+    view.note = (opts && opts.evoNote) || null;
+    var d = stageView(m, view.selected);
+    fillSprite(d);
+    fillInfo(d, view.note || evoNote(d));
+    mountViewer(d);
+    renderChain();
   }
 
   // Open the modal for a caught Pokémon. opts.evoNote (optional) overrides the
@@ -170,6 +286,11 @@ window.PM = window.PM || {};
   // The trophy state: the whole collection is complete. No model, just the emoji.
   function showTrophy(){
     unmountViewer();
+    view.m = null;
+    view.caught = 0;
+    view.selected = 0;
+    view.note = null;
+    stageEls = [];
     var img = document.getElementById("modalImg");
     img.onerror = null;
     img.style.display = "none";
@@ -218,6 +339,7 @@ window.PM = window.PM || {};
 
   P.pokemonModal = {
     model: model,
+    stageView: stageView,
     open: open,
     close: close,
     isOpen: isOpen,

@@ -64,6 +64,7 @@ window.PM = window.PM || {};
       "modal.nextForm": "Next form: {name}",
       "modal.strongestForm": "Strongest form!",
       "modal.dragHint": "Drag to rotate",
+      "modal.viewForm": "View {name}",
 
       "settings.title": "⚙️ Налаштування",
       "settings.done": "Готово",

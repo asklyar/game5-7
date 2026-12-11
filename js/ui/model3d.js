@@ -47,6 +47,13 @@ window.PM = window.PM || {};
     return loading;
   }
 
+  // The viewer only rotates on its own while animations are on (the setting,
+  // or the device's reduced-motion preference). Drag-to-rotate (camera-controls)
+  // always stays, so the model is still fully explorable.
+  function autoRotateOn(){
+    return !P.settings || P.settings.get("animations") !== false;
+  }
+
   // Builds the configured viewer for one dex number, or null when there is no DOM.
   // Attribute set matches 3d-test.html, the working reference page.
   function viewer(dex, name){
@@ -55,8 +62,10 @@ window.PM = window.PM || {};
     if (!url) return null;
     var v = document.createElement("model-viewer");
     v.setAttribute("camera-controls", "");
-    v.setAttribute("auto-rotate", "");
-    v.setAttribute("rotation-per-second", "24deg");
+    if (autoRotateOn()){
+      v.setAttribute("auto-rotate", "");
+      v.setAttribute("rotation-per-second", "24deg");
+    }
     v.setAttribute("interaction-prompt", "none");
     v.setAttribute("touch-action", "none");
     v.setAttribute("shadow-intensity", "1");
@@ -70,6 +79,7 @@ window.PM = window.PM || {};
 
   P.model3d = {
     load: load,
-    viewer: viewer
+    viewer: viewer,
+    autoRotate: autoRotateOn
   };
 })(window.PM);
