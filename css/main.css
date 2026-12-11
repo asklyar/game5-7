@@ -600,38 +600,6 @@ body.no-anim, body.no-anim *, body.no-anim *::before, body.no-anim *::after { an
 .avatar-btn.selected, .btn.selected, .btn[aria-pressed="true"] { background: var(--candy-yellow); color: var(--ink); box-shadow: 0 0 0 4px var(--candy-sky), var(--shadow-sm); }
 .profile-error { min-height: 1.5em; color: var(--ink); font-weight: bold; margin: 10px 0 0; }
 
-/* ---------- Pokemon detail card (E12) ---------- */
-.poke-detail { max-width: 520px; max-height: 90vh; overflow-y: auto; }
-.poke-detail h2 { font-size: 32px; margin: 4px 0 8px; color: var(--ink); }
-.poke-detail h3 { font-family: var(--font-display); font-size: var(--fs-body); color: var(--ink); margin: 14px 0 8px; }
-.pd-art {
-  display: flex; align-items: center; justify-content: center; width: 160px; height: 160px; margin: 0 auto;
-  border-radius: 50%; background: var(--candy-yellow); border: var(--bw) solid var(--outline); box-shadow: var(--shadow);
-}
-.pd-art img { width: 140px; height: 140px; object-fit: contain; image-rendering: pixelated; display: block; }
-.pd-art .pd-emoji { font-size: 90px; line-height: 1; }
-/* 3D viewer (3D plan, phase 2): the 2D sprite sits on top and stays visible until
-   the model fires its first "load", then the sprite fades out and the 3D view takes
-   over, so the kid never sees an empty box while a heavy model loads. */
-.pd-art3d { position: relative; width: 160px; height: 160px; margin: 0 auto; }
-.pd-art3d .pd-art { position: absolute; inset: 0; z-index: 2; transition: opacity 0.4s ease; }
-.pd-art3d model-viewer {
-  width: 100%; height: 100%;
-  background: var(--candy-yellow);
-  border: var(--bw) solid var(--outline); border-radius: 50%; box-shadow: var(--shadow);
-  --poster-color: transparent;
-}
-.pd-art3d.ready .pd-art { opacity: 0; pointer-events: none; }
-.pd-stars { font-size: 30px; color: var(--star); margin-top: 10px; }
-.pd-ability { font-size: var(--fs-caption); color: var(--info); font-weight: bold; margin: 6px 0; }
-.pd-next { font-size: var(--fs-caption); margin: 6px 0; }
-.pd-chain { display: flex; flex-direction: column; gap: 8px; }
-.pd-chain .evo-stage { min-height: 64px; }
-.pd-chain .evo-stage .es-info { flex: 1; }
-.pd-chain .evo-stage.current { outline: 4px solid var(--candy-sky); outline-offset: 2px; }
-.pd-chain .pd-emoji { display: block; width: 72px; font-size: 40px; text-align: center; }
-.poke-detail .btn { min-height: var(--tap); }
-
 /* ---------- Session end card ---------- */
 .session-caught { list-style: none; padding: 0; margin: 12px auto; max-width: 440px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
 .session-caught li {

@@ -127,75 +127,20 @@ function stageOf(p, index){ return p.stages[index]; }
 function imgUrl(dex){ return PM.data.artUrl(dex); }
 function enName(dex){ return PM.data.nameEn(dex); }
 
-/* ============ CATCH MODAL: wide two-column layout (AND-38) ============
-   Left column: large square 3D viewer. Right column: english-only info — name,
-   five-star rarity, properties and the evolution chain with a current-form marker.
-   The 2D sprite layer stays on top of the 3D layer until the viewer's first
-   "load" event, then fades out. The DOM is touched only through createElement
-   and textContent, never innerHTML. */
-function unmountCatchViewer(){
-  var wrap = document.getElementById("catchArt3d");
-  if (!wrap) return;
-  wrap.classList.remove("ready");
-  var viewer = wrap.getElementsByTagName("model-viewer")[0];
-  if (viewer){
-    // Drop the src before detaching so the model stops loading; listeners on
-    // the element are garbage-collected with it.
-    viewer.removeAttribute("src");
-    wrap.removeChild(viewer);
-  }
-}
+/* ============ CATCH MODAL (AND-38, shared component AND-40) ============
+   The modal itself — big square 3D viewer on the left, info on the right —
+   lives in js/ui/pokemonmodal.js and is shared with the detail flow, so the
+   two screens can never drift apart. This file only wires the catch-side
+   orchestration: the collection update, opening the modal and the session
+   advance when it closes. */
 
-function mountCatchViewer(dex, name){
-  unmountCatchViewer();
-  var wrap = document.getElementById("catchArt3d");
-  if (!wrap) return;
-  var viewer = PM.model3d ? PM.model3d.viewer(dex, name) : null;
-  if (!viewer) return;
-  wrap.appendChild(viewer);
-  PM.model3d.load().catch(function(){ /* vendor failed: the sprite stays */ });
-  viewer.addEventListener("load", function(){ wrap.classList.add("ready"); });
-}
-
-// One evolution-chain row: small sprite (emoji fallback) + english name.
-// The current form gets a .current marker (outline); future forms stay locked.
-function chainStageEl(stage, isCurrent, isDone){
-  var row = document.createElement("div");
-  row.className = "evo-stage" + (isDone ? " done" : " locked") + (isCurrent ? " current" : "");
-  var art = document.createElement("span");
-  art.className = "es-art";
-  var url = imgUrl(stage.dex);
-  if (url){
-    var img = document.createElement("img");
-    img.alt = "";
-    img.src = url;
-    img.addEventListener("error", function(){
-      img.style.display = "none";
-      emo.style.display = "block";
-    });
-    art.appendChild(img);
-  }
-  var emo = document.createElement("span");
-  emo.className = "es-emoji";
-  emo.textContent = stage.emoji || "⭐";
-  emo.style.display = url ? "none" : "block";
-  art.appendChild(emo);
-  row.appendChild(art);
-  var info = document.createElement("div");
-  info.className = "es-info";
-  var name = document.createElement("div");
-  name.className = "es-name";
-  name.textContent = enName(stage.dex) || stage.name;
-  info.appendChild(name);
-  if (isCurrent){
-    var tag = document.createElement("div");
-    tag.className = "es-tag";
-    tag.textContent = PM.t("modal.currentForm");
-    info.appendChild(tag);
-  }
-  row.appendChild(info);
-  return row;
-}
+// Advancing the session on close is the game flow's job, not the modal's:
+// register the hook the component calls on every close path (button, Escape,
+// backdrop). In the detail flow there is no session, so there is nothing to
+// advance and the hook simply does nothing.
+PM.pokemonModal.setOnClose(function(){
+  if (PM.sessionUI.active()) PM.sessionUI.afterCatch();
+});
 
 function catchPokemon(){
   // Only pokemon that can still evolve may be caught.
@@ -236,37 +181,11 @@ function catchPokemon(){
   collection[p.id] = newStage;
 
   var st = stageOf(p, newStage);
-  var stars = starsFor(newStage);
-
-  // image with emoji fallback, on top of the 3D layer
-  var img = document.getElementById("modalImg");
-  img.onerror = function(){ img.style.display="none"; document.getElementById("modalEmoji").style.display="block"; };
-  img.style.display = "block";
-  document.getElementById("modalEmoji").style.display = "none";
-  img.src = imgUrl(st.dex);
-  mountCatchViewer(st.dex, st.name);
-
-  // English-only info (AND-38): name, rarity, properties, evolution chain.
-  document.getElementById("modalName").textContent = enName(st.dex) || st.name;
-  document.getElementById("modalStars").textContent = starsStr(stars) + "  (" + stars + "/5)";
-  document.getElementById("modalAbility").textContent = "⚡ " + (st.ability || "");
-
-  // Evolution chain: small images, english names, current-form marker.
-  var chainEl = document.getElementById("modalChain");
-  while (chainEl.firstChild) chainEl.removeChild(chainEl.firstChild);
-  p.stages.forEach(function(s, i){
-    chainEl.appendChild(chainStageEl(s, i === newStage, i <= newStage));
-  });
-
-  var evoEl = document.getElementById("modalEvo");
-  if (cur === -1){
-    evoEl.textContent = PM.t("modal.newPokemon");
-  } else if (newStage < p.stages.length - 1){
-    evoEl.textContent = PM.t("modal.nextForm", { name: enName(p.stages[newStage + 1].dex) || p.stages[newStage + 1].name });
-  } else {
-    evoEl.textContent = PM.t("modal.strongestForm");
-  }
-  document.getElementById("overlay").classList.add("active");
+  // The shared modal renders the info column and the chain; a first catch gets
+  // the "new Pokémon" note instead of the next-form note.
+  var opts = {};
+  if (cur === -1) opts.evoNote = PM.t("modal.newPokemon");
+  PM.pokemonModal.open(p.id, collection, POKEMON, opts);
   PM.sessionUI.onCatch(st.name, st.dex);
   if (PM && PM.emit) PM.emit("catch:done", { evolved: evolved });
   saveGame();
@@ -276,32 +195,15 @@ function catchPokemon(){
 function showCollectionComplete(){
   // The trophy is a plain emoji: no model, and any viewer left from a previous
   // catch is unmounted so the modal never shows a stale model.
-  unmountCatchViewer();
-  var img = document.getElementById("modalImg");
-  img.style.display = "none";
-  var emo = document.getElementById("modalEmoji");
-  emo.style.display = "block";
-  emo.textContent = "🏆";
-  document.getElementById("modalName").textContent = PM.t("modal.completeTitle");
-  document.getElementById("modalStars").textContent = PM.t("modal.complete");
-  document.getElementById("modalAbility").textContent = "";
-  var chainEl = document.getElementById("modalChain");
-  while (chainEl.firstChild) chainEl.removeChild(chainEl.firstChild);
-  var evoEl = document.getElementById("modalEvo");
-  evoEl.textContent = PM.t("modal.completeNote");
-  document.getElementById("overlay").classList.add("active");
+  PM.pokemonModal.showTrophy();
 }
 
 function closeModal(){
-  unmountCatchViewer();
-  document.getElementById("overlay").classList.remove("active");
-  if (PM.sessionUI.active()) { PM.sessionUI.afterCatch(); return; }
-  newQuestion();
+  PM.pokemonModal.close();
 }
 function closeModalOpenCatalog(){
-  unmountCatchViewer();
-  document.getElementById("overlay").classList.remove("active");
   if (PM.sessionUI) PM.sessionUI.abort();
+  PM.pokemonModal.close();
   openCatalog();
 }
 
