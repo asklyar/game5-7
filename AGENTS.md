@@ -16,3 +16,5 @@
   "Tests" or "Saves" sections.
 - No third-party runtime requests: sprites, fonts and all assets are
   self-hosted under `assets/` and `fonts/`.
+- Branch from origin/main; after merging, delete the feature branch and
+  prune its worktree.
