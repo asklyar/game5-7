@@ -2,7 +2,7 @@
 
 ## Done
 
-### Phase 1 — infrastructure (branch `feat/3d-pokemon-models`, 2 commits)
+### Phase 1 — infrastructure (branch `feat/3d-pokemon-models`)
 
 - `assets/vendor/model-viewer.min.js` — vendored UMD build (934 KB), no third-party requests at runtime.
 - `assets/models/` — all 389 `.glb` models self-hosted (73 MB total, 0 failed downloads).
@@ -18,19 +18,38 @@
 - Magic-byte check on sample of 5 models: all `glTF`.
 - Working tree clean, both commits on `feat/3d-pokemon-models`.
 
-## Remaining per the plan
+### Phase 2 — integration into the real UI: DONE (commit `aeac372`)
 
-### Phase 2 — integration into the real UI
+- `js/ui/model3d.js` (new): lazily injects the vendor script on first card
+  open (promise cached, cleared on script error); builds `<model-viewer>` via
+  `createElement`/`setAttribute` only (never innerHTML) with the 3d-test.html
+  attribute set and a Ukrainian `alt` from `strings.js`.
+- `js/ui/pokedetail.js`: sprite renders first and stays on top (z-index 2) until
+  the viewer fires `'load'`, then `.ready` fades to 3D. Vendor-script failure
+  falls back to sprite-only, no broken layout.
+- `css/main.css`: `.pd-art3d` styles on existing tokens; `.ready` opacity
+  transition, disabled under reduced motion.
+- `index.html`: one script tag for `model3d.js`; the 934 KB vendor file is
+  never on the critical path.
+- `tests/e2e/models3d.spec.js` (new): same-origin `.glb` request guard +
+  sprite-visible-before-load assertions. Suite: 183/183 unit, 55/55 e2e.
 
-- `js/ui/pokedetail.js`: render `<model-viewer>` in the detail card only (lazy: `.glb` fetched on open, never on list view).
-- Keep `<img>` sprites in the strip/menu/catalog where 8 KB beats 58 KB and 3D adds nothing.
-- Poster-frame fallback: for the 5 heavy models (>1 MB: ids 110, 149, 150, 160, 249), show the 2D sprite immediately and stream the 3D in behind it, swapping when `model-viewer` fires `load`.
-- Respect the design system: `camera-controls`, `auto-rotate` at 24deg/s, `interaction-prompt="none"`, touch-action locked — matching `3d-test.html` config.
+### Phase 3 — model optimization: SKIPPED (decision 2026-12-11)
 
-### Phase 3 — optimization & tests (optional but recommended)
+Explored but not applied. Findings worth keeping:
 
-- Re-encode the 5 heavy models with `gltf-transform` (the upstream repo's own tool): textures 1024→512, geometry Draco, target ≤2 MB each → total drops from 73 MB → ~35 MB, Lugia from 24 s → ~4 s @ 5 Mbps.
-- Extend `tests/e2e/no-third-party.spec.js`: assert `.glb` requests are same-origin, and add a size-budget test (`assets/models/` < 80 MB) so the bundle can't silently bloat.
+- The 5 heavy models (110: 1.5 MB, 149: 5.4 MB, 150: 7.2 MB, 160: 12.1 MB,
+  249: 14.4 MB; 40.6 MB total) are dominated by **animation keyframe data as
+  plain float32** (~70% of 249.glb). meshopt/CLI compression does not touch it.
+- Best `@gltf-transform/cli optimize --compress meshopt --texture-compress webp`
+  result: 31.5% total reduction (40.6 → 27.8 MB), only 110 dropped meaningfully.
+- A JS-API animation-reduction pass would need a working `draco3d` decoder under
+  Node 26 (`decoderModule.DT_FLOAT32` undefined there) — unresolved.
+- If revisiting: the lever is animation data (fewer keyframes / strip unused
+  clips), not geometry or textures.
+
+73 MB total is accepted for now; the sprite-first fallback already protects
+slow connections for the heaviest models.
 
 ## Key numbers
 
