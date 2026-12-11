@@ -1,14 +1,15 @@
 /* ============ 3D MODEL VIEWER (3D plan, phase 2) ============
    Lazy-loads the self-hosted model-viewer vendor script and builds the
-   configured <model-viewer> element for the detail card (E12). The 934 KB
-   vendor script is never a blocking tag in index.html: it is injected on
-   demand the first time a detail card opens, and the promise is cached, so
-   later opens never re-inject it. Until the custom element is defined the
-   element below is an inert unknown tag, so the card keeps showing its 2D
-   sprite. The DOM is touched only through createElement and setAttribute,
-   never innerHTML. The Draco decoder is self-hosted under assets/vendor/draco/
-   (the viewer defaults to a gstatic.com CDN, which the no-third-party rule
-   forbids). */
+   configured <model-viewer> element for the detail card (E12) and the home
+   strip (AND-42). The 934 KB vendor script is never a blocking tag in
+   index.html: it is injected on demand the first time a viewer is needed, and
+   the promise is cached, so later opens never re-inject it and every viewer on
+   the screen shares the one load. Until the custom element is defined the
+   element below is an inert unknown tag, so the card and the strip keep showing
+   their 2D layer. The DOM is touched only through createElement and
+   setAttribute, never innerHTML. The Draco decoder is self-hosted under
+   assets/vendor/draco/ (the viewer defaults to a gstatic.com CDN, which the
+   no-third-party rule forbids). */
 window.PM = window.PM || {};
 (function(P){
   var VENDOR = "assets/vendor/model-viewer.min.js";
@@ -55,25 +56,34 @@ window.PM = window.PM || {};
   }
 
   // Builds the configured viewer for one dex number, or null when there is no DOM.
-  // Attribute set matches 3d-test.html, the working reference page.
-  function viewer(dex, name){
+  // Attribute set matches 3d-test.html, the working reference page. opts.deferSrc
+  // leaves the element without src so the caller can set it later (the home strip
+  // loads its models only after the menu has painted, never before the first frame).
+  // opts.compact drops the interactive attributes (camera-controls and the drag
+  // hint): the strip is a small auto-rotating preview, and the icon itself stays a
+  // plain button, so a tap opens the detail card instead of grabbing the gesture.
+  function viewer(dex, name, opts){
+    opts = opts || {};
     if (typeof document === "undefined" || !document.createElement) return null;
     var url = (P.data && P.data.modelUrl) ? P.data.modelUrl(dex) : "";
     if (!url) return null;
     var v = document.createElement("model-viewer");
-    v.setAttribute("camera-controls", "");
+    if (!opts.compact){
+      v.setAttribute("camera-controls", "");
+      v.setAttribute("interaction-prompt", "none");
+    }
     if (autoRotateOn()){
       v.setAttribute("auto-rotate", "");
       v.setAttribute("rotation-per-second", "24deg");
     }
-    v.setAttribute("interaction-prompt", "none");
     v.setAttribute("touch-action", "none");
     v.setAttribute("shadow-intensity", "1");
     v.setAttribute("exposure", "0.8");
     v.setAttribute("alt", P.t("detail.model3d.alt", { name: name || "" }));
-    // src is set only here, when the card opens — never before, and never a
-    // remote URL: models are self-hosted like the sprites.
-    v.setAttribute("src", url);
+    // src is never a remote URL: models are self-hosted like the sprites. The
+    // detail card sets it right away when it opens; the home strip defers it
+    // (opts.deferSrc) and sets it only after the menu has painted.
+    if (!opts.deferSrc) v.setAttribute("src", url);
     return v;
   }
 
