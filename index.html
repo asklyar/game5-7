@@ -144,20 +144,31 @@
 
 <!-- Catch overlay (U01): the one place with motion -->
 <div class="overlay" id="overlay">
-  <div class="modal catch-modal">
-    <!-- 3D art (3D plan, phase 3): the 2D sprite layer stays on top until the
-         viewer's first "load" event, then fades out. The <model-viewer> is
-         mounted underneath by js/ui/game.js when the modal opens. -->
-    <div class="catch-art3d" id="catchArt3d">
-      <div class="catch-art" id="catchArt">
-        <div class="poke-emoji" id="modalEmoji">&#129430;</div>
-        <img id="modalImg" src="" alt="">
+  <div class="modal catch-modal wide">
+    <button class="icon-btn close-btn" type="button" data-action="close-modal" data-i18n-aria="detail.close">✕</button>
+    <div class="catch-grid">
+      <!-- Left column: 3D viewer -->
+      <div class="catch-viewer-col">
+        <!-- 3D art (3D plan, phase 3): the 2D sprite layer stays on top until the
+             viewer's first "load" event, then fades out. The <model-viewer> is
+             mounted underneath by js/ui/game.js when the modal opens. -->
+        <div class="catch-art3d" id="catchArt3d">
+          <div class="catch-art" id="catchArt">
+            <div class="poke-emoji" id="modalEmoji">&#129430;</div>
+            <img id="modalImg" src="" alt="">
+          </div>
+        </div>
+        <div class="drag-hint">Drag to rotate</div>
+      </div>
+      <!-- Right column: info -->
+      <div class="catch-info-col">
+        <div class="poke-name" id="modalName"></div>
+        <div class="stars" id="modalStars">&#9733;&#9733;&#9733;</div>
+        <div class="ability-note" id="modalAbility"></div>
+        <div class="evo-note" id="modalEvo"></div>
+        <div class="evo-chain" id="modalChain"></div>
       </div>
     </div>
-    <div class="poke-name" id="modalName"></div>
-    <div class="stars" id="modalStars">&#9733;&#9733;&#9733;</div>
-    <div class="ability-note" id="modalAbility"></div>
-    <div class="evo-note" id="modalEvo"></div>
     <div class="catch-actions">
       <button class="btn primary big" data-action="close-modal" data-i18n="modal.next"></button>
       <button class="btn small link-btn" data-action="close-modal-catalog" data-i18n="menu.catalog"></button>
