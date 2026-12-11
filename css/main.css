@@ -498,7 +498,10 @@ body.night .week-line { color: var(--muted); }
   border: var(--bw) solid var(--outline); border-radius: 50%; box-shadow: var(--shadow);
   --poster-color: transparent;
 }
-.catch-art3d.ready .catch-art { opacity: 0; pointer-events: none; }
+/* animation: none is required here: the catch-in keyframes animate opacity and
+   end on 1, and an animation always beats a plain declaration — without it the
+   sprite never fades out and the 3D view stays hidden underneath. */
+.catch-art3d.ready .catch-art { animation: none; opacity: 0; pointer-events: none; }
 /* Touch devices: the viewer must not turn a drag into a page scroll. */
 .catch-art3d model-viewer { touch-action: none; }
 @keyframes catch-in { from { transform: scale(0.2) rotate(-25deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }

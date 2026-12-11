@@ -67,6 +67,12 @@ test('the 2D sprite stays visible while the 3D model is still loading, then the 
   await Promise.all(held.splice(0).map((r) => r.continue()));
   await page.unroute('**/assets/models/*.glb');
   await expect(page.locator('#overlay .catch-art3d')).toHaveClass(/ready/, { timeout: 30000 });
+
+  // The fade-out must be real, not just a class flip: once the 0.4s transition
+  // finishes the sprite layer is fully transparent and the 3D view is what shows.
+  await page.waitForTimeout(600);
+  const opacity = await page.locator('#overlay .catch-art3d .catch-art').evaluate((e) => getComputedStyle(e).opacity);
+  expect(opacity).toBe('0');
 });
 
 test('closing the modal unmounts the viewer; the next catch mounts exactly one viewer (no leaks)', async ({ page }) => {
