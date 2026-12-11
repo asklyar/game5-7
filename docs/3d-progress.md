@@ -51,6 +51,16 @@ Explored but not applied. Findings worth keeping:
 73 MB total is accepted for now; the sprite-first fallback already protects
 slow connections for the heaviest models.
 
+### Hotfix — self-hosted Draco decoder (commit `27548ce`)
+
+The vendored model-viewer defaults its Draco decoder to a gstatic.com CDN,
+which violates the no-third-party rule. Fix: vendor the decoder under
+`assets/vendor/draco/` (draco_decoder.js, draco_wasm_wrapper.js,
+draco_decoder.wasm) and point the viewer at it via the class static setter
+(`self.ModelViewerElement.ModelViewerElement.dracoDecoderLocation`) before any
+model loads. Applied in `js/ui/model3d.js` and `3d-test.html`. Verified on
+prod: zero non-same-origin requests, models load, no page errors.
+
 ## Key numbers
 
 - 198 families, 389 unique dex ids (range 1–460), 73 MB of 3D models total.
