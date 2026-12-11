@@ -142,16 +142,18 @@
 
 </div>
 
-<!-- Catch overlay (U01): the one place with motion -->
+<!-- Shared Pokémon modal (AND-40): the one place with motion. Both the catch flow
+     and the detail flow (a tap on a caught icon in the strip or the catalog) open
+     this same wide modal, so the two screens can never drift apart. -->
 <div class="overlay" id="overlay">
   <div class="modal catch-modal wide">
     <button class="icon-btn close-btn" type="button" data-action="close-modal" data-i18n-aria="detail.close">✕</button>
     <div class="catch-grid">
       <!-- Left column: 3D viewer -->
       <div class="catch-viewer-col">
-        <!-- 3D art (3D plan, phase 3): the 2D sprite layer stays on top until the
-             viewer's first "load" event, then fades out. The <model-viewer> is
-             mounted underneath by js/ui/game.js when the modal opens. -->
+        <!-- 3D art: the 2D sprite layer stays on top until the viewer's first "load"
+             event, then fades out. The <model-viewer> is mounted underneath by
+             js/ui/pokemonmodal.js when the modal opens. -->
         <div class="catch-art3d" id="catchArt3d">
           <div class="catch-art" id="catchArt">
             <div class="poke-emoji" id="modalEmoji">&#129430;</div>
@@ -172,16 +174,6 @@
     <div class="catch-actions">
       <button class="btn primary big" data-action="close-modal" data-i18n="modal.next"></button>
       <button class="btn small link-btn" data-action="close-modal-catalog" data-i18n="menu.catalog"></button>
-    </div>
-  </div>
-</div>
-
-<!-- Pokémon detail card (E12): opened by tapping a strip icon -->
-<div class="overlay" id="pokeDetail">
-  <div class="modal poke-detail" role="dialog" aria-modal="true">
-    <div id="pdBody"></div>
-    <div class="row">
-      <button class="btn primary" id="pdClose" type="button" data-action="close-poke" data-i18n="detail.close"></button>
     </div>
   </div>
 </div>
@@ -222,7 +214,7 @@
 <script src="js/features/sound.js"></script>
 <script src="js/ui/strip.js"></script>
 <script src="js/ui/model3d.js"></script>
-<script src="js/ui/pokedetail.js"></script>
+<script src="js/ui/pokemonmodal.js"></script>
 <script src="js/game.js"></script>
 <script src="js/ui/game.js"></script>
 <script src="js/ui/session.js"></script>

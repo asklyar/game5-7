@@ -1,4 +1,6 @@
-// Pokémon detail card (E12): pure model for the card opened from the strip.
+// Shared Pokémon modal (AND-40): pure model for the wide modal opened from the
+// strip, the catalog or the catch flow. The model is the same for every entry
+// point, so the two screens can never drift apart.
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
@@ -24,11 +26,11 @@ function load() {
   sandbox.window = sandbox;
   sandbox.document = null; // model never touches the DOM
   vm.runInNewContext(read('js', 'ui', 'strip.js'), sandbox);
-  vm.runInNewContext(read('js', 'ui', 'pokedetail.js'), sandbox);
-  return sandbox.PM.pokeDetail;
+  vm.runInNewContext(read('js', 'ui', 'pokemonmodal.js'), sandbox);
+  return sandbox.PM.pokemonModal;
 }
 
-test('pokedetail: model is null for uncaught, invalid or unknown Pokémon', () => {
+test('pokemonmodal: model is null for uncaught, invalid or unknown Pokémon', () => {
   const dd = load();
   assert.strictEqual(dd.model({}, CATALOG, '1'), null);
   assert.strictEqual(dd.model({ '1': -1 }, CATALOG, '1'), null);
@@ -38,7 +40,7 @@ test('pokedetail: model is null for uncaught, invalid or unknown Pokémon', () =
   assert.strictEqual(dd.model(null, CATALOG, '1'), null);
 });
 
-test('pokedetail: first form shows next evolution, 1 star, full chain with only the first done', () => {
+test('pokemonmodal: first form shows next evolution, 1 star, full chain with only the first done', () => {
   const m = load().model({ '1': 0 }, CATALOG, '1');
   const { chain, ...rest } = m;
   assert.deepStrictEqual(plain(rest), {
@@ -50,7 +52,7 @@ test('pokedetail: first form shows next evolution, 1 star, full chain with only 
   ]);
 });
 
-test('pokedetail: middle form marks earlier forms done and points to the last form', () => {
+test('pokemonmodal: middle form marks earlier forms done and points to the last form', () => {
   const m = load().model({ '1': 1 }, CATALOG, '1');
   assert.strictEqual(m.name, 'A2');
   assert.strictEqual(m.stage, 1);
@@ -60,14 +62,14 @@ test('pokedetail: middle form marks earlier forms done and points to the last fo
   assert.strictEqual(m.chain[1].ability, 'X2');
 });
 
-test('pokedetail: strongest form has no next evolution', () => {
+test('pokemonmodal: strongest form has no next evolution', () => {
   const m = load().model({ '1': 2 }, CATALOG, '1');
   assert.strictEqual(m.nextName, null);
   assert.strictEqual(m.stars, 3);
   assert.deepStrictEqual(plain(m.chain.map((s) => s.done)), [true, true, true]);
 });
 
-test('pokedetail: single-stage Pokémon has a one-item chain and no next form', () => {
+test('pokemonmodal: single-stage Pokémon has a one-item chain and no next form', () => {
   const m = load().model({ '4': 0 }, CATALOG, '4');
   assert.strictEqual(m.nextName, null);
   assert.strictEqual(m.total, 1);

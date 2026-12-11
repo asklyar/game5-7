@@ -1,5 +1,8 @@
-// 3D plan, phase 2: the detail card hosts a self-hosted <model-viewer> that lazy-loads
-// the vendor script only when the card opens, and only same-origin assets are requested.
+// 3D plan, phase 2 / AND-40: the shared wide modal hosts a self-hosted
+// <model-viewer> that lazy-loads the vendor script only when the modal opens, and
+// only same-origin assets are requested. The 2D sprite layer stays on top and
+// visible while the model loads, then the wrapper (.catch-art3d) gets .ready and
+// the sprite fades out, so the modal is never empty.
 //
 // The first POKEMON is seeded as caught through the stored profile record (the same
 // pattern as no-third-party.spec.js) so the strip has an icon to tap.
@@ -30,52 +33,73 @@ function trackRequests(page, sink) {
   });
 }
 
-test('vendor script is lazy: no model-viewer request before the first card open, then all-same-origin', async ({ page }) => {
-  const urls = [];
-  trackRequests(page, urls);
+test.describe('shared modal 3D viewer (AND-40)', () => {
+  test('vendor script is lazy: no model-viewer request before the first modal open, then all-same-origin', async ({ page }) => {
+    const urls = [];
+    trackRequests(page, urls);
 
-  await openMenu(page);
-  await seedOneCaught(page);
-  // The 934 KB vendor script must never be a blocking tag: it is not requested on load.
-  expect(urls.filter((u) => u.pathname.endsWith('model-viewer.min.js'))).toEqual([]);
+    await openMenu(page);
+    await seedOneCaught(page);
+    // The 934 KB vendor script must never be a blocking tag: it is not requested on load.
+    expect(urls.filter((u) => u.pathname.endsWith('model-viewer.min.js'))).toEqual([]);
 
-  await page.locator('#caughtStripMenu .strip-icon').first().click();
-  await expect(page.locator('#pokeDetail')).toHaveClass(/active/);
+    await page.locator('#caughtStripMenu .strip-icon').first().click();
+    await expect(page.locator('#overlay')).toHaveClass(/active/);
 
-  const viewer = page.locator('#pdBody model-viewer');
-  await expect(viewer).toHaveCount(1);
-  const src = await viewer.getAttribute('src');
-  expect(src).toMatch(/^assets\/models\/\d+\.glb$/);
+    const viewer = page.locator('#overlay model-viewer');
+    await expect(viewer).toHaveCount(1);
+    const src = await viewer.getAttribute('src');
+    expect(src).toMatch(/^assets\/models\/\d+\.glb$/);
 
-  // The model is same-origin, and so is the lazily injected vendor script.
-  await expect(page.locator('#pdBody .pd-art3d')).toHaveClass(/ready/, { timeout: 30000 });
-  const vendor = urls.filter((u) => u.pathname.endsWith('model-viewer.min.js'));
-  const models = urls.filter((u) => u.pathname.endsWith('.glb'));
-  expect(vendor.length).toBe(1);
-  expect(models.length).toBe(1);
-  for (const u of [...vendor, ...models]) {
-    expect(['localhost', '127.0.0.1']).toContain(u.hostname);
-    expect(u.pathname.startsWith('/assets/')).toBe(true);
-  }
-});
+    // The model is same-origin, and so is the lazily injected vendor script.
+    await expect(page.locator('#overlay .catch-art3d')).toHaveClass(/ready/, { timeout: 30000 });
+    const vendor = urls.filter((u) => u.pathname.endsWith('model-viewer.min.js'));
+    const models = urls.filter((u) => u.pathname.endsWith('.glb'));
+    expect(vendor.length).toBe(1);
+    expect(models.length).toBe(1);
+    for (const u of [...vendor, ...models]) {
+      expect(['localhost', '127.0.0.1']).toContain(u.hostname);
+      expect(u.pathname.startsWith('/assets/')).toBe(true);
+    }
+  });
 
-test('the 2D sprite stays visible while the 3D model is still loading, then the card swaps to 3D', async ({ page }) => {
-  // Hold every model request so the viewer stays in its loading state while we assert.
-  const held = [];
-  await page.route('**/assets/models/*.glb', (route) => { held.push(route); });
+  test('the 2D sprite stays visible while the 3D model is still loading, then the modal swaps to 3D', async ({ page }) => {
+    // Hold every model request so the viewer stays in its loading state while we assert.
+    const held = [];
+    await page.route('**/assets/models/*.glb', (route) => { held.push(route); });
 
-  await openMenu(page);
-  await seedOneCaught(page);
-  await page.locator('#caughtStripMenu .strip-icon').first().click();
-  await expect(page.locator('#pokeDetail')).toHaveClass(/active/);
+    await openMenu(page);
+    await seedOneCaught(page);
+    await page.locator('#caughtStripMenu .strip-icon').first().click();
+    await expect(page.locator('#overlay')).toHaveClass(/active/);
 
-  // The model has not finished loading: the sprite <img> is what the kid sees.
-  const img = page.locator('#pdBody .pd-art3d .pd-art img');
-  await expect(img).toBeVisible();
-  await expect(page.locator('#pdBody .pd-art3d')).not.toHaveClass(/ready/);
+    // The model has not finished loading: the sprite <img> is what the kid sees.
+    const img = page.locator('#overlay .catch-art3d #modalImg');
+    await expect(img).toBeVisible();
+    await expect(page.locator('#overlay .catch-art3d')).not.toHaveClass(/ready/);
 
-  // Let the held request through: the model loads and the card fades to the 3D view.
-  await Promise.all(held.splice(0).map((r) => r.continue()));
-  await page.unroute('**/assets/models/*.glb');
-  await expect(page.locator('#pdBody .pd-art3d')).toHaveClass(/ready/, { timeout: 30000 });
+    // Let the held request through: the model loads and the modal fades to the 3D view.
+    await Promise.all(held.splice(0).map((r) => r.continue()));
+    await page.unroute('**/assets/models/*.glb');
+    await expect(page.locator('#overlay .catch-art3d')).toHaveClass(/ready/, { timeout: 30000 });
+  });
+
+  test('closing the modal unmounts the viewer; the next open mounts exactly one viewer (no leaks)', async ({ page }) => {
+    await openMenu(page);
+    await seedOneCaught(page);
+    await page.locator('#caughtStripMenu .strip-icon').first().click();
+    await expect(page.locator('#overlay model-viewer')).toHaveCount(1);
+
+    await page.locator('#overlay .close-btn').click();
+    await expect(page.locator('#overlay')).not.toHaveClass(/active/);
+    // Closing frees the model: no <model-viewer> is left mounted in the modal.
+    await expect(page.locator('#overlay model-viewer')).toHaveCount(0);
+
+    // Re-opening mounts a fresh viewer, and only one.
+    await page.locator('#caughtStripMenu .strip-icon').first().click();
+    await expect(page.locator('#overlay')).toHaveClass(/active/);
+    await expect(page.locator('#overlay model-viewer')).toHaveCount(1);
+    const src = await page.locator('#overlay model-viewer').getAttribute('src');
+    expect(src).toMatch(/^assets\/models\/\d+\.glb$/);
+  });
 });
