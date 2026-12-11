@@ -44,7 +44,8 @@ test('models: total size under 80 MB', () => {
 
 test('models: no source file references another origin', () => {
   for (const f of ['js/data/pokemon.js', 'js/data/pokemon-extra.js',
-                   'js/ui/game.js', 'js/ui/pokedetail.js', 'js/ui/strip.js']) {
+                   'js/ui/game.js', 'js/ui/pokedetail.js', 'js/ui/strip.js',
+                   'js/ui/model3d.js']) {
     assert.doesNotMatch(fs.readFileSync(path.join(root, f), 'utf8'), /https?:\/\//, f);
   }
 });

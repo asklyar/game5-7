@@ -85,6 +85,22 @@ window.PM = window.PM || {};
     return box;
   }
 
+  // Art block: the 2D sprite always shows first. When the 3D viewer element is
+  // available it sits underneath the sprite, and the sprite stays on top until
+  // the model fires its first "load" event — a kid never stares at an empty box,
+  // even for the heavy (>1 MB) models. If the vendor script fails, the sprite
+  // simply remains the only view.
+  function artBlock(m){
+    var wrap = el("div", "pd-art3d");
+    wrap.appendChild(sprite(m.dex, m.emoji, "pd-art"));
+    var viewer = P.model3d ? P.model3d.viewer(m.dex, m.name) : null;
+    if (!viewer) return wrap;
+    wrap.appendChild(viewer);
+    P.model3d.load().catch(function(){ /* vendor failed: the sprite stays */ });
+    viewer.addEventListener("load", function(){ wrap.classList.add("ready"); });
+    return wrap;
+  }
+
   function fill(m){
     var body = document.getElementById(BODY_ID);
     while (body.firstChild) body.removeChild(body.firstChild);
@@ -92,7 +108,7 @@ window.PM = window.PM || {};
     var title = el("h2", null, m.en ? m.name + " \u00b7 " + m.en : m.name);
     title.id = "pdName";
     body.appendChild(title);
-    body.appendChild(sprite(m.dex, m.emoji, "pd-art"));
+    body.appendChild(artBlock(m));
     body.appendChild(el("div", "pd-stars", starsText(m.stars)));
     body.appendChild(el("div", "pd-ability", P.t("detail.ability", { ability: m.ability })));
     body.appendChild(el("div", "muted", P.t("detail.form", { n: m.stage + 1, total: m.total })));

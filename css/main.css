@@ -549,6 +549,18 @@ body.no-anim, body.no-anim *, body.no-anim *::before, body.no-anim *::after { an
 }
 .pd-art img { width: 140px; height: 140px; object-fit: contain; image-rendering: pixelated; display: block; }
 .pd-art .pd-emoji { font-size: 90px; line-height: 1; }
+/* 3D viewer (3D plan, phase 2): the 2D sprite sits on top and stays visible until
+   the model fires its first "load", then the sprite fades out and the 3D view takes
+   over, so the kid never sees an empty box while a heavy model loads. */
+.pd-art3d { position: relative; width: 160px; height: 160px; margin: 0 auto; }
+.pd-art3d .pd-art { position: absolute; inset: 0; z-index: 2; transition: opacity 0.4s ease; }
+.pd-art3d model-viewer {
+  width: 100%; height: 100%;
+  background: var(--candy-yellow);
+  border: var(--bw) solid var(--outline); border-radius: 50%; box-shadow: var(--shadow);
+  --poster-color: transparent;
+}
+.pd-art3d.ready .pd-art { opacity: 0; pointer-events: none; }
 .pd-stars { font-size: 30px; color: var(--star); margin-top: 10px; }
 .pd-ability { font-size: var(--fs-caption); color: var(--info); font-weight: bold; margin: 6px 0; }
 .pd-next { font-size: var(--fs-caption); margin: 6px 0; }

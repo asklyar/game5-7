@@ -100,6 +100,7 @@ window.PM = window.PM || {};
       "detail.next": "→ Наступна форма: {name}",
       "detail.strongest": "Найсильніша форма!",
       "detail.chainTitle": "Еволюції",
+      "detail.model3d.alt": "3D-модель: {name}",
 
       // E01 daily session
       "session.start": "⚡ Грати сьогодні",
