@@ -1,8 +1,9 @@
 // 3D plan, phase 2 / AND-40: the shared wide modal hosts a self-hosted
-// <model-viewer> that lazy-loads the vendor script only when the modal opens, and
-// only same-origin assets are requested. The 2D sprite layer stays on top and
-// visible while the model loads, then the wrapper (.catch-art3d) gets .ready and
-// the sprite fades out, so the modal is never empty.
+// <model-viewer> that lazy-loads the vendor script on demand, and only same-origin
+// assets are requested. The 2D sprite layer stays on top and visible while the
+// model loads, then the wrapper (.catch-art3d) gets .ready and the sprite fades
+// out, so the modal is never empty. Since AND-42 the home strip renders the same
+// viewers, so the vendor script and the cached load are shared between the two.
 //
 // The first POKEMON is seeded as caught through the stored profile record (the same
 // pattern as no-third-party.spec.js) so the strip has an icon to tap.
@@ -34,14 +35,18 @@ function trackRequests(page, sink) {
 }
 
 test.describe('shared modal 3D viewer (AND-40)', () => {
-  test('vendor script is lazy: no model-viewer request before the first modal open, then all-same-origin', async ({ page }) => {
+  test('vendor script is lazy: never a blocking tag, requested on demand when the strip needs it, then all-same-origin', async ({ page }) => {
     const urls = [];
     trackRequests(page, urls);
 
     await openMenu(page);
-    await seedOneCaught(page);
-    // The 934 KB vendor script must never be a blocking tag: it is not requested on load.
+    // A fresh profile has no catches, so the 934 KB vendor script is not requested on load.
     expect(urls.filter((u) => u.pathname.endsWith('model-viewer.min.js'))).toEqual([]);
+
+    await seedOneCaught(page);
+    // The strip now shows the catch as a 3D model: the vendor script is requested on
+    // demand, and the cached promise means every viewer on the screen shares the one load.
+    await expect(page.locator('#caughtStripMenu .strip-icon model-viewer')).toHaveCount(1);
 
     await page.locator('#caughtStripMenu .strip-icon').first().click();
     await expect(page.locator('#overlay')).toHaveClass(/active/);
@@ -56,7 +61,9 @@ test.describe('shared modal 3D viewer (AND-40)', () => {
     const vendor = urls.filter((u) => u.pathname.endsWith('model-viewer.min.js'));
     const models = urls.filter((u) => u.pathname.endsWith('.glb'));
     expect(vendor.length).toBe(1);
-    expect(models.length).toBe(1);
+    // The strip and the modal both request the model, so the count is no longer a
+    // single request; what matters is that every model URL is same-origin.
+    expect(models.length).toBeGreaterThan(0);
     for (const u of [...vendor, ...models]) {
       expect(['localhost', '127.0.0.1']).toContain(u.hostname);
       expect(u.pathname.startsWith('/assets/')).toBe(true);

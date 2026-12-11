@@ -415,8 +415,24 @@ body.night .week-line { color: var(--muted); }
 .strip-icon:nth-child(3n+2) { transform: rotate(1.5deg); }
 .strip-icon:hover { transform: translateY(-4px) rotate(0) scale(1.05); }
 .strip-icon:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
-.strip-icon .strip-img { width: 104px; height: 104px; object-fit: contain; image-rendering: pixelated; display: block; }
-.strip-icon .strip-emoji { font-size: 68px; line-height: 1; }
+/* 3D viewer (AND-42): the same 104x104 art area the 2D sprite occupied. The
+   model auto-rotates like in the modals; touch-action: none keeps a drag on the
+   icon from turning into a page scroll. */
+.strip-icon model-viewer {
+  width: 104px; height: 104px; display: block;
+  background: var(--card);
+  --poster-color: transparent;
+  touch-action: none;
+  pointer-events: none;
+}
+/* The emoji layer sits on top and stays visible while the model loads, hiding on
+   the viewer's first "load"; on a vendor or model failure it stays, so the icon
+   is never empty. */
+.strip-icon .strip-emoji {
+  position: absolute; inset: 0; z-index: 2;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 68px; line-height: 1; pointer-events: none;
+}
 
 /* ---------- Overlays and the catch celebration ---------- */
 .overlay {

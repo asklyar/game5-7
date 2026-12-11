@@ -106,3 +106,171 @@ test('profiles: catch order is saved per kid, cleaned, and kept across reads', (
   P.profiles.setActive(created.id);
   assert.deepStrictEqual(plain(P.profiles.get(other.id).order), []);
 });
+
+// ---- AND-42: the strip renders 3D viewers with an emoji fallback layer ----
+
+// A minimal fake DOM element: enough surface for makeIcon/render (className,
+// textContent, attributes, children, style, listeners) without a browser.
+function makeFakeElement(tag){
+  return {
+    tagName: tag.toUpperCase(),
+    children: [],
+    attributes: {},
+    style: {},
+    listeners: {},
+    _className: '',
+    _textContent: '',
+    set className(v){ this._className = String(v); this.attributes['class'] = String(v); },
+    get className(){ return this._className; },
+    set textContent(v){ this._textContent = String(v); this.children = []; },
+    get textContent(){ return this._textContent; },
+    set type(v){ this._type = String(v); },
+    get type(){ return this._type || ''; },
+    set innerHTML(v){ if (v === '') this.children = []; },
+    get innerHTML(){ return ''; },
+    setAttribute(name, value){ this.attributes[name] = String(value); },
+    getAttribute(name){ return Object.prototype.hasOwnProperty.call(this.attributes, name) ? this.attributes[name] : null; },
+    appendChild(child){ this.children.push(child); return child; },
+    addEventListener(type, fn){ (this.listeners[type] = this.listeners[type] || []).push(fn); },
+    dispatch(type){ (this.listeners[type] || []).forEach((fn) => fn({ type })); },
+  };
+}
+
+// Loads strip.js into a sandbox with a fake DOM and a fake P.model3d, so the tests
+// can inspect the built icons and drive the lazy vendor-script load by hand.
+// options.loadFails makes the fake vendor load reject, mirroring a failed injection.
+function loadStripWithDom(options){
+  options = options || {};
+  const byId = {};
+  const viewers = [];
+  const rafQueue = [];
+  let loadResolve = null;
+  let loadReject = null;
+  const loadPromise = new Promise((res, rej) => { loadResolve = res; loadReject = rej; });
+
+  const doc = {
+    createElement: makeFakeElement,
+    getElementById: (id) => (Object.prototype.hasOwnProperty.call(byId, id) ? byId[id] : null),
+    head: makeFakeElement('head'),
+  };
+  byId.caughtStripMenu = makeFakeElement('div');
+  byId.stripCountMenu = makeFakeElement('span');
+
+  const P = {
+    t: (key, vars) => String(key).replace(/\{(\w+)\}/g, (_, k) => (vars && vars[k] !== undefined ? String(vars[k]) : '')),
+    data: { modelUrl: (dex) => 'assets/models/' + dex + '.glb' },
+    settings: { get: (k) => (k === 'animations' ? options.animations !== false : undefined) },
+    model3d: {
+      viewer: (dex, name, opts) => {
+        const v = makeFakeElement('model-viewer');
+        v._dex = dex;
+        v._name = name;
+        v._opts = opts || {};
+        viewers.push(v);
+        return v;
+      },
+      load: () => (options.loadFails ? Promise.reject(new Error('vendor script failed')) : loadPromise),
+    },
+  };
+
+  const sandbox = { console, document: doc };
+  sandbox.window = sandbox;
+  sandbox.requestAnimationFrame = (fn) => { rafQueue.push(fn); return rafQueue.length; };
+  sandbox.PM = P;
+  vm.runInNewContext(read('js', 'ui', 'strip.js'), sandbox);
+
+  return {
+    strip: sandbox.PM.strip,
+    byId,
+    viewers,
+    // Drain the rAF queue the lazy-src logic defers through (a double rAF).
+    flushFrames(){
+      let guard = 0;
+      while (rafQueue.length > 0 && guard++ < 10){
+        rafQueue.splice(0).forEach((fn) => fn());
+      }
+    },
+    resolveLoad(){ if (loadResolve) loadResolve(); },
+    rejectLoad(){ if (loadReject) loadReject(); },
+  };
+}
+
+test('strip: each icon hosts a 3D viewer with the emoji fallback layered on top', () => {
+  const { strip, byId, viewers } = loadStripWithDom();
+  strip.render([{ id: '4', name: 'B1', dex: 4, emoji: '🔥' }], { total: 10 });
+
+  const icon = byId.caughtStripMenu.children[0];
+  assert.strictEqual(icon.tagName, 'BUTTON');
+  assert.strictEqual(icon.className, 'strip-icon');
+  assert.strictEqual(icon.getAttribute('data-action'), 'open-poke');
+  assert.strictEqual(icon.getAttribute('data-arg'), '4');
+  // The viewer is the first child, the emoji sits on top of it.
+  assert.strictEqual(icon.children[0].tagName, 'MODEL-VIEWER');
+  assert.strictEqual(icon.children[1].className, 'strip-emoji');
+  assert.strictEqual(icon.children[1].textContent, '🔥');
+  // The factory is asked for a deferred src, and the viewer starts without one.
+  assert.strictEqual(viewers[0]._opts.deferSrc, true);
+  assert.strictEqual(viewers[0].getAttribute('src'), null);
+});
+
+test('strip: the emoji layer hides on the viewer\'s first load, revealing the model', () => {
+  const { strip, byId, viewers } = loadStripWithDom();
+  strip.render([{ id: '4', name: 'B1', dex: 4, emoji: '🔥' }], { total: 10 });
+
+  const icon = byId.caughtStripMenu.children[0];
+  const emoji = icon.children[1];
+  // While the model loads, the emoji is what the kid sees.
+  assert.notStrictEqual(emoji.style.display, 'none');
+
+  // On the viewer's first "load" the emoji hides, revealing the model.
+  viewers[0].dispatch('load');
+  assert.strictEqual(emoji.style.display, 'none');
+});
+
+test('strip: the viewer src is set lazily, only after the vendor script loads', async () => {
+  const { strip, viewers, flushFrames, resolveLoad } = loadStripWithDom();
+  strip.render([{ id: '4', name: 'B1', dex: 4, emoji: '🔥' }], { total: 10 });
+
+  const viewer = viewers[0];
+  // The viewer starts without a src: the emoji is what the kid sees first.
+  assert.strictEqual(viewer.getAttribute('src'), null);
+
+  // Flush the paint ticks: the strip kicks off the vendor-script load, but the src
+  // waits for it, so the first frame never competes with the 934 KB script.
+  flushFrames();
+  assert.strictEqual(viewer.getAttribute('src'), null, 'src waits for the vendor script');
+
+  resolveLoad();
+  await new Promise((r) => setTimeout(r, 0));
+  assert.strictEqual(viewer.getAttribute('src'), 'assets/models/4.glb');
+});
+
+test('strip: on a vendor-script failure the emoji stays, so the icon is never empty', async () => {
+  const { strip, byId, flushFrames } = loadStripWithDom({ loadFails: true });
+  strip.render([{ id: '4', name: 'B1', dex: 4, emoji: '🔥' }], { total: 10 });
+
+  const icon = byId.caughtStripMenu.children[0];
+  const emoji = icon.children[1];
+
+  // The vendor script never loads, so the model never loads and the src is never set.
+  flushFrames();
+  await new Promise((r) => setTimeout(r, 0));
+
+  assert.strictEqual(icon.children[0].getAttribute('src'), null);
+  assert.notStrictEqual(emoji.style.display, 'none', 'the emoji fallback stays');
+});
+
+test('strip: render rebuilds the icons on every call, one per item in order', () => {
+  const { strip, byId } = loadStripWithDom();
+  strip.render([
+    { id: '4', name: 'B1', dex: 4, emoji: '🔥' },
+    { id: '1', name: 'A1', dex: 1, emoji: '🌿' },
+  ], { total: 10 });
+
+  const icons = byId.caughtStripMenu.children;
+  assert.strictEqual(icons.length, 2);
+  assert.strictEqual(icons[0].getAttribute('data-pokemon-id'), '4');
+  assert.strictEqual(icons[1].getAttribute('data-pokemon-id'), '1');
+  // The count line is rebuilt from the same render.
+  assert.notStrictEqual(byId.stripCountMenu.textContent, '');
+});

@@ -1,10 +1,13 @@
-/* ============ CAUGHT STRIP (E11) ============
+/* ============ CAUGHT STRIP (E11, AND-42) ============
    A row of the active kid's caught Pokémon under the title (menu only; the
    game screen shows no strip so nothing distracts from the question).
    Shows the five most recent catches (newest last); older catches stay in the
-   Pokédex. model/orderIds are pure (Node-testable). render touches the DOM
-   only through createElement, textContent and attributes, never innerHTML.
-   Each icon is a button: a tap opens the detail card (E12, data-action open-poke). */
+   Pokédex. Each icon is a button with a self-hosted 3D model that auto-rotates
+   (AND-42): an emoji layer sits on top and stays visible while the model loads
+   and on failure, so the icon is never empty. model/orderIds are pure
+   (Node-testable). render touches the DOM only through createElement,
+   textContent and attributes, never innerHTML. A tap opens the detail card
+   (E12, data-action open-poke). */
 window.PM = window.PM || {};
 (function(P){
   var CONTAINER_IDS = ["caughtStripMenu"];
@@ -62,8 +65,20 @@ window.PM = window.PM || {};
     });
   }
 
-  function artUrl(dex){
-    return (P.data && P.data.artUrl) ? P.data.artUrl(dex) : "";
+  function modelUrl(dex){
+    return (P.data && P.data.modelUrl) ? P.data.modelUrl(dex) : "";
+  }
+
+  // Runs fn after the next paint tick, so the first frame (the emoji layer) is
+  // on screen before the vendor script and the models start loading. A second
+  // requestAnimationFrame guarantees one painted frame has passed; the timer
+  // fallback keeps the module loadable where requestAnimationFrame is missing.
+  function whenPainted(fn){
+    if (typeof requestAnimationFrame === "function"){
+      requestAnimationFrame(function(){ requestAnimationFrame(fn); });
+    } else {
+      setTimeout(fn, 0);
+    }
   }
 
   function makeIcon(item, isNew){
@@ -80,22 +95,33 @@ window.PM = window.PM || {};
     emoji.textContent = item.emoji;
     emoji.setAttribute("aria-hidden", "true");
 
-    var url = artUrl(item.dex);
-    if (url){
-      var img = document.createElement("img");
-      img.className = "strip-img";
-      img.alt = "";
-      img.src = url;
-      img.loading = "lazy";
-      // Same fallback idea as the Pokédex: show the emoji when the sprite fails.
-      img.addEventListener("error", function(){
-        img.style.display = "none";
-        emoji.style.display = "block";
-      });
-      emoji.style.display = "none";
-      wrap.appendChild(img);
+    var url = modelUrl(item.dex);
+    var viewer = (url && P.model3d && P.model3d.viewer)
+      ? P.model3d.viewer(item.dex, item.name, { deferSrc: true, compact: true })
+      : null;
+    if (!viewer){
+      // No viewer (no model URL, or the 3D factory is unavailable): the emoji is
+      // the whole icon, the same fallback the detail card uses when it has no model.
+      wrap.appendChild(emoji);
+      return wrap;
     }
+    wrap.appendChild(viewer);
     wrap.appendChild(emoji);
+    // The emoji layer sits on top and hides on the viewer's first "load"; on a
+    // vendor or model failure no "load" ever fires, so the emoji stays and the
+    // icon is never empty.
+    viewer.addEventListener("load", function(){
+      emoji.style.display = "none";
+    });
+    // Lazy start: the vendor script and the models load only after the menu has
+    // painted, so the emoji layer is what the kid sees first and the first frame
+    // never waits on the 934 KB script. All five viewers share the one cached
+    // vendor-script load.
+    whenPainted(function(){
+      P.model3d.load().then(function(){
+        viewer.setAttribute("src", url);
+      }, function(){ /* vendor script failed: the emoji layer stays */ });
+    });
     return wrap;
   }
 

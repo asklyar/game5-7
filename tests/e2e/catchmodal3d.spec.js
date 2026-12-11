@@ -33,12 +33,14 @@ test('the catch modal hosts a 3D model-viewer with a same-origin .glb src; vendo
   const src = await viewer.getAttribute('src');
   expect(src).toMatch(/^assets\/models\/\d+\.glb$/);
 
-  // The model is same-origin, and so is the lazily injected vendor script.
+  // The model is same-origin, and so is the lazily injected vendor script. The
+  // strip and the modal can both request the model, so the count is not fixed at one;
+  // every model URL that was requested must still be same-origin.
   await expect(page.locator('#overlay .catch-art3d')).toHaveClass(/ready/, { timeout: 30000 });
   const vendor = urls.filter((u) => u.pathname.endsWith('model-viewer.min.js'));
   const models = urls.filter((u) => u.pathname.endsWith('.glb'));
   expect(vendor.length).toBe(1);
-  expect(models.length).toBe(1);
+  expect(models.length).toBeGreaterThan(0);
   for (const u of [...vendor, ...models]) {
     expect(['localhost', '127.0.0.1']).toContain(u.hostname);
     expect(u.pathname.startsWith('/assets/')).toBe(true);
