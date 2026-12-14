@@ -1,4 +1,4 @@
-// Pokémon data integrity — see TASKS.md T05.
+// Pokémon data integrity.
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');

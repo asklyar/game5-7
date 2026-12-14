@@ -1,8 +1,8 @@
-// Baseline e2e of the current game behaviour — see TASKS.md T03.
-// These tests lock what `index.html` does today so later refactors (T04–T09)
+// Baseline e2e of the current game behaviour.
+// These tests lock what `index.html` does today so later refactors
 // can move code around without changing the child's experience.
 //
-// U02 catch cadence: a Pokémon is caught only after a random 3–5 correct first-try
+// Catch cadence: a Pokémon is caught only after a random 3–5 correct first-try
 // answers, so these tests answer correctly until the catch card (#overlay) appears —
 // see catch-helper.js. The assertions are unchanged; they just no longer expect a
 // catch on the very first answer.
@@ -20,7 +20,7 @@ async function readQuestion(page) {
 }
 
 test.describe('menu', () => {
-  // U01: grade comes from the active profile, so the menu shows 4 tiles for that grade only.
+  // Grade comes from the active profile, so the menu shows 4 tiles for that grade only.
   test('shows four subject tiles for the active grade (grade 0 -> level 5, grade 2 -> level 7)', async ({ page }) => {
     await openMenu(page, { grade: 0 });
     await expect(page.locator('#menu')).toBeVisible();

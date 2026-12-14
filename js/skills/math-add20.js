@@ -1,4 +1,4 @@
-/* ============ SKILL: math.add20 (T16, R10 choice items) ============
+/* ============ SKILL: math.add20 ============
    Grade 0 (a 5-year-old): addition and subtraction within 0..20, never negative.
 
    Behaviour:
@@ -6,7 +6,7 @@
      ~50% subtraction   a - b,  with 0 <= a and 0 <= b <= a, so a - b >= 0
    The answer is always an integer in 0..20.
 
-   R10: every item is a 'choice' question with exactly 4 number options
+   Every item is a 'choice' question with exactly 4 number options
    (the answer plus 3 distractors, all different, all inside 0..20). Distractors
    are the nearest other numbers to the answer, picked with the seeded rnd.
 

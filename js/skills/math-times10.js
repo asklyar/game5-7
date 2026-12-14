@@ -1,11 +1,11 @@
-/* ============ SKILL: math.times10 (T17, R10 choice items) ============
+/* ============ SKILL: math.times10 ============
    Grade 2 (a 7-year-old): multiplication table 1..10.
 
    Behaviour:
      Multiplication: a * b, with 1 <= a <= 10 and 1 <= b <= 10.
      Answer is an integer in 1..100.
 
-   R10: every item is a 'choice' question with exactly 4 number options
+   Every item is a 'choice' question with exactly 4 number options
    (the answer plus 3 distinct nearest distractors inside 1..100).
 
    key is normalised so "a*b" and "b*a" are the same question.

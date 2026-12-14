@@ -1,4 +1,4 @@
-/* ============ SKILL: math.addsub60 (T17, R10 choice items) ============
+/* ============ SKILL: math.addsub60 ============
    Grade 2 (a 7-year-old): addition and subtraction within 0..60, never negative.
 
    Behaviour:
@@ -6,7 +6,7 @@
      ~50% subtraction   a - b,  with 0 <= a and 0 <= b <= a, so a - b >= 0
    The answer is always an integer in 0..60.
 
-   R10: every item is a 'choice' question with exactly 4 number options
+   Every item is a 'choice' question with exactly 4 number options
    (the answer plus 3 distinct nearest distractors inside 0..60).
 
    key is normalised so "a+b" and "b+a" are the same question.

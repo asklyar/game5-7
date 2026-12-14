@@ -1,9 +1,9 @@
-// E12 / AND-40: tapping a caught icon in the menu strip opens the shared wide
+// Tapping a caught icon in the menu strip opens the shared wide
 // modal (the same one the catch flow uses), so the detail screen and the catch
 // screen can never drift apart. The modal shows the english name, five-star
 // rarity, the ability and the whole evolution chain with the current form marked.
 //
-// U02 catch cadence: a Pokémon is caught only after a random 3–5 correct first-try
+// Catch cadence: a Pokémon is caught only after a random 3–5 correct first-try
 // answers, so catchOneMath below answers correctly until the catch card appears —
 // see catch-helper.js.
 const { test, expect } = require('@playwright/test');

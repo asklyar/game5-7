@@ -1,4 +1,4 @@
-// Strings module part 1 — see TASKS.md T13.
+// Strings module part 1.
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
@@ -28,7 +28,7 @@ test('strings: every data-i18n key in index.html exists', () => {
   const PM = load();
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const keys = new Set();
-  const regex = /data-i18n(?:-html|-aria)?="([^"]+)"/g;  // U01: -aria keys too
+  const regex = /data-i18n(?:-html|-aria)?="([^"]+)"/g;  // -aria keys too
   let match;
   while ((match = regex.exec(html))) keys.add(match[1]);
 
@@ -50,9 +50,9 @@ test('strings: no duplicate keys in the uk block (last one silently wins)', () =
   assert.deepStrictEqual(dupes, []);
 });
 
-test('menu: both Nature tiles use the Nature title key (R10, U01: whole-tile buttons)', () => {
+test('menu: both Nature tiles use the Nature title key', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  // U01: one tile per subject; data-testid is rewritten to -5 / -7 at runtime from the profile grade.
+  // One tile per subject; data-testid is rewritten to -5 / -7 at runtime from the profile grade.
   const start = html.indexOf('data-subject="nature"');
   assert.ok(start > 0, 'nature tile exists');
   const tile = html.slice(start, html.indexOf('</button>', start));

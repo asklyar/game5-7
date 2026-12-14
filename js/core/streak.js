@@ -1,9 +1,9 @@
-/* ============ WEEKLY STREAK (E03) ============
+/* ============ WEEKLY STREAK ============
    Pure logic, no DOM, so unit tests run in Node. All dates are local calendar
    day keys "YYYY-MM-DD" (see PM.session.dayKey). Calendar arithmetic is done on
    the key itself with Date.UTC, so DST changes never shift a day.
    Week = Monday to Sunday. Weekly goal = 4 days.
-   Pause rule (assumption, see Task.md E03 notes): if exactly one day of the
+   Pause rule (assumption): if exactly one day of the
    current week is past and unplayed, that day is covered by the free pause day.
    Two or more missed days: no pause applies. Nothing here ever goes negative.
    Stored per profile as stats.days (sorted, unique, at most MAX_DAYS keys). */

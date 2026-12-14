@@ -1,4 +1,4 @@
-// Smoke test — see TASKS.md T02.
+// Smoke test.
 // Loads the game, fails on any page error or console.error, checks the title.
 const { test, expect } = require('@playwright/test');
 

@@ -1,4 +1,4 @@
-/* ============ PROFILES UI (E04) ============
+/* ============ PROFILES UI ============
    Start screen ("who plays"), the new-kid form and the menu switcher.
    Kid names are written with textContent only (never innerHTML). */
 (function(){
@@ -120,7 +120,7 @@
     var kid = P.profiles.active();
     btn.hidden = !kid;
     if (kid){
-      // U01: avatar + name; the aria-label says that a tap switches the player.
+      // Avatar + name; the aria-label says that a tap switches the player.
       $("whoAvatar").textContent = kid.avatar;
       $("whoName").textContent = kid.name;
       btn.setAttribute("aria-label", P.t("profiles.switch", { name: kid.name }));

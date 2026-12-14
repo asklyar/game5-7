@@ -1,4 +1,4 @@
-// English word banks — see TASKS.md T06.
+// English word banks.
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');

@@ -1,4 +1,4 @@
-// Nature skills (R02/R03): content loads, every skill generates valid
+// Nature skills: content loads, every skill generates valid
 // Ukrainian choice questions, grade mapping and no-repeat work for nature items.
 const test = require('node:test');
 const assert = require('node:assert');

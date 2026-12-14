@@ -1,4 +1,4 @@
-/* ============ VERSIONED STORAGE (T10) ============ */
+/* ============ VERSIONED STORAGE ============ */
 /* PM.store.get/set/remove use localStorage with an in-memory fallback.
    PM.progress.load/save own the per-grade profile keys.
    Schema 1: pokemath_l5 -> pokemath_profile_g0, pokemath_l7 -> pokemath_profile_g2

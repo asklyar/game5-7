@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""U01: WCAG contrast of every text/background pair used in css/main.css.
+"""WCAG contrast of every text/background pair used in css/main.css.
 Run: python3 docs/contrast-check.py   (exit 1 if a pair fails)
 Need: normal text >= 4.5, large text (>= 24px, or >= 18.66px bold) >= 3, UI outlines/icons >= 3."""
 import sys

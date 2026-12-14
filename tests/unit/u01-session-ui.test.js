@@ -1,4 +1,4 @@
-// U01: grade -> level mapping, single-subject sessions of 8, last played subject per profile.
+// Session UI: grade -> level mapping, single-subject sessions of 8, last played subject per profile.
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');

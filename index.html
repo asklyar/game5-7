@@ -13,7 +13,7 @@
 <body>
 <div class="wrap">
 
-  <!-- ===== PROFILES (E04) ===== -->
+  <!-- ===== PROFILES ===== -->
   <section id="profiles" class="screen">
     <h1 data-i18n="profiles.title"></h1>
     <div class="profile-cards" id="profileCards"></div>
@@ -45,7 +45,7 @@
     </div>
   </section>
 
-  <!-- ===== MENU (U01) ===== -->
+  <!-- ===== MENU ===== -->
   <section id="menu" class="screen active">
     <header class="menu-head">
       <button class="who" id="profileSwitch" type="button" data-testid="profile-switch" hidden>
@@ -59,7 +59,7 @@
       </div>
     </header>
 
-    <!-- Caught strip (E11): the five most recent catches -->
+    <!-- Caught strip: the five most recent catches -->
     <div class="collection-row">
       <p class="strip-count" id="stripCountMenu"></p>
       <div class="caught-strip" id="caughtStripMenu" role="group"></div>
@@ -84,13 +84,13 @@
       </button>
     </div>
 
-    <!-- Daily badge (E02): today's medal and the played-days count -->
+    <!-- Daily badge: today's medal and the played-days count -->
     <div class="daily-badge" id="dailyBadge" role="group" hidden>
       <span class="badge-medal" id="badgeMedal" aria-hidden="true">&#127941;</span>
       <p class="badge-line" id="badgeLine" data-testid="badge-line"></p>
     </div>
 
-    <!-- Weekly streak (E03): 7 day dots for this Monday-start week, gentle line only -->
+    <!-- Weekly streak: 7 day dots for this Monday-start week, gentle line only -->
     <div class="week-streak" id="weekStreak" role="group" hidden>
       <p class="week-title" id="weekTitle" data-testid="week-title"></p>
       <div class="week-dots" id="weekDots" data-testid="week-dots"></div>
@@ -98,11 +98,11 @@
     </div>
   </section>
 
-  <!-- ===== GAME (U01) ===== -->
+  <!-- ===== GAME ===== -->
   <section id="game" class="screen">
     <div class="topbar" id="gameTopbar">
       <button class="icon-btn" type="button" data-action="go-menu" data-i18n-aria="game.menu">&larr;</button>
-      <!-- Session progress dots (E01): not a timer -->
+      <!-- Session progress dots: not a timer -->
       <div class="session-dots" id="sessionDots"></div>
       <button class="icon-btn" id="pmSettingsBtnGame" type="button" data-i18n-aria="settings.gameAria">&#9881;&#65039;</button>
     </div>
@@ -118,7 +118,7 @@
     </div>
   </section>
 
-  <!-- ===== SESSION END (U01): calm goodbye card ===== -->
+  <!-- ===== SESSION END: calm goodbye card ===== -->
   <section id="sessionEnd" class="screen">
     <h1 data-i18n="u01.end.title"></h1>
     <p class="center" id="sessionEndCaught"></p>

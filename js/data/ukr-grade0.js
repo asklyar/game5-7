@@ -1,11 +1,11 @@
-/* ============ UKRAINIAN CONTENT, GRADE 0 (age 5) (R08) ============
+/* ============ UKRAINIAN CONTENT, GRADE 0 (age 5) ============
    Shape: PM.data.ukr[skillId] = [ { q, a, o: [[label, emoji], ...], p? } ]
    q  = prompt text (Ukrainian); p = optional picture shown above the prompt
    a  = correct label, must equal one of the o[i][0] labels
    o  = answer options (2-4); emoji may be '' (no picture)
    Pre-readers: picture prompts (p) carry the question.
    Content status: READY FOR REVIEW (Andrew checks all Ukrainian text).
-   Review table: docs/R08-ukr-review.md (generated from this file). */
+   Review table: docs/ukr-skills-review.md (generated from this file). */
 window.PM = window.PM || {};
 window.PM.data = window.PM.data || {};
 window.PM.data.ukr = window.PM.data.ukr || {};

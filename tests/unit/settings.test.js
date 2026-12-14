@@ -1,4 +1,4 @@
-// Settings module — see TASKS.md T11.
+// Settings module.
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
@@ -25,7 +25,7 @@ function load() {
   return sandbox.PM;
 }
 
-test('settings: defaults (R05: sound OFF by default)', () => {
+test('settings: defaults (sound OFF by default)', () => {
   const PM = load();
   assert.strictEqual(PM.settings.get('sound'), false);
   assert.strictEqual(PM.settings.get('theme'), 'day');

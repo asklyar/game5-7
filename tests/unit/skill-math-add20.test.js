@@ -1,8 +1,8 @@
-// math.add20 skill — see TASKS.md T16.
+// math.add20 skill.
 // Grade 0 addition & subtraction within 0..20, never negative.
 //
 // The skill must reproduce the old level-5 behaviour and satisfy the skill
-// contract (TASKS.md section 1). We run 500 seeded questions through the runner
+// contract. We run 500 seeded questions through the runner
 // and check every item, plus a determinism check.
 const test = require('node:test');
 const assert = require('node:assert');
@@ -33,7 +33,7 @@ function parse(text) {
   return { a, b, op, expected, text };
 }
 
-// R10: every choice question shows exactly 4 different numbers, the answer among them.
+// Every choice question shows exactly 4 different numbers, the answer among them.
 function assertFourNumberOptions(item, min, max) {
   assert.strictEqual(item.options.length, 4, 'exactly 4 options');
   const labels = item.options.map((o) => o.label);

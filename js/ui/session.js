@@ -1,4 +1,4 @@
-/* ============ DAILY SESSION UI (E01) ============
+/* ============ DAILY SESSION UI ============
    Menu start button and size picker, progress dots on the game screen, and the
    two end screens: catch reveal (#sessionEnd), then the goodbye screen (#sessionBye).
    Question flow stays in js/ui/game.js, which calls the hooks below. Text is set
@@ -16,7 +16,7 @@
     return P.session.normalizeSize(P.settings ? P.settings.get("sessionSize") : undefined);
   }
 
-  // Daily badge (E02): the medal plate on the menu. Today's key in the stored days
+  // Daily badge: the medal plate on the menu. Today's key in the stored days
   // list earns the glow; the count line keeps the history. Built with textContent
   // only, like the weekly row.
   function renderBadge(){
@@ -32,7 +32,7 @@
     $("badgeLine").textContent = P.t(view.earned ? "badge.earned" : "badge.none", { n: view.count });
   }
 
-  // Weekly streak row (E03): 7 dots for this Monday-start week and a gentle line.
+  // Weekly streak row: 7 dots for this Monday-start week and a gentle line.
   // Built with createElement and textContent only.
   function renderWeek(){
     var box = $("weekStreak");
@@ -55,7 +55,7 @@
     $("weekLine").textContent = P.t(view.goalMet ? "streak.goalMet" : "streak.onWay", { goal: view.goal });
   }
 
-  // Menu (U01): subject tiles and the play button follow the active profile.
+  // Menu: subject tiles and the play button follow the active profile.
   // Grade 0..3 -> LEVEL 5..8; data-arg / data-testid carry the level.
   function refreshMenu(){
     renderBadge();

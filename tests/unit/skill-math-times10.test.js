@@ -1,4 +1,4 @@
-// math.times10 skill — see TASKS.md T17.
+// math.times10 skill.
 // Grade 2 multiplication table 1..10.
 const test = require('node:test');
 const assert = require('node:assert');
@@ -26,7 +26,7 @@ function parse(text) {
   return { a, b, expected, text };
 }
 
-// R10: every choice question shows exactly 4 different numbers, the answer among them.
+// Every choice question shows exactly 4 different numbers, the answer among them.
 function assertFourNumberOptions(item, min, max) {
   assert.strictEqual(item.options.length, 4, 'exactly 4 options');
   const labels = item.options.map((o) => o.label);

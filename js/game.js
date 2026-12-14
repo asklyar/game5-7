@@ -6,13 +6,13 @@ var EN_WORDS_7 = PM.data.words.grade2.map(function(w){ return [w.uk, w.en]; });
 
 /* ============ STATE ============ */
 var LEVEL = 5;           // 5 = grade 0, 6 = grade 1, 7 = grade 2, 8 = grade 3
-var MODE = "math";       // "math", "en", "nature", "ukr" or "session" (E01 mixed round)
+var MODE = "math";       // "math", "en", "nature", "ukr" or "session" (mixed round)
 var question = null;     // choice: {key, answer}   en: {uk, en, options:[...]}
 var score = 0;
 var caught = 0;
 // collection: id -> current stage index (0-based). -1 / undefined = not caught
 var collection = {};
-// caught Pokémon ids in catch order (E11 strip); saved per kid
+// caught Pokémon ids in catch order; saved per kid
 var caughtOrder = [];
 
 function show(id){
@@ -23,7 +23,7 @@ function show(id){
 
 function gradeForLevel(level){ return PM.session.gradeForLevel(level); }  // 5..8 -> grade 0..3
 
-/* ============ PERSISTENCE (per-kid profiles, E04) ============ */
+/* ============ PERSISTENCE (per-kid profiles) ============ */
 // Progress belongs to the active kid (PM.profiles), not to the grade.
 function saveGame(){
   PM.profiles.saveActive({ collection: collection, order: caughtOrder, score: score, caught: caught });
@@ -48,7 +48,7 @@ function onProfileChanged(){
   if (PM.sessionUI) PM.sessionUI.refreshMenu();
 }
 
-/* ============ CAUGHT STRIP (E11) ============ */
+/* ============ CAUGHT STRIP ============ */
 // Re-renders the strip from the active kid's collection. newId marks a fresh catch.
 function refreshStrip(newId){
   if (!PM.strip) return;
@@ -60,7 +60,7 @@ function applyTheme(night){
   var body = document.body;
   if (night) body.classList.add("night");
   else body.classList.remove("night");
-  // U01: icon-only buttons; the aria-label names what a tap will do.
+  // Icon-only buttons; the aria-label names what a tap will do.
   var label = PM.t(night ? "u01.aria.day" : "u01.aria.night");
   var shortLabel = night ? "☀️" : "🌙";
   var ids = ["menuThemeBtn", "catalogThemeBtn"];
@@ -87,13 +87,13 @@ restoreTheme();
 updateLevelLabel();
 
 /* ============ MENU / NAV ============ */
-// U01: every play is a session of one subject (8 questions), see js/ui/session.js.
+// Every play is a session of one subject (8 questions), see js/ui/session.js.
 function startGame(level, mode){
   PM.sessionUI.start(mode, level);
 }
 function updateLevelLabel(){
   var label = document.getElementById("levelLabel");
-  if (!label) return;  // U01: the level text is gone from the game screen
+  if (!label) return;  // the level text is gone from the game screen
   label.textContent = PM.t("game.level", {
     level: LEVEL,
     suffix: modeSuffix()
@@ -121,7 +121,7 @@ function updateStats(){
 
 
 
-/* ============ ACTION DELEGATION (T09) ============ */
+/* ============ ACTION DELEGATION ============ */
 (function(){
   var ACTIONS = {
     "start": function(el){

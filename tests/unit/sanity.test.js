@@ -1,4 +1,4 @@
-// Unit harness sanity check — see TASKS.md T02.
+// Unit harness sanity check.
 // Proves `node --test tests/unit` works on any machine (no hard-coded paths).
 const test = require('node:test');
 const assert = require('node:assert');

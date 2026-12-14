@@ -1,4 +1,4 @@
-/* ============ SEEDED RNG & CLOCK (T12) ============ */
+/* ============ SEEDED RNG & CLOCK ============ */
 /* Game logic must use PM.rnd()/PM.rndInt()/PM.pick()/PM.shuffle()/PM.now()
    instead of Math.random()/Date.now(). Test params: ?seed=123&now=1700000000000 */
 window.PM = window.PM || {};

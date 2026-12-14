@@ -1,4 +1,4 @@
-// Catch-cadence helpers (U02): a Pokémon is caught only after a random 3, 4 or 5
+// Catch-cadence helpers: a Pokémon is caught only after a random 3, 4 or 5
 // correct answers given on the first try (see js/core/session.js `catchDue`).
 // The e2e flow used to assume "one correct answer -> catch card", so every helper
 // here answers the current question correctly and, when the cadence says "not yet",

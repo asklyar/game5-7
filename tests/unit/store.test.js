@@ -1,4 +1,4 @@
-// Versioned storage + migration — see TASKS.md T10.
+// Versioned storage + migration.
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');

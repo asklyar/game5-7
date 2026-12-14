@@ -1,9 +1,9 @@
-/* ============ SETTINGS (T11) ============ */
+/* ============ SETTINGS ============ */
 /* PM.settings.get/set with defaults, persisted under pokemath_settings.
    Emits settings:change {key, value}. UI registers toggles via registerToggle. */
 window.PM = window.PM || {};
 (function(P){
-  // R05: sound is OFF by default (kids should not get surprise audio).
+  // Sound is OFF by default (kids should not get surprise audio).
   var DEFAULTS = {
     sound: false,
     theme: "day",

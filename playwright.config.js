@@ -1,4 +1,4 @@
-// Playwright configuration — see TASKS.md T02.
+// Playwright configuration.
 // No build step: the app is served as static files from the repo root.
 const { defineConfig, devices } = require('@playwright/test');
 

@@ -1,4 +1,4 @@
-// T20: Unit tests for all registered skills (property-based tests).
+// Unit tests for all registered skills (property-based tests).
 // Run with: npm run test:unit -- --test-tag=all-skills
 
 const test = require('node:test');
@@ -19,7 +19,7 @@ function seededRNG(seed) {
   };
 }
 
-test('T20: All skills follow the contract', function() {
+test('All skills follow the contract', function() {
   const skillsDir = path.join(root, 'js', 'skills');
 
   // Get all skill files (excluding registry and test files)
@@ -54,9 +54,9 @@ test('T20: All skills follow the contract', function() {
     }
   }
 
-  assert.ok(passed > 0, `T20: At least one skill file found`);
+  assert.ok(passed > 0, `At least one skill file found`);
 
-  // Validate values based on T16/T18 specification for each skill
+  // Validate values based on the skill contract for each skill
   for (const f of skillFiles) {
     try {
       const content = fs.readFileSync(path.join(skillsDir, f), 'utf8');
@@ -79,8 +79,8 @@ test('T20: All skills follow the contract', function() {
     }
   }
 
-  assert.ok(passed > 0, 'T20: At least one skill file found');
+  assert.ok(passed > 0, 'At least one skill file found');
 
-  console.log(`\n✅ T20: Skills validation complete`);
+  console.log(`\n✅ Skills validation complete`);
   console.log(`   Passed: ${passed} skill(s)`);
 });

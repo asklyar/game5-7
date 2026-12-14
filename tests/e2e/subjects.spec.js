@@ -1,9 +1,9 @@
-// R07: every subject is playable for both grades (5 = grade 0, 7 = grade 2).
+// Every subject is playable for both grades (5 = grade 0, 7 = grade 2).
 // Each run: start the subject, check a question is shown, answer it correctly,
 // expect a catch, and check there are no console errors and no third-party requests.
 // Zero third-party hosts: sprites are self-hosted (S01).
 //
-// U02 catch cadence: a Pokémon is caught only after a random 3–5 correct first-try
+// Catch cadence: a Pokémon is caught only after a random 3–5 correct first-try
 // answers, so these tests answer correctly until the catch card (#overlay) appears —
 // see catch-helper.js. The assertions below are unchanged; they just no longer
 // expect a catch on the very first answer.
@@ -30,7 +30,7 @@ for (const level of GRADES) {
         hosts.add(u.hostname);
       });
 
-      // U01: the menu shows the tiles of the active profile's grade only.
+      // The menu shows the tiles of the active profile's grade only.
       await openMenu(page, { grade: level === 5 ? 0 : 2 });
       await page.getByTestId(`start-${mode}-${level}`).click();
       await expect(page.locator('#game')).toBeVisible();

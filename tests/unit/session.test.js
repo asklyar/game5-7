@@ -1,4 +1,4 @@
-// Daily session builder and stats (E01): balance across subjects, no repeats,
+// Daily session builder and stats: balance across subjects, no repeats,
 // size setting, first-try correct counts, per-profile stats, local day key.
 const test = require('node:test');
 const assert = require('node:assert');

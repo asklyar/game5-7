@@ -1,4 +1,4 @@
-// math.addsub60 skill — see TASKS.md T17.
+// math.addsub60 skill.
 // Grade 2 addition & subtraction within 0..60, never negative.
 const test = require('node:test');
 const assert = require('node:assert');
@@ -27,7 +27,7 @@ function parse(text) {
   return { a, b, op, expected, text };
 }
 
-// R10: every choice question shows exactly 4 different numbers, the answer among them.
+// Every choice question shows exactly 4 different numbers, the answer among them.
 function assertFourNumberOptions(item, min, max) {
   assert.strictEqual(item.options.length, 4, 'exactly 4 options');
   const labels = item.options.map((o) => o.label);
