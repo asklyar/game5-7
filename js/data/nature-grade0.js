@@ -1,8 +1,8 @@
-/* ============ NATURE CONTENT, GRADE 0 (R03, R10 four options) ============
+/* ============ NATURE CONTENT, GRADE 0 ============
    Shape: PM.data.nature[skillId] = [ { q, a, o: [[label, emoji], ...] } ]
    q  = question text (Ukrainian)
    a  = correct label, must equal one of the o[i][0] labels
-   o  = exactly 4 answer options (R10); emoji may be '' (no picture)
+   o  = exactly 4 answer options; emoji may be '' (no picture)
    Pre-readers: every option has a picture where one exists.
    Content status: READY FOR REVIEW (Andrew checks all Ukrainian text and the new 4th options). */
 window.PM = window.PM || {};

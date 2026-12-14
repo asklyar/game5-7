@@ -1,6 +1,6 @@
-// E04: per-kid profiles. Two kids of the same grade keep separate collections.
+// per-kid profiles. Two kids of the same grade keep separate collections.
 //
-// U02 catch cadence: a Pokémon is caught only after a random 3–5 correct first-try
+// Catch cadence: a Pokémon is caught only after a random 3–5 correct first-try
 // answers, so catchOneMath below answers correctly until the catch card appears —
 // see catch-helper.js.
 const { test, expect } = require('@playwright/test');

@@ -1,4 +1,4 @@
-// R05: settings are reachable from the menu and the game, the sound
+// Settings are reachable from the menu and the game, the sound
 // default is OFF, and the choices persist across a reload.
 const { test, expect } = require('@playwright/test');
 const { openMenu } = require('./profiles-helper');

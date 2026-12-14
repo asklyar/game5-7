@@ -1,4 +1,4 @@
-/* ============ NATURE SKILLS (R02/R03) ============
+/* ============ NATURE SKILLS ============
    Data-driven: each nature skill draws one question from PM.data.nature[id]
    (see js/data/nature-grade0.js and js/data/nature-grade2.js).
    Grade 0 = age 5, grade 1 = age 6-7, grade 2 = age 7, grade 3 = age 8-9.

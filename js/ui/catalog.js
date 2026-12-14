@@ -34,7 +34,7 @@ function buildCatalog(){
       }
     }
 
-    // Tapping a caught Pokémon opens the same detail card as on the main screen (E12).
+    // Tapping a caught Pokémon opens the same detail card as on the main screen.
     if (cur !== -1){
       card.setAttribute("data-action", "open-poke");
       card.setAttribute("data-arg", pp.id);

@@ -1,4 +1,4 @@
-// Weekly streak (E03): Monday-start weeks, year and DST boundaries, pause day,
+// Weekly streak: Monday-start weeks, year and DST boundaries, pause day,
 // stored day list validation. Pure logic, local day keys only.
 const test = require('node:test');
 const assert = require('node:assert');
@@ -146,7 +146,7 @@ test('streak: strings have no negative copy', () => {
   vm.runInNewContext(fs.readFileSync(path.join(root, 'js', 'core', 'strings.js'), 'utf8'), sandbox);
   const dict = sandbox.PM.strings.uk;
   const keys = Object.keys(dict).filter((k) => k.indexOf('streak.') === 0);
-  assert.ok(keys.length >= 10, 'E03 strings present');
+  assert.ok(keys.length >= 10, 'streak strings present');
   const bad = /програ|втрат|невда|поразк|скину|нуль|не вдал|пропустив|пропуст|знято|лишил|0 днів|штраф|увага|швидше/i;
   keys.forEach((k) => assert.ok(!bad.test(dict[k]), k + ': ' + dict[k]));
 });

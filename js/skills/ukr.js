@@ -1,10 +1,10 @@
-/* ============ UKRAINIAN SKILLS (R08, R10 four options) ============
+/* ============ UKRAINIAN SKILLS ============
    Data-driven: each Ukrainian skill draws one question from PM.data.ukr[id]
    (see js/data/ukr-grade0.js and js/data/ukr-grade2.js).
    Grade 0 = age 5 (pictures + letters), grade 2 = age 7 (reading and grammar basics).
    Every item is a 'choice' question; options are shuffled with the seeded rnd.
 
-   R10: most items show 4 options. Two skills get extra wrong options computed
+   Most items show 4 options. Two skills get extra wrong options computed
    here, so no content has to be typed for them:
      ukr0.syllables  missing syllable counts (1..4) are added; a different count is always wrong.
      ukr2.sentence   the correct sentence has a capital letter and an end mark, so a

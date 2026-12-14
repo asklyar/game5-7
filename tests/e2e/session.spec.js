@@ -1,7 +1,7 @@
-// Session (E01, reshaped by U01): every play is a session of 8 questions of one subject,
+// Session: every play is a session of 8 questions of one subject,
 // progress dots, catch reveal, calm end card. Nothing here times out or fails.
 //
-// U02 catch cadence: a Pokémon is caught only after a random 3–5 correct first-try
+// Catch cadence: a Pokémon is caught only after a random 3–5 correct first-try
 // answers, so answerCorrectly below no longer expects a catch on every answer — it
 // answers correctly and dismisses the catch card only when one appears (see catch-helper.js).
 const { test, expect } = require('@playwright/test');

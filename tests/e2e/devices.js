@@ -1,4 +1,4 @@
-// Device/viewport matrix (moved from the old tests/devices.json, T08).
+// Device/viewport matrix.
 module.exports = [
   { id: 'iphone-se', name: 'iPhone SE (3rd gen)', width: 375, height: 667 },
   { id: 'iphone-xr', name: 'iPhone XR', width: 375, height: 812 },

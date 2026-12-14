@@ -1,4 +1,4 @@
-/* ============ COLLECTION / REWARD LOGIC (T19) ============
+/* ============ COLLECTION / REWARD LOGIC ============
    Pure functions for the catch + evolution reward. No DOM and no
    dependency on PM.rnd (the random source is injected), so they run
    under Node for unit tests. The Pokémon roster is read from
@@ -13,7 +13,7 @@
                                             (mutates state.collection) or null if complete
    state = { collection, rnd }  where rnd() -> [0,1)
 
-   T24: Artwork loading defaults to lazy/async for performance.
+   Artwork loading defaults to lazy/async for performance.
 */
 window.PM = window.PM || {};
 (function(P){
@@ -85,7 +85,7 @@ window.PM = window.PM || {};
     };
   }
 
-  // T24: Artwork loading configuration (defaults to lazy/async)
+  // Artwork loading configuration (defaults to lazy/async)
   var ARTWORK_LOADING = {
     mode: 'lazy',  // 'lazy' or 'eager' - defaults to async loading
     maxImageWidth: 220,

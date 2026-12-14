@@ -1,8 +1,8 @@
-/* ============ PER-KID PROFILES (E04) ============
+/* ============ PER-KID PROFILES ============
    Local only. Nothing leaves the device.
    pokemath_profiles = { version:1, order:[id..], active:id|null, migrated:bool }
    pokemath_p_<id>   = { name, avatar, grade:0|1|2|3, collection, order, score, caught, stats }
-   order = caught Pokémon ids in catch order (oldest first); used by the caught strip (E11).
+   order = caught Pokémon ids in catch order (oldest first); used by the caught strip.
    Legacy keys pokemath_profile_g0 / _g2 are never modified (rollback safety).
    Depends on PM.store (js/core/store.js). No DOM access, so unit tests run in Node. */
 window.PM = window.PM || {};
@@ -54,7 +54,7 @@ window.PM = window.PM || {};
     return out;
   }
 
-  // Last played subject (U01): unknown values fall back to Math.
+  // Last played subject: unknown values fall back to Math.
   function cleanSubject(s){ return SUBJECTS.indexOf(s) >= 0 ? s : "math"; }
 
   function count(v){

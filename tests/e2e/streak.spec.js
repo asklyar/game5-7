@@ -1,7 +1,7 @@
-// Weekly streak (E03): 7 dots on the menu, a played day is saved after a
+// Weekly streak: 7 dots on the menu, a played day is saved after a
 // finished session, and the line stays gentle. Nothing resets to zero.
 //
-// U02 catch cadence: a Pokémon is caught only after a random 3–5 correct first-try
+// Catch cadence: a Pokémon is caught only after a random 3–5 correct first-try
 // answers, so the session loop below no longer expects a catch on every answer — it
 // answers correctly and dismisses the catch card only when one appears (see catch-helper.js).
 const { test, expect } = require('@playwright/test');
@@ -48,7 +48,7 @@ test('menu: weekly row shows 7 dots and starts gently at 0 of 7', async ({ page 
 test('finished session adds today to the streak and the menu shows it', async ({ page }) => {
   const errors = watchErrors(page);
   await openMenu(page, { name: 'Аня', grade: 2 });
-  await page.getByTestId('start-math-7').click();  // U01: a session is started from a subject tile
+  await page.getByTestId('start-math-7').click();  // a session is started from a subject tile
   await expect(page.locator('#game')).toHaveClass(/active/);
   for (let i = 0; i < 8; i++) await answerCorrectly(page);
   await expect(page.locator('#sessionEnd')).toHaveClass(/active/);

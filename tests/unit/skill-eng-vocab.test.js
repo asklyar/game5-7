@@ -1,7 +1,7 @@
-// eng.vocab.g0 and eng.vocab.g2 skills — see TASKS.md T18.
+// eng.vocab.g0 and eng.vocab.g2 skills.
 // English vocabulary skills for grade 0 and grade 2.
 //
-// The skills satisfy the skill contract (TASKS.md section 1).
+// The skills satisfy the skill contract.
 // We run 500 seeded questions through the runner for both skills
 // and check uniqueness, length 4, correct answer inclusion,
 // distractor topic matching, and seed determinism.

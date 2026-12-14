@@ -1,4 +1,4 @@
-// Per-kid profiles (E04): create / switch / save / migrate / corrupt data.
+// Per-kid profiles: create / switch / save / migrate / corrupt data.
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');

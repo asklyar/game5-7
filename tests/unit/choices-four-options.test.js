@@ -1,4 +1,4 @@
-// R10: every choice question shows exactly 4 different options, in every subject.
+// Every choice question shows exactly 4 different options, in every subject.
 // Exempt (Andrew, 2026-12-03): ukr2.vowels (2 options), ukr2.gender (3), ukr2.stress (2-3)
 // cannot reach 4 correct, different options with the current content; they must keep
 // 2-3 options and are listed here so the exemption is explicit.

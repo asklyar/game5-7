@@ -1,11 +1,10 @@
-/* ============ SKILL: eng.vocab.g0 & eng.vocab.g2 (T18) ============
+/* ============ SKILL: eng.vocab.g0 & eng.vocab.g2 ============
    English vocabulary skills for Grade 0 and Grade 2.
    Uses PM.data.words to generate multiple-choice translation questions:
      - Prompt: Ukrainian word (single words displayed uppercase)
      - Options: 4 unique English words (single words displayed uppercase)
      - Distractors from the same topic when topic is set, otherwise random.
      - Includes the correct English translation in the options.
-   Satisfies the skill contract in TASKS.md section 1.
    NOTE: No Cyrillic in this file (scanned by no-hardcoded-text test). */
 window.PM = window.PM || {};
 (function (P) {

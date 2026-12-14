@@ -1,4 +1,4 @@
-/* ============ CAUGHT STRIP (E11, AND-42) ============
+/* ============ CAUGHT STRIP ============
    A row of the active kid's caught Pokémon under the title (menu only; the
    game screen shows no strip so nothing distracts from the question).
    Shows the five most recent catches (newest last); older catches stay in the
@@ -7,7 +7,7 @@
    and on failure, so the icon is never empty. model/orderIds are pure
    (Node-testable). render touches the DOM only through createElement,
    textContent and attributes, never innerHTML. A tap opens the detail card
-   (E12, data-action open-poke). */
+   (data-action open-poke). */
 window.PM = window.PM || {};
 (function(P){
   var CONTAINER_IDS = ["caughtStripMenu"];
@@ -25,7 +25,7 @@ window.PM = window.PM || {};
 
   // Ordered list of caught ids that exist in the catalogue.
   // Saved catch order comes first. Caught ids missing from it (saves made
-  // before E11) follow in id order, since their real catch order is unknown.
+  // before the strip existed) follow in id order, since their real catch order is unknown.
   // Unknown, duplicate or out-of-range entries are dropped.
   function orderIds(collection, catalog, order){
     var byId = {};

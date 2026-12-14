@@ -1,4 +1,4 @@
-/* ============ QUESTION FLOW (R10) ============
+/* ============ QUESTION FLOW ============
    Every subject (math, Ukrainian, Nature, English) shows the same thing:
    the question text and exactly 4 answer buttons in 2 columns. */
 function rnd(a,b){ return PM.rndInt(a, b); }
@@ -12,7 +12,7 @@ function newQuestion(){
   renderPromptEmoji(null);
   document.getElementById("englishArea").style.display = "block";
 
-  // In a daily session (E01) the subject comes from the session plan.
+  // In a daily session the subject comes from the session plan.
   var subject = (MODE === "session") ? PM.sessionUI.currentSubject() : MODE;
   if (subject === "en"){ newEnglishQuestion(); return; }
   if (subject === "nature"){ newChoiceQuestion("nature", 0); return; }
@@ -67,7 +67,7 @@ function newEnglishQuestion(){
   }
 }
 
-// Tile text size: long labels get a smaller class so they stay inside the tile (U01).
+// Tile text size: long labels get a smaller class so they stay inside the tile.
 function optionClass(label){
   return "en-option" + (String(label).length > 11 ? " long" : "");
 }
@@ -173,7 +173,7 @@ function catchPokemon(){
     newStage = cur + 1;          // always < stages.length-1 here, so it always evolves
     evolved = (newStage > cur);
   }
-  // Catch order (E11): backfill older saves in id order, then append the new catch.
+  // Catch order: backfill older saves in id order, then append the new catch.
   if (cur === -1){
     caughtOrder = PM.strip.orderIds(collection, POKEMON, caughtOrder);
     caughtOrder.push(p.id);
@@ -208,7 +208,7 @@ function closeModalOpenCatalog(){
 }
 
 
-/* ============ CHOICE QUESTIONS (R02, R10) ============ */
+/* ============ CHOICE QUESTIONS ============ */
 var NATURE_MAX_TRIES = 10;  // bounded re-roll when no-repeat keeps matching
 var CHOICE_BUCKET = { math: "math", nature: "nat", ukr: "ukr" };  // no-repeat history per subject
 

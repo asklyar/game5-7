@@ -1,4 +1,4 @@
-// Ukrainian UI text must live in strings.js or data files — see TASKS.md T14.
+// Ukrainian UI text must live in strings.js or data files.
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');

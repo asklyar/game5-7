@@ -1,7 +1,7 @@
-// Daily badge (E02/AND-13): the earned state and the played-days count come from
+// Daily badge: the earned state and the played-days count come from
 // the stored day list, validated on read. Pure logic, local day keys only, so the
 // tests run in Node. Midnight and DST boundaries are checked through key
-// arithmetic, the same way E03's streak.test.js does it.
+// arithmetic, the same way streak.test.js does it.
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
@@ -99,7 +99,7 @@ test('badge: strings have no negative copy', () => {
   vm.runInNewContext(read('js', 'core', 'strings.js'), sandbox);
   const dict = sandbox.PM.strings.uk;
   const keys = Object.keys(dict).filter((k) => k.indexOf('badge.') === 0);
-  assert.ok(keys.length >= 3, 'E02 badge strings present');
+  assert.ok(keys.length >= 3, 'badge strings present');
   const bad = /програ|втрат|невда|поразк|скину|нуль|не вдал|пропустив|пропуст|знято|лишил|0 днів|штраф|увага|швидше/i;
   keys.forEach((k) => assert.ok(!bad.test(dict[k]), k + ': ' + dict[k]));
 });

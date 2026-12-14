@@ -1,4 +1,4 @@
-// Seeded RNG and clock — see TASKS.md T12.
+// Seeded RNG and clock.
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');

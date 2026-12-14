@@ -1,8 +1,8 @@
-// Daily badge (E02/AND-13): the medal plate on the menu, the earned state after a
+// Daily badge: the medal plate on the menu, the earned state after a
 // finished session, the per-kid count, and the gentle "new day" reset that keeps
 // the history. The copy never turns negative and the count never drops.
 //
-// U02 catch cadence: a Pokémon is caught only after a random 3–5 correct first-try
+// Catch cadence: a Pokémon is caught only after a random 3–5 correct first-try
 // answers, so the session loop below answers correctly and dismisses the catch card
 // only when one appears (see catch-helper.js).
 const { test, expect } = require('@playwright/test');
@@ -55,7 +55,7 @@ test('menu: badge plate starts gentle at 0 days', async ({ page }) => {
 test('finished session earns the badge and it survives a reload', async ({ page }) => {
   const errors = watchErrors(page);
   await openMenu(page, { name: 'Аня', grade: 2 });
-  await page.getByTestId('start-math-7').click();  // U01: a session is started from a subject tile
+  await page.getByTestId('start-math-7').click();  // a session is started from a subject tile
   await expect(page.locator('#game')).toHaveClass(/active/);
   for (let i = 0; i < 8; i++) await answerCorrectly(page);
   await expect(page.locator('#sessionEnd')).toHaveClass(/active/);

@@ -253,7 +253,7 @@ h2 { font-size: 30px; }
   .tile-label { font-size: 22px; overflow-wrap: break-word; }
 }
 
-/* ---------- Weekly streak (E03): scoreboard plate with bulbs ---------- */
+/* ---------- Weekly streak scoreboard plate with bulbs ---------- */
 .week-streak {
   text-align: center; margin: 22px auto 0; width: 100%; max-width: 440px; padding: 10px 12px 12px;
   background: var(--card); border: var(--bw) solid var(--outline); border-radius: var(--radius); box-shadow: var(--shadow);
@@ -274,7 +274,7 @@ h2 { font-size: 30px; }
 body.night .week-title, body.night .week-line { color: var(--ink); }
 body.night .week-line { color: var(--muted); }
 
-/* ---------- Daily badge (E02): medal plate on the menu ---------- */
+/* ---------- Daily badge medal plate on the menu ---------- */
 .daily-badge {
   text-align: center; margin: 18px auto 0; width: 100%; max-width: 440px; padding: 12px;
   background: var(--card); border: var(--bw) solid var(--outline); border-radius: var(--radius); box-shadow: var(--shadow);
@@ -389,7 +389,7 @@ body.night .week-line { color: var(--muted); }
   .en-option { min-height: 100px; }
   .en-option.long { font-size: 22px; }
 }
-/* ---------- Caught strip (E11): sticker cards ---------- */
+/* ---------- Caught strip sticker cards ---------- */
 /* At most five icons (the most recent catches), one centered row, no arrows. */
 .caught-strip {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px;
@@ -517,7 +517,7 @@ body.night .week-line { color: var(--muted); }
 }
 .catch-art img { width: 200px; height: 200px; object-fit: contain; image-rendering: pixelated; display: block; animation: idle-hop 1s ease-in-out 0.7s infinite; }
 .catch-art .poke-emoji { font-size: 90px; }
-/* 3D viewer (3D plan, phase 3): same layering as the detail card (E12) — the 2D
+/* 3D viewer (3D plan, phase 3): same layering as the detail card — the 2D
    sprite layer sits on top and stays visible while the model loads, then fades
    out on the viewer's first "load" event, so the modal is never empty. */
 .catch-art3d { position: relative; width: 240px; height: 240px; margin: 0 auto; }
@@ -592,7 +592,7 @@ body.no-anim, body.no-anim *, body.no-anim *::before, body.no-anim *::after { an
 .evo-stage .es-name { font-weight: bold; font-size: var(--fs-caption); }
 .evo-stage .es-stars { color: var(--star); font-size: 24px; }
 
-/* ---------- Profiles (E04) ---------- */
+/* ---------- Profiles ---------- */
 .profile-cards { display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; margin: 20px 0; }
 .kid-card {
   width: 220px; max-width: 100%; min-height: 190px;

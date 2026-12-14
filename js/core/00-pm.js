@@ -158,7 +158,7 @@ var PM = window.PM = window.PM || {};
     if (overlay) overlay.classList.remove("active");
   }
 
-  // U01: the gear buttons are icon-only elements in index.html; this only wires them.
+  // The gear buttons are icon-only elements in index.html; this only wires them.
   function addGear(){
     var ids = ["pmSettingsBtnMenu", "pmSettingsBtnGame"];
     for (var i = 0; i < ids.length; i++){

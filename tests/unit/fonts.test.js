@@ -16,7 +16,7 @@ const FONT_FILES = [
 ];
 const WOFF2_MAGIC = 'wOF2';
 
-test('R04 fonts: Andika woff2 files and OFL license exist', () => {
+test('fonts: Andika woff2 files and OFL license exist', () => {
   assert.ok(fs.existsSync(fontsDir), 'fonts/ directory must exist');
   for (const file of FONT_FILES) {
     assert.ok(fs.existsSync(path.join(fontsDir, file)), `font file ${file} not found`);
@@ -24,14 +24,14 @@ test('R04 fonts: Andika woff2 files and OFL license exist', () => {
   assert.ok(fs.existsSync(path.join(fontsDir, 'ANDIKA-OFL-1.1.txt')), 'OFL license file not found');
 });
 
-test('R04 fonts: every font file is WOFF2 (magic "wOF2")', () => {
+test('fonts: every font file is WOFF2 (magic "wOF2")', () => {
   for (const file of FONT_FILES) {
     const head = fs.readFileSync(path.join(fontsDir, file)).subarray(0, 4).toString('latin1');
     assert.strictEqual(head, WOFF2_MAGIC, `${file} must be WOFF2`);
   }
 });
 
-test('R04 fonts: file sizes are reasonable (10KB - 5MB)', () => {
+test('fonts: file sizes are reasonable (10KB - 5MB)', () => {
   for (const file of FONT_FILES) {
     const sizeKB = Math.round(fs.statSync(path.join(fontsDir, file)).size / 1024);
     assert.ok(sizeKB >= 10, `${file} should be at least 10KB`);
@@ -39,7 +39,7 @@ test('R04 fonts: file sizes are reasonable (10KB - 5MB)', () => {
   }
 });
 
-test('R04 fonts: main.css declares @font-face for every file', () => {
+test('fonts: main.css declares @font-face for every file', () => {
   const css = fs.readFileSync(path.join(root, 'css', 'main.css'), 'utf8');
   for (const file of FONT_FILES) {
     assert.ok(css.includes(`../fonts/${file}`), `@font-face references ../fonts/${file}`);

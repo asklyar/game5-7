@@ -1,6 +1,6 @@
-# R08 — Ukrainian skills: review checklist
+# Ukrainian skills: review checklist
 
-Generated from `js/data/ukr-grade0.js` and `js/data/ukr-grade2.js` by the R08 build script.
+Generated from `js/data/ukr-grade0.js` and `js/data/ukr-grade2.js` by the skills build script.
 Andrew: please check every row. The correct answer is in bold.
 
 ## Grade 0 (age 5) — `ukr0.letters` (32 items)

@@ -1,4 +1,4 @@
-// Caught-Pokémon strip (E11): ordering model and catch-order persistence.
+// Caught-Pokémon strip: ordering model and catch-order persistence.
 // The strip shows only the five most recent catches (SHOW_MAX), no arrows.
 const test = require('node:test');
 const assert = require('node:assert');
@@ -101,7 +101,7 @@ test('profiles: catch order is saved per kid, cleaned, and kept across reads', (
   P.profiles.saveActive({ collection: { '4': 0, '1': 0 }, order: ['4', '1', '4', '<x>', 5, '1'] });
   assert.deepStrictEqual(plain(P.profiles.active().order), ['4', '1']);
 
-  // A kid created before E11 has no order field: it reads as an empty list.
+  // A kid created before the strip existed has no order field: it reads as an empty list.
   const other = P.profiles.create({ name: 'Богдан', avatar: '🐸', grade: 2 });
   P.profiles.setActive(created.id);
   assert.deepStrictEqual(plain(P.profiles.get(other.id).order), []);

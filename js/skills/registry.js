@@ -1,5 +1,5 @@
-/* ============ SKILL REGISTRY & QUESTION RUNNER (T15) ============
-   A "skill" produces one question at a time. See the contract in TASKS.md §1.
+/* ============ SKILL REGISTRY & QUESTION RUNNER ============
+   A "skill" produces one question at a time. See the contract below.
 
    PM.skills.register(skill)  — add a skill (throws on a duplicate id)
    PM.skills.get(id)          — fetch one skill (or undefined)
@@ -67,7 +67,7 @@ window.PM = window.PM || {};
     }
   }
 
-  /* ---- validate: structural check of a generated item (TASKS.md §1) ---- */
+  /* ---- validate: structural check of a generated item ---- */
   function validate(item) {
     if (item == null || typeof item !== 'object' || Array.isArray(item)) {
       fail('generated item must be an object, got ' + typeof item);
@@ -116,7 +116,7 @@ window.PM = window.PM || {};
     if (skill.grade !== undefined && [0, 1, 2, 3].indexOf(skill.grade) < 0) {
       fail('skill "' + skill.id + '": grade must be 0, 1, 2 or 3');
     }
-    skill.tiers = skill.tiers || 1; // default tier count is 1 (TASKS.md §1)
+    skill.tiers = skill.tiers || 1; // default tier count is 1
     registry[skill.id] = skill;
     return skill;
   }

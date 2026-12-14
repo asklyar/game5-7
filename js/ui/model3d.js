@@ -1,6 +1,6 @@
 /* ============ 3D MODEL VIEWER (3D plan, phase 2) ============
    Lazy-loads the self-hosted model-viewer vendor script and builds the
-   configured <model-viewer> element for the detail card (E12) and the home
+   configured <model-viewer> element for the detail card and the home
    strip (AND-42). The 934 KB vendor script is never a blocking tag in
    index.html: it is injected on demand the first time a viewer is needed, and
    the promise is cached, so later opens never re-inject it and every viewer on

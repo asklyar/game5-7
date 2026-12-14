@@ -1,8 +1,8 @@
-// E11: caught-Pokémon strip on the menu — the five most recent catches, one row,
+// Caught-Pokémon strip on the menu — the five most recent catches, one row,
 // no arrows. The game screen shows no strip on purpose, so nothing distracts the
 // kid from the question. Per kid, no overlap.
 //
-// U02 catch cadence: a Pokémon is caught only after a random 3–5 correct first-try
+// Catch cadence: a Pokémon is caught only after a random 3–5 correct first-try
 // answers, so catchOneMath below answers correctly until the catch card appears —
 // see catch-helper.js.
 const { test, expect } = require('@playwright/test');

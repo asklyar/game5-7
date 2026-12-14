@@ -1,4 +1,4 @@
-// Ukrainian-language skills (R08): content loads, every skill generates valid
+// Ukrainian-language skills: content loads, every skill generates valid
 // choice questions, facts that can be computed are checked by code.
 const test = require('node:test');
 const assert = require('node:assert');
@@ -93,7 +93,7 @@ test('ukr: next() picks from a grade list and stays inside that grade', () => {
 
 test('ukr: syllable items have answers 1-4 and options 1-4 (counts checked at build time)', () => {
   // The bank stores pictures and counts, not words. The build script
-  // (docs/R08-ukr-review.md source) asserts count == number of vowel letters for every word.
+  // (docs/ukr-skills-review.md source) asserts count == number of vowel letters for every word.
   const PM = load();
   for (const it of PM.data.ukr['ukr0.syllables']) {
     assert.ok(Number(it.a) >= 1 && Number(it.a) <= 4, `answer ${it.a} is 1-4`);

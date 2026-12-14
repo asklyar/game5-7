@@ -1,4 +1,4 @@
-/* ============ UI STRINGS (T13) ============ */
+/* ============ UI STRINGS ============ */
 /* All user-visible text goes through PM.t('key'). Only Ukrainian is shipped. */
 window.PM = window.PM || {};
 (function(P){
@@ -30,9 +30,9 @@ window.PM = window.PM || {};
 
       "game.level": "Рівень {level}{suffix}",
       "game.english": " · English",
-      // R02 nature
+      // nature
       "game.nature": " · Природа",
-      // R08 ukrainian
+      // ukrainian
       "game.ukr": " · Українська",
       "game.question.ukr": "Обери правильну відповідь",
       "game.question.nature": "Обери правильну відповідь",
@@ -73,7 +73,7 @@ window.PM = window.PM || {};
       "settings.aria": "Налаштування",
       "settings.gameAria": "Налаштування",
 
-      // E04 profiles
+      // profiles
       "profiles.title": "Хто грає?",
       "profiles.add": "+ Новий гравець",
       "profiles.full": "Можна створити до 4 гравців.",
@@ -93,12 +93,12 @@ window.PM = window.PM || {};
       "profiles.switch": "👤 {name} · Змінити",
       "profiles.legacy0": "Гравець 0 клас",
       "profiles.legacy2": "Гравець 2 клас",
-      // E11 caught strip
+      // caught strip
       "strip.label": "Мої покемони",
       "strip.empty": "Спіймай першого покемона, і він з'явиться тут!",
       "strip.count": "Відкрито покемонів: {opened} з {total}  ·  ще {left}, щоб відкрити всіх",
 
-      // E12 pokemon detail card
+      // pokemon detail card
       "detail.close": "Закрити",
       "detail.form": "Форма {n} з {total}",
       "detail.ability": "⚡ {ability}",
@@ -107,7 +107,7 @@ window.PM = window.PM || {};
       "detail.chainTitle": "Еволюції",
       "detail.model3d.alt": "3D-модель: {name}",
 
-      // E01 daily session
+      // daily session
       "session.start": "⚡ Грати сьогодні",
       "session.sizeLabel": "Питань:",
       "session.sizeAria": "Скільки питань у грі",
@@ -121,7 +121,7 @@ window.PM = window.PM || {};
       "session.byeText": "Сьогодні ти добре попрацював. Завтра на тебе чекатимуть нові покемони!",
       "session.again": "Ще раз",
       "session.exit": "Вихід",
-      // E03 weekly streak (gentle: no negative copy, no reset-to-zero)
+      // weekly streak (gentle: no negative copy, no reset-to-zero)
       "streak.title": "Цього тижня: {n} з 7 днів",
       "streak.aria": "Дні цього тижня",
       "streak.goalMet": "Ціль на тиждень досягнуто. Молодець!",
@@ -134,12 +134,12 @@ window.PM = window.PM || {};
       "streak.d5": "Сб",
       "streak.d6": "Нд",
 
-      // E02 daily badge (gentle: the count never drops, no guilt or urgency copy)
+      // daily badge (gentle: the count never drops, no guilt or urgency copy)
       "badge.aria": "Значок дня",
       "badge.earned": "Сьогодні вже є значок! Молодець! Днів зіграно: {n}",
       "badge.none": "Пограй сьогодні — і значок з'явиться! Днів зіграно: {n}",
 
-      // U01 redesign
+      // redesign
       "u01.tile.math": "Математика",
       "u01.tile.ukr": "Українська мова",
       "u01.tile.en": "English",

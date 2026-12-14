@@ -1,4 +1,4 @@
-// E04 helpers: fresh browser storage starts on the profile screen.
+// helpers: fresh browser storage starts on the profile screen.
 // These create a kid through the real UI so the rest of a test can run on the menu.
 const { expect } = require('@playwright/test');
 

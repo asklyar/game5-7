@@ -1,7 +1,7 @@
-// U01 UI redesign: menu tiles, "play" = last subject, game layout fits the viewport,
+// UI: menu tiles, "play" = last subject, game layout fits the viewport,
 // no horizontal scroll, catch celebration, no console errors, no third-party requests.
 //
-// U02 catch cadence: a Pokémon is caught only after a random 3–5 correct first-try
+// Catch cadence: a Pokémon is caught only after a random 3–5 correct first-try
 // answers, so the helpers from catch-helper.js (answerOnce / answerUntilCatch) are
 // used instead of a local "one correct answer -> catch card" assumption.
 const { test, expect } = require('@playwright/test');
@@ -124,7 +124,7 @@ for (const vp of VIEWPORTS) {
   });
 }
 
-// The menu grew two plates (daily badge E02, weekly streak E03) since this spec was
+// The menu grew two plates (daily badge, weekly streak) since this spec was
 // written, so on short viewports it is a scrollable content page: the guarantee is
 // "no horizontal scroll and every control reachable", not "fits without scrolling"
 // (that only holds on tall viewports like the iPad). The game and end screens are
@@ -168,7 +168,7 @@ test('menu has no horizontal scroll at any viewport and stays fully reachable; g
 test('catch celebration: one primary "Далі!" button and a secondary collection link; answers get a check mark class', async ({ page }) => {
   await openMenu(page, { name: 'Аня', grade: 0 });
   await page.getByTestId('start-math-5').click();
-  // The U02 cadence is random 3–5, so keep answering correctly until the catch card
+  // The catch cadence is random 3–5, so keep answering correctly until the catch card
   // actually opens, then assert on it.
   await answerUntilCatch(page);
   await expect(page.locator('#enOptions .en-option.correct')).toHaveCount(1);
