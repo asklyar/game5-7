@@ -76,3 +76,88 @@ test('pokemonmodal: single-stage Pokémon has a one-item chain and no next form'
   assert.strictEqual(m.chain.length, 1);
   assert.strictEqual(m.chain[0].done, true);
 });
+
+// The public surface: the six entry points plus setOnClose are all functions,
+// and setOnClose silently ignores anything that is not a function.
+test('pokemonmodal: the public API exposes model, stageView, open, close, isOpen, showTrophy and setOnClose as functions', () => {
+  const dd = load();
+  ['model', 'stageView', 'open', 'close', 'isOpen', 'showTrophy', 'setOnClose'].forEach((k) => {
+    assert.strictEqual(typeof dd[k], 'function', 'pokemonModal.' + k + ' must be a function');
+  });
+});
+
+test('pokemonmodal: setOnClose accepts a callback and silently ignores non-functions', () => {
+  const dd = load();
+  assert.doesNotThrow(() => dd.setOnClose(function noop() {}));
+  assert.doesNotThrow(() => dd.setOnClose(null));
+  assert.doesNotThrow(() => dd.setOnClose(undefined));
+  assert.doesNotThrow(() => dd.setOnClose(42));
+  assert.doesNotThrow(() => dd.setOnClose('not-a-function'));
+});
+
+// stageView is the pure display data for one chain stage, shared by the info
+// column, the sprite layer and the viewer, so all three can never disagree.
+test('pokemonmodal: stageView for the first stage shows 1 star and points to the second form', () => {
+  const dd = load();
+  const m = dd.model({ '1': 0 }, CATALOG, '1');
+  assert.deepStrictEqual(plain(dd.stageView(m, 0)), {
+    name: 'A1', stars: 1, ability: 'X1', emoji: '🌿', dex: 1, nextName: 'A2',
+  });
+});
+
+test('pokemonmodal: stageView for the middle stage shows 2 stars and points to the third form', () => {
+  const dd = load();
+  const m = dd.model({ '1': 0 }, CATALOG, '1');
+  assert.deepStrictEqual(plain(dd.stageView(m, 1)), {
+    name: 'A2', stars: 2, ability: 'X2', emoji: '🌿', dex: 2, nextName: 'A3',
+  });
+});
+
+test('pokemonmodal: stageView for the last stage has 3 stars and no next form', () => {
+  const dd = load();
+  const m = dd.model({ '1': 0 }, CATALOG, '1');
+  assert.deepStrictEqual(plain(dd.stageView(m, 2)), {
+    name: 'A3', stars: 3, ability: 'X3', emoji: '🌿', dex: 3, nextName: null,
+  });
+});
+
+test('pokemonmodal: stageView out-of-range indexes fall back to the first chain stage', () => {
+  const dd = load();
+  const m = dd.model({ '1': 0 }, CATALOG, '1');
+  // chain[i] || chain[0]: both a negative index and an index past the end show the first form.
+  assert.strictEqual(dd.stageView(m, -1).name, 'A1');
+  assert.strictEqual(dd.stageView(m, -1).stars, 1);
+  // -1 + 1 = 0 is in range, so the "next" stage is also the first form.
+  assert.strictEqual(dd.stageView(m, -1).nextName, 'A1');
+  assert.strictEqual(dd.stageView(m, 3).name, 'A1');
+  assert.strictEqual(dd.stageView(m, 3).stars, 1);
+  assert.strictEqual(dd.stageView(m, 3).nextName, null);
+  assert.strictEqual(dd.stageView(m, 10).name, 'A1');
+  assert.strictEqual(dd.stageView(m, 10).nextName, null);
+});
+
+test('pokemonmodal: stageView falls back to ⭐ and an empty ability for stages without their own emoji', () => {
+  const dd = load();
+  const catalog = [{ id: '7', stages: [
+    { name: 'C1', dex: 7, ability: 'Z1' },
+    { name: 'C2', dex: 8 },
+  ] }];
+  const m = dd.model({ '7': 0 }, catalog, '7');
+  assert.strictEqual(m.emoji, '⭐');
+  assert.strictEqual(m.chain[1].emoji, '⭐');
+  assert.deepStrictEqual(plain(dd.stageView(m, 1)), {
+    name: 'C2', stars: 2, ability: '', emoji: '⭐', dex: 8, nextName: null,
+  });
+  assert.strictEqual(dd.stageView(m, 0).ability, 'Z1');
+});
+
+test('pokemonmodal: a stage without an emoji inherits the family emoji before falling back to ⭐', () => {
+  const dd = load();
+  const catalog = [{ id: '8', emoji: '💧', stages: [{ name: 'D1', dex: 9 }] }];
+  const m = dd.model({ '8': 0 }, catalog, '8');
+  assert.strictEqual(m.emoji, '💧');
+  assert.strictEqual(dd.stageView(m, 0).emoji, '💧');
+  assert.strictEqual(dd.stageView(m, 0).name, 'D1');
+  assert.strictEqual(dd.stageView(m, 0).stars, 1);
+  assert.strictEqual(dd.stageView(m, 0).nextName, null);
+});

@@ -169,4 +169,90 @@ test.describe('shared pokemon modal (AND-40)', () => {
     await page.locator('#overlay').click({ position: { x: 5, y: 5 } });
     await expect(page.locator('#overlay')).not.toHaveClass(/active/);
   });
+
+  test('tapping an evolution stage switches the viewer, sprite and info column to that form', async ({ page }) => {
+    const errors = trackErrors(page);
+    await openMenu(page, { name: 'Аня', grade: 0 });
+    // Seed the first family as caught at stage 0 through the stored record (the same
+    // pattern as models3d.spec.js), so the chain has an uncaught form to tap without
+    // playing a session.
+    await page.evaluate(() => {
+      const id = window.POKEMON[0].id;
+      const index = JSON.parse(localStorage.getItem('pokemath_profiles'));
+      const key = 'pokemath_p_' + index.active;
+      const rec = JSON.parse(localStorage.getItem(key));
+      rec.collection = { [id]: 0 };
+      rec.order = [id];
+      localStorage.setItem(key, JSON.stringify(rec));
+    });
+    await page.reload();
+    await expect(page.locator('#menu')).toHaveClass(/active/);
+
+    await page.locator('#caughtStripMenu .strip-icon').first().click();
+    await expect(page.locator('#overlay')).toHaveClass(/active/);
+
+    // The modal opens on the caught form: the viewer, the sprite layer and the info
+    // column all show stage 0, which carries both the .current and .selected marks.
+    const viewer = page.locator('#overlay model-viewer');
+    await expect(viewer).toHaveAttribute('src', /^assets\/models\/1\.glb$/);
+    const stages = page.locator('#overlay .evo-chain .evo-stage');
+    await expect(stages).toHaveCount(3);
+    await expect(stages.nth(0)).toHaveClass(/current/);
+    await expect(stages.nth(0)).toHaveClass(/selected/);
+    await expect(stages.nth(0)).toHaveAttribute('aria-pressed', 'true');
+
+    // The expected display data for stage 1, read from the same catalogue and strings
+    // the modal uses.
+    const expected = await page.evaluate(() => {
+      const p = PM.data.pokemon.find((x) => x.id === '1');
+      const s = p.stages[1];
+      const next = p.stages[2];
+      const en = (dex) => PM.data.nameEn(dex) || '';
+      const name = en(s.dex) || s.name;
+      const nextName = en(next.dex) || next.name;
+      let starText = '';
+      for (let i = 0; i < 5; i++) starText += i < 2 ? '★' : '☆';
+      return {
+        name,
+        stars: starText + '  (2/5)',
+        ability: '⚡ ' + s.ability,
+        note: PM.t('modal.nextForm', { name: nextName }),
+        sprite: 'assets/sprites/' + s.dex + '.webp',
+      };
+    });
+
+    // Tap the uncaught stage 1: the viewer, the sprite layer and the info column all
+    // switch to that form, and the marks move (.selected to the tapped stage, .current
+    // stays on the caught one).
+    await stages.nth(1).click();
+    await expect(viewer).toHaveAttribute('src', /^assets\/models\/2\.glb$/);
+    await expect(page.locator('#overlay #modalImg')).toHaveAttribute('src', expected.sprite);
+    await expect(page.locator('#overlay #modalName')).toHaveText(expected.name);
+    await expect(page.locator('#overlay #modalStars')).toHaveText(expected.stars);
+    await expect(page.locator('#overlay #modalAbility')).toHaveText(expected.ability);
+    await expect(page.locator('#overlay #modalEvo')).toHaveText(expected.note);
+    await expect(stages.nth(1)).toHaveClass(/selected/);
+    await expect(stages.nth(1)).toHaveAttribute('aria-pressed', 'true');
+    await expect(stages.nth(0)).toHaveClass(/current/);
+    await expect(stages.nth(0)).not.toHaveClass(/selected/);
+    await expect(stages.nth(0)).toHaveAttribute('aria-pressed', 'false');
+    // The new model loads and the modal fades back to the 3D view.
+    await expect(page.locator('#overlay .catch-art3d')).toHaveClass(/ready/, { timeout: 30000 });
+
+    // Tapping the caught stage again switches everything back.
+    await stages.nth(0).click();
+    await expect(viewer).toHaveAttribute('src', /^assets\/models\/1\.glb$/);
+    await expect(page.locator('#overlay #modalName')).toHaveText(
+      await page.evaluate(() => {
+        const p = PM.data.pokemon.find((x) => x.id === '1');
+        return PM.data.nameEn(p.stages[0].dex) || p.stages[0].name;
+      })
+    );
+    await expect(stages.nth(0)).toHaveClass(/current/);
+    await expect(stages.nth(0)).toHaveClass(/selected/);
+
+    await page.locator('#overlay .close-btn').click();
+    await expect(page.locator('#overlay')).not.toHaveClass(/active/);
+    expect(errors, errors.join('\n')).toEqual([]);
+  });
 });

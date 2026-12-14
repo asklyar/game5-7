@@ -109,4 +109,59 @@ test.describe('shared modal 3D viewer (AND-40)', () => {
     const src = await page.locator('#overlay model-viewer').getAttribute('src');
     expect(src).toMatch(/^assets\/models\/\d+\.glb$/);
   });
+
+  test('the modal viewer auto-rotates only when the animations setting is on', async ({ page }) => {
+    await openMenu(page);
+    await seedOneCaught(page);
+    await page.locator('#caughtStripMenu .strip-icon').first().click();
+    await expect(page.locator('#overlay')).toHaveClass(/active/);
+
+    // Animations on (the default): the big viewer auto-rotates at the modal's speed
+    // and stays fully explorable by drag.
+    const viewer = page.locator('#overlay model-viewer');
+    await expect(viewer).toHaveAttribute('auto-rotate', '');
+    await expect(viewer).toHaveAttribute('rotation-per-second', '24deg');
+    await expect(viewer).toHaveAttribute('camera-controls', '');
+    await expect(viewer).toHaveAttribute('interaction-prompt', 'none');
+    await expect(viewer).toHaveAttribute('touch-action', 'none');
+
+    // Animations off: the viewer still exists and stays fully explorable by drag,
+    // but it must not spin on its own.
+    await page.evaluate(() => PM.settings.set('animations', false));
+    await page.reload();
+    await expect(page.locator('#menu')).toHaveClass(/active/);
+    await page.locator('#caughtStripMenu .strip-icon').first().click();
+    await expect(page.locator('#overlay')).toHaveClass(/active/);
+    const stillViewer = page.locator('#overlay model-viewer');
+    await expect(stillViewer).toHaveCount(1);
+    await expect(stillViewer).not.toHaveAttribute('auto-rotate');
+    await expect(stillViewer).not.toHaveAttribute('rotation-per-second');
+    // Drag-to-rotate and the no-scroll guarantee stay either way.
+    await expect(stillViewer).toHaveAttribute('camera-controls', '');
+    await expect(stillViewer).toHaveAttribute('touch-action', 'none');
+  });
+});
+
+// AND-43: on a reduced-motion device the animations setting defaults to off, so the
+// modal viewer must not spin on its own; an explicit user choice (a stored value)
+// still wins over the device preference.
+test.describe('shared modal 3D viewer under prefers-reduced-motion', () => {
+  test.use({ reducedMotion: 'reduce' });
+
+  test('the modal viewer does not auto-rotate on a reduced-motion device', async ({ page }) => {
+    await openMenu(page);
+    await seedOneCaught(page);
+    await page.locator('#caughtStripMenu .strip-icon').first().click();
+    await expect(page.locator('#overlay')).toHaveClass(/active/);
+
+    const viewer = page.locator('#overlay model-viewer');
+    await expect(viewer).toHaveCount(1);
+    // No stored setting on a fresh profile: the device preference is the default,
+    // animations off, so the viewer must not spin on its own.
+    await expect(viewer).not.toHaveAttribute('auto-rotate');
+    await expect(viewer).not.toHaveAttribute('rotation-per-second');
+    // The viewer stays fully explorable by drag, and the model still loads.
+    await expect(viewer).toHaveAttribute('camera-controls', '');
+    await expect(viewer).toHaveAttribute('touch-action', 'none');
+  });
 });
