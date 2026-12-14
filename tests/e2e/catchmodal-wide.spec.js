@@ -178,4 +178,79 @@ test.describe('wide catch modal (AND-38)', () => {
 
     await closeCatch(page);
   });
+
+  test('evolution chain: tapping a stage in the catch modal switches the viewer and info column', async ({ page }) => {
+    await openMenu(page, { name: 'Аня', grade: 0 });
+    await page.getByTestId('start-math-5').click();
+    await expect(page.locator('#game')).toBeVisible();
+    await answerUntilCatch(page);
+    await expect(page.locator('#overlay')).toHaveClass(/active/);
+
+    // The catch flow and the detail flow open the SAME shared modal: the same ids,
+    // classes and a same-origin .glb viewer, whatever the entry point.
+    await expect(page.locator('#overlay .catch-grid')).toBeVisible();
+    await expect(page.locator('#overlay .evo-chain')).toBeVisible();
+    const viewer = page.locator('#overlay model-viewer');
+    await expect(viewer).toHaveCount(1);
+    const src = await viewer.getAttribute('src');
+    expect(src).toMatch(/^assets\/models\/\d+\.glb$/);
+
+    // The caught family and stage come from the saved record; the modal opens on the
+    // caught form. Only pokemon that can still evolve may be caught, so there is
+    // always a stage beyond the caught one to tap.
+    const record = await activeRecord(page);
+    const caughtId = Object.keys(record.collection)[0];
+    const caughtStage = record.collection[caughtId];
+    const family = await page.evaluate((pid) => {
+      const p = PM.data.pokemon.find((x) => x.id === pid);
+      return { total: p.stages.length, stages: p.stages.map((s) => ({
+        name: PM.data.nameEn(s.dex) || s.name,
+        ability: s.ability,
+        stars: Math.min(5, 1 + p.stages.indexOf(s)),
+      })) };
+    }, caughtId);
+    expect(family.total).toBeGreaterThan(caughtStage + 1);
+
+    // The expected display data for the tapped stage, read from the same catalogue
+    // and strings the modal uses.
+    const target = caughtStage + 1;
+    const exp = await page.evaluate(([pid, idx]) => {
+      const p = PM.data.pokemon.find((x) => x.id === pid);
+      const s = p.stages[idx];
+      const next = idx + 1 < p.stages.length ? p.stages[idx + 1] : null;
+      const en = (dex) => PM.data.nameEn(dex) || '';
+      const name = en(s.dex) || s.name;
+      let starText = '';
+      const stars = Math.min(5, 1 + idx);
+      for (let i = 0; i < 5; i++) starText += i < stars ? '★' : '☆';
+      return {
+        name,
+        stars: starText + '  (' + stars + '/5)',
+        ability: '⚡ ' + s.ability,
+        note: next ? PM.t('modal.nextForm', { name: en(next.dex) || next.name }) : PM.t('modal.strongestForm'),
+        sprite: 'assets/sprites/' + s.dex + '.webp',
+        model: 'assets/models/' + s.dex + '.glb',
+      };
+    }, [caughtId, target]);
+
+    // Tap the stage beyond the caught one: the viewer, the sprite layer and the info
+    // column all switch to that form; the marks move (.selected to the tapped stage,
+    // .current stays on the caught one).
+    const stages = page.locator('#overlay .evo-chain .evo-stage');
+    await stages.nth(target).click();
+    await expect(viewer).toHaveAttribute('src', exp.model);
+    await expect(page.locator('#overlay #modalImg')).toHaveAttribute('src', exp.sprite);
+    await expect(page.locator('#overlay #modalName')).toHaveText(exp.name);
+    await expect(page.locator('#overlay #modalStars')).toHaveText(exp.stars);
+    await expect(page.locator('#overlay #modalAbility')).toHaveText(exp.ability);
+    await expect(page.locator('#overlay #modalEvo')).toHaveText(exp.note);
+    await expect(stages.nth(target)).toHaveClass(/selected/);
+    await expect(stages.nth(target)).toHaveAttribute('aria-pressed', 'true');
+    await expect(stages.nth(caughtStage)).toHaveClass(/current/);
+    await expect(stages.nth(caughtStage)).not.toHaveClass(/selected/);
+    // The new model loads and the modal fades back to the 3D view.
+    await expect(page.locator('#overlay .catch-art3d')).toHaveClass(/ready/, { timeout: 30000 });
+
+    await closeCatch(page);
+  });
 });

@@ -190,4 +190,83 @@ test.describe('home strip 3D models (AND-42)', () => {
       expect(['localhost', '127.0.0.1']).toContain(u.hostname);
     }
   });
+
+  test('a failed vendor script keeps the emoji fallback, so the icon is never empty', async ({ page }) => {
+    // Abort the vendor script before anything loads: the strip must keep its
+    // emoji layer when the 3D viewer can never be defined. The route persists
+    // across the reloads inside seedCaught, so the failure is in place when the
+    // strip kicks off its lazy vendor load.
+    await page.route('**/assets/vendor/model-viewer.min.js', (route) => route.abort());
+
+    await openMenu(page);
+    await seedCaught(page, ['1']);
+
+    const icon = page.locator('#caughtStripMenu .strip-icon').first();
+    await expect(icon).toBeVisible();
+    // Computed size, not boundingBox: the icon is rotated, which would inflate the box.
+    const size = await icon.evaluate((e) => ({ w: parseFloat(getComputedStyle(e).width), h: parseFloat(getComputedStyle(e).height) }));
+    expect(size.w).toBe(128);
+    expect(size.h).toBe(128);
+
+    // The emoji layer stays visible and shows the family's emoji, straight from the data.
+    const emoji = icon.locator('.strip-emoji');
+    await expect(emoji).toBeVisible();
+    const expected = await page.evaluate(() => {
+      const p = PM.data.pokemon.find((x) => x.id === '1');
+      return p.stages[0].emoji;
+    });
+    await expect(emoji).toHaveText(expected);
+
+    // The viewer element exists, but it never received a src: the src is set only
+    // after the vendor script loads, and that load was aborted, so it never fired.
+    const src = await icon.locator('model-viewer').evaluate((v) => v.getAttribute('src'));
+    expect(src === null || src === '').toBe(true);
+
+    // The icon is still a working button for the detail card.
+    await expect(icon).toHaveAttribute('data-action', 'open-poke');
+    await expect(icon).toHaveAttribute('data-arg', '1');
+  });
+});
+
+// AND-43: on a reduced-motion device the animations setting defaults to off, so
+// the strip viewers must not spin on their own; an explicit user choice (a stored
+// value) still wins over the device preference.
+test.describe('home strip 3D models under prefers-reduced-motion', () => {
+  test.use({ reducedMotion: 'reduce' });
+
+  test('the strip viewers respect prefers-reduced-motion', async ({ page }) => {
+    await openMenu(page);
+    await seedCaught(page, ['1']);
+
+    const viewer = page.locator('#caughtStripMenu .strip-icon model-viewer').first();
+    await expect(viewer).toHaveCount(1);
+    // No stored setting on a fresh profile: the device preference is the default,
+    // animations off, so the viewer exists but must not spin on its own.
+    await expect(viewer).not.toHaveAttribute('auto-rotate');
+    await expect(viewer).not.toHaveAttribute('rotation-per-second');
+    // The no-scroll guarantee stays either way, and the emoji layer is still on top.
+    await expect(viewer).toHaveAttribute('touch-action', 'none');
+    await expect(page.locator('#caughtStripMenu .strip-icon .strip-emoji')).toHaveCount(1);
+
+    // An explicit OFF keeps the viewer from spinning on its own, same as the
+    // default under reduced motion.
+    await page.evaluate(() => PM.settings.set('animations', false));
+    await page.reload();
+    await expect(page.locator('#menu')).toHaveClass(/active/);
+    const stillViewer = page.locator('#caughtStripMenu .strip-icon model-viewer').first();
+    await expect(stillViewer).toHaveCount(1);
+    await expect(stillViewer).not.toHaveAttribute('auto-rotate');
+    await expect(stillViewer).not.toHaveAttribute('rotation-per-second');
+
+    // An explicit ON is a stored user choice and wins over the device default:
+    // the viewer rotates again at the modal's speed.
+    await page.evaluate(() => PM.settings.set('animations', true));
+    await page.reload();
+    await expect(page.locator('#menu')).toHaveClass(/active/);
+    const spinning = page.locator('#caughtStripMenu .strip-icon model-viewer').first();
+    await expect(spinning).toHaveCount(1);
+    await expect(spinning).toHaveAttribute('auto-rotate', '');
+    await expect(spinning).toHaveAttribute('rotation-per-second', '24deg');
+    await expect(spinning).toHaveAttribute('touch-action', 'none');
+  });
 });
