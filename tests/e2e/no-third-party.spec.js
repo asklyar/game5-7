@@ -1,11 +1,13 @@
-// S01: menu, game and catalog make zero requests to other origins, and sprites really load.
+// S01: menu, game and catalog make zero requests to other origins, and the 3D
+// models really load from the same origin.
 //
-// The catalog renders ALL POKEMON, and an uncaught one shows a locked "???" placeholder
-// card (<div class="poke-emoji">❔</div>) with NO <img> — so on a fresh kid
-// "#catalogGrid img" resolves to 0 elements and asserts nothing. To test the real intent
-// ("sprites load from the same origin") the active kid is first seeded with one caught
-// Pokémon (stage 0) through the stored profile record, then the catalog must show real,
-// same-origin <img> tags for it.
+// The catalog renders ALL POKEMON, and an uncaught one shows a locked "???"
+// placeholder card (<div class="poke-emoji">❔</div>) with NO viewer — so on a
+// fresh kid "#catalogGrid model-viewer" resolves to 0 elements and asserts
+// nothing. To test the real intent ("3D models load from the same origin") the
+// active kid is first seeded with one caught Pokémon (stage 0) through the
+// stored profile record, then the caught card must host a real, same-origin
+// <model-viewer> whose .glb src really loads.
 const { test, expect } = require('@playwright/test');
 const { openMenu } = require('./profiles-helper');
 
@@ -24,7 +26,7 @@ async function seedOneCaught(page) {
   await expect(page.locator('#menu')).toHaveClass(/active/);
 }
 
-test('S01: no third-party requests; sprites load from same origin', async ({ page }) => {
+test('S01: no third-party requests; 3D models load from same origin', async ({ page }) => {
   const external = [];
   const errors = [];
   page.on('request', (req) => {
@@ -39,22 +41,38 @@ test('S01: no third-party requests; sprites load from same origin', async ({ pag
   await seedOneCaught(page);
   await page.locator('[data-action="open-catalog"]').click();
   await expect(page.locator('#catalog')).toHaveClass(/active/);
-  await expect(page.locator('#catalogGrid img')).not.toHaveCount(0);
-  await page.waitForFunction(() => {
-    const imgs = [...document.querySelectorAll('#catalogGrid img')];
-    return imgs.length > 0 && imgs.every((i) => i.complete);
-  });
-  const result = await page.evaluate(() => {
-    const imgs = [...document.querySelectorAll('#catalogGrid img')];
-    return { total: imgs.length, loaded: imgs.filter((i) => i.naturalWidth > 0).length,
-             srcs: imgs.map((i) => i.getAttribute('src')) };
-  });
-  expect(result.total).toBeGreaterThan(0);
-  expect(result.loaded).toBe(result.total);
-  expect(result.srcs.every((s) => s.startsWith('assets/sprites/'))).toBe(true);
 
-  // The rest of the catalog stays locked: uncaught cards use the emoji placeholder, no <img>.
+  // The one caught card hosts a 3D viewer over an emoji layer, in the same
+  // 120px-tall art slot the 2D sprite occupied. The src is set lazily, only
+  // after the catalog has painted, so wait for it.
+  const caught = page.locator('#catalogGrid .poke-card:not(.locked)');
+  await expect(caught).toHaveCount(1);
+  await page.waitForFunction(() => {
+    const v = document.querySelector('#catalogGrid .poke-card:not(.locked) model-viewer');
+    return !!(v && v.getAttribute('src'));
+  });
+  const srcs = await caught.$$eval('model-viewer', (vs) => vs.map((v) => v.getAttribute('src')));
+  expect(srcs.length).toBeGreaterThan(0);
+  expect(srcs.every((s) => s && s.startsWith('assets/models/'))).toBe(true);
+
+  // The viewer is the same 104x104 art area the 2D sprite occupied, so the
+  // object is the same size as on the home screen.
+  const size = await caught.locator('model-viewer').evaluate((v) => [
+    parseFloat(getComputedStyle(v).width), parseFloat(getComputedStyle(v).height),
+  ]);
+  expect(size).toEqual([104, 104]);
+
+  // The model really loads: the emoji layer hides on the viewer's first "load".
+  await page.waitForFunction(() => {
+    const emoji = document.querySelector('#catalogGrid .poke-card:not(.locked) .card-art3d .poke-emoji');
+    return !!(emoji && emoji.style.display === 'none');
+  });
+
+  // The rest of the catalog stays locked: uncaught cards use the emoji
+  // placeholder, no viewer, no img.
   await expect(page.locator('#catalogGrid .poke-card.locked .poke-emoji')).not.toHaveCount(0);
+  await expect(page.locator('#catalogGrid .poke-card.locked model-viewer')).toHaveCount(0);
+  await expect(page.locator('#catalogGrid .poke-card.locked img')).toHaveCount(0);
 
   await page.goto('/');
   await page.getByTestId('start-math-5').click();
