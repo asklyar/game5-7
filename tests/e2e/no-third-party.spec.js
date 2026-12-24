@@ -51,7 +51,7 @@ test('S01: no third-party requests; 3D models load from same origin', async ({ p
     const v = document.querySelector('#catalogGrid .poke-card:not(.locked) model-viewer');
     return !!(v && v.getAttribute('src'));
   });
-  const srcs = await caught.$$eval('model-viewer', (vs) => vs.map((v) => v.getAttribute('src')));
+  const srcs = await caught.locator('model-viewer').evaluateAll((vs) => vs.map((v) => v.getAttribute('src')));
   expect(srcs.length).toBeGreaterThan(0);
   expect(srcs.every((s) => s && s.startsWith('assets/models/'))).toBe(true);
 
