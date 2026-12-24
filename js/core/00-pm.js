@@ -1,98 +1,81 @@
-/**
- * PM FOUNDATION SHIM (PM-00 subset)
- * PM-04 depends on the PM-00 foundation (event bus, settings, storage).
- */
-var PM = window.PM = window.PM || {};
-(function(){
+window.PM = window.PM || {};
+(function () {
   var P = window.PM;
-
-  /* ========== Event bus (PM-00 R3) ========== */
   if (!P.on) {
     var handlers = {};
-    P.on = function(event, fn) {
+    P.on = function (event, fn) {
       if (typeof fn !== "function") return fn;
-      if (!handlers[event]) handlers[event] = [];
-      handlers[event].push(fn);
+      (handlers[event] || (handlers[event] = [])).push(fn);
       return fn;
     };
-    P.off = function(event, fn) {
+    P.off = function (event, fn) {
       var list = handlers[event];
       if (!list) return;
-      for (var i=0;i<list.length;i++){
-        if (list[i] === fn){ list.splice(i, 1); return; }
+      for (var i = 0; i < list.length; i++) {
+        if (list[i] === fn) { list.splice(i, 1); return; }
       }
     };
-    P.emit = function(event, payload){
+    P.emit = function (event, payload) {
       var list = handlers[event];
       if (!list) return;
       var copy = list.slice();
-      for (var i=0;i<copy.length;i++){
+      for (var i = 0; i < copy.length; i++) {
         try { copy[i](payload || {}); }
-        catch(e){
+        catch (e) {
           if (window.console && console.error) console.error("PM handler error [" + event + "]", e);
         }
       }
     };
   }
-
-  /* ---------- Storage (PM-00 R8 subset) ---------- */
-  if (!P.store){
+  if (!P.store) {
     var memory = {};
     var KEY_PREFIX = "pokemath_";
-    function readRaw(key){
+    function readRaw(key) {
       try {
         var v = localStorage.getItem(KEY_PREFIX + key);
         return v === null ? undefined : v;
-      } catch(e){
+      } catch (e) {
         return memory.hasOwnProperty(key) ? memory[key] : undefined;
       }
     }
     P.store = {
-      get: function(key, def){
+      get: function (key, def) {
         var raw = readRaw(key);
         if (raw === undefined) return def;
-        try { return JSON.parse(raw); }
-        catch(e){ return def; }
+        try { return JSON.parse(raw); } catch (e) { return def; }
       },
-      set: function(key, value){
+      set: function (key, value) {
         var raw = JSON.stringify(value);
         memory[key] = raw;
-        try { localStorage.setItem(KEY_PREFIX + key, raw); } catch(e){}
+        try { localStorage.setItem(KEY_PREFIX + key, raw); } catch (e) {}
       },
-      remove: function(key){
+      remove: function (key) {
         delete memory[key];
-        try { localStorage.removeItem(KEY_PREFIX + key); } catch(e){}
+        try { localStorage.removeItem(KEY_PREFIX + key); } catch (e) {}
       },
-      progressKey: function(mode, level){ return "pokemath_l" + level; }
+      progressKey: function (mode, level) { return "pokemath_l" + level; }
     };
   }
-
-  /* ---------- Minimal Settings UI ========== */
   var overlay = null, listEl = null;
-
-  function ensureUI(){
+  function ensureUI() {
     if (overlay) return;
     overlay = document.createElement("div");
     overlay.className = "overlay";
     overlay.id = "pmSettingsOverlay";
-
     var modal = document.createElement("div");
     modal.className = "modal";
     modal.setAttribute("role", "dialog");
     modal.setAttribute("aria-modal", "true");
     modal.setAttribute("aria-label", P.t("settings.aria"));
-
     var body = document.createElement("div");
     body.className = "modal-body";
     var title = document.createElement("h2");
     title.textContent = P.t("settings.title");
     body.appendChild(title);
-
     listEl = document.createElement("div");
     listEl.id = "pmSettingsList";
     body.appendChild(listEl);
     modal.appendChild(body);
-
     var actions = document.createElement("div");
     actions.className = "row modal-actions";
     var done = document.createElement("button");
@@ -101,10 +84,8 @@ var PM = window.PM = window.PM || {};
     done.onclick = closeSettings;
     actions.appendChild(done);
     modal.appendChild(actions);
-
     overlay.appendChild(modal);
     document.body.appendChild(overlay);
-
     var style = document.createElement("style");
     style.textContent =
       "#pmSettingsList { text-align: left; margin: 12px 0; }" +
@@ -114,82 +95,67 @@ var PM = window.PM = window.PM || {};
       ".pm-setting-note { margin: 2px 0 6px; font-size: 18px; color: var(--muted, #4A3A5E); text-align: left; }";
     document.head.appendChild(style);
   }
-
-  function renderSettings(){
+  function renderSettings() {
     if (!document.body) return;
     ensureUI();
     listEl.innerHTML = "";
     var S = P.settings;
     if (!S || !S.registerToggle) return;
-    var list = P.settings.list();
-    for (var i=0;i<list.length;i++){
-      (function(t){
-        var row = document.createElement("label");
-        row.className = "pm-setting-row";
-        var span = document.createElement("span");
-        span.textContent = t.label || t.key;
-        var input = document.createElement("input");
-        input.type = "checkbox";
-        input.setAttribute("data-setting-key", t.key);
-        input.checked = S.get(t.key) === true;
-        input.onchange = function(){ S.set(t.key, input.checked); };
-        row.appendChild(span);
-        row.appendChild(input);
-        listEl.appendChild(row);
-      })(list[i]);
-    }
+    P.settings.list().forEach(function (t) {
+      var row = document.createElement("label");
+      row.className = "pm-setting-row";
+      var span = document.createElement("span");
+      span.textContent = t.label || t.key;
+      var input = document.createElement("input");
+      input.type = "checkbox";
+      input.setAttribute("data-setting-key", t.key);
+      input.checked = S.get(t.key) === true;
+      input.onchange = function () { S.set(t.key, input.checked); };
+      row.appendChild(span);
+      row.appendChild(input);
+      listEl.appendChild(row);
+    });
   }
-
-  function updateCheckboxes(){
+  function updateCheckboxes() {
     if (!listEl) return;
-    var inputs = listEl.querySelectorAll("input[data-setting-key]");
-    for (var i=0;i<inputs.length;i++){
-      var key = inputs[i].getAttribute("data-setting-key");
-      inputs[i].checked = P.settings.get(key) === true;
-    }
+    listEl.querySelectorAll("input[data-setting-key]").forEach(function (input) {
+      var key = input.getAttribute("data-setting-key");
+      input.checked = P.settings.get(key) === true;
+    });
   }
-
-  function openSettings(){
+  function openSettings() {
     ensureUI();
     renderSettings();
     overlay.classList.add("active");
   }
-  function closeSettings(){
+  function closeSettings() {
     if (overlay) overlay.classList.remove("active");
   }
-
-  // The gear buttons are icon-only elements in index.html; this only wires them.
-  function addGear(){
-    var ids = ["pmSettingsBtnMenu", "pmSettingsBtnGame"];
-    for (var i = 0; i < ids.length; i++){
-      var btn = document.getElementById(ids[i]);
+  function addGear() {
+    ["pmSettingsBtnMenu", "pmSettingsBtnGame"].forEach(function (id) {
+      var btn = document.getElementById(id);
       if (btn) btn.onclick = openSettings;
-    }
+    });
   }
-
-  // "no-anim" turns off CSS animations and transitions (see css/main.css).
-  function applyAnimations(){
+  function applyAnimations() {
     if (!document.body) return;
     var off = P.settings && P.settings.get("animations") === false;
     document.body.classList.toggle("no-anim", !!off);
   }
-
-  function initSettingsUI(){
+  function initSettingsUI() {
     if (!P.settings || typeof P.settings.registerToggle !== "function") return;
     P.settings.registerToggle({ key: "sound", label: P.t("settings.sound"), "default": false });
     P.settings.registerToggle({ key: "animations", label: P.t("settings.animations"), "default": true });
     addGear();
     renderSettings();
     applyAnimations();
-    if (P.on) P.on("settings:change", function(p){
+    if (P.on) P.on("settings:change", function (p) {
       if (p && p.key === "animations") applyAnimations();
     });
   }
-
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", initSettingsUI);
   } else {
     initSettingsUI();
   }
-
 })();

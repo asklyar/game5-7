@@ -1,12 +1,9 @@
-/* ============ UI STRINGS ============ */
-/* All user-visible text goes through PM.t('key'). Only Ukrainian is shipped. */
 window.PM = window.PM || {};
-(function(P){
+(function (P) {
   P.strings = {
     uk: {
       "app.title": "⚡ Математичні Покемони ⚡",
       "app.description": "Вирішуй приклади, вчи англійську та збирай колекцію покемонів!",
-
       "menu.grade0": "🌱 5 років · 0 клас",
       "menu.grade1": "🌷 6 років · 1 клас",
       "menu.grade2": "🚀 7 років · 2 клас",
@@ -27,12 +24,9 @@ window.PM = window.PM || {};
       "menu.catalog": "Колекція",
       "theme.night": "🌙 Нічний режим",
       "theme.day": "☀️ День",
-
       "game.level": "Рівень {level}{suffix}",
       "game.english": " · English",
-      // nature
       "game.nature": " · Природа",
-      // ukrainian
       "game.ukr": " · Українська",
       "game.question.ukr": "Обери правильну відповідь",
       "game.question.nature": "Обери правильну відповідь",
@@ -53,7 +47,6 @@ window.PM = window.PM || {};
       "catalog.next": "→ {name} далі",
       "catalog.strongest": "Найсильніша форма!",
       "catalog.summary": "Знайдено покемонів: {caught} з {total}  |  Усього зірок: {stars}/{max}",
-
       "modal.next": "Далі!",
       "modal.newPokemon": "Новий покемон у колекції!",
       "modal.evolution": "⭐ Еволюція! {from} → {to}",
@@ -65,15 +58,12 @@ window.PM = window.PM || {};
       "modal.strongestForm": "Strongest form!",
       "modal.dragHint": "Drag to rotate",
       "modal.viewForm": "View {name}",
-
       "settings.title": "⚙️ Налаштування",
       "settings.done": "Готово",
       "settings.sound": "🔊 Звук",
       "settings.animations": "✨ Анімації",
       "settings.aria": "Налаштування",
       "settings.gameAria": "Налаштування",
-
-      // profiles
       "profiles.title": "Хто грає?",
       "profiles.add": "+ Новий гравець",
       "profiles.full": "Можна створити до 4 гравців.",
@@ -93,12 +83,9 @@ window.PM = window.PM || {};
       "profiles.switch": "👤 {name} · Змінити",
       "profiles.legacy0": "Гравець 0 клас",
       "profiles.legacy2": "Гравець 2 клас",
-      // caught strip
       "strip.label": "Мої покемони",
       "strip.empty": "Спіймай першого покемона, і він з'явиться тут!",
       "strip.count": "Відкрито покемонів: {opened} з {total}  ·  ще {left}, щоб відкрити всіх",
-
-      // pokemon detail card
       "detail.close": "Закрити",
       "detail.form": "Форма {n} з {total}",
       "detail.ability": "⚡ {ability}",
@@ -106,8 +93,6 @@ window.PM = window.PM || {};
       "detail.strongest": "Найсильніша форма!",
       "detail.chainTitle": "Еволюції",
       "detail.model3d.alt": "3D-модель: {name}",
-
-      // daily session
       "session.start": "⚡ Грати сьогодні",
       "session.sizeLabel": "Питань:",
       "session.sizeAria": "Скільки питань у грі",
@@ -121,7 +106,6 @@ window.PM = window.PM || {};
       "session.byeText": "Сьогодні ти добре попрацював. Завтра на тебе чекатимуть нові покемони!",
       "session.again": "Ще раз",
       "session.exit": "Вихід",
-      // weekly streak (gentle: no negative copy, no reset-to-zero)
       "streak.title": "Цього тижня: {n} з 7 днів",
       "streak.aria": "Дні цього тижня",
       "streak.goalMet": "Ціль на тиждень досягнуто. Молодець!",
@@ -133,13 +117,9 @@ window.PM = window.PM || {};
       "streak.d4": "Пт",
       "streak.d5": "Сб",
       "streak.d6": "Нд",
-
-      // daily badge (gentle: the count never drops, no guilt or urgency copy)
       "badge.aria": "Значок дня",
       "badge.earned": "Сьогодні вже є значок! Молодець! Днів зіграно: {n}",
       "badge.none": "Пограй сьогодні — і значок з'явиться! Днів зіграно: {n}",
-
-      // redesign
       "u01.tile.math": "Математика",
       "u01.tile.ukr": "Українська мова",
       "u01.tile.en": "English",
@@ -150,19 +130,17 @@ window.PM = window.PM || {};
       "u01.aria.day": "Денний режим"
     }
   };
-
-  P.t = function(key, vars){
+  P.t = function (key, vars) {
     var dict = P.strings.uk;
     var text = Object.prototype.hasOwnProperty.call(dict, key) ? dict[key] : key;
-    if (vars){
-      Object.keys(vars).forEach(function(name){
+    if (vars) {
+      Object.keys(vars).forEach(function (name) {
         text = text.split("{" + name + "}").join(String(vars[name]));
       });
     }
     return text;
   };
-
-  P.applyStrings = function(root){
+  P.applyStrings = function (root) {
     var scope = root || (typeof document !== "undefined" ? document : null);
     if (!scope || !scope.querySelectorAll) return;
     if (typeof document !== "undefined" && (!root || root === document)) {
@@ -171,11 +149,11 @@ window.PM = window.PM || {};
       if (meta) meta.setAttribute("content", P.t(meta.getAttribute("data-i18n-meta")));
     }
     var labelled = scope.querySelectorAll("[data-i18n-aria]");
-    for (var a = 0; a < labelled.length; a++){
+    for (var a = 0; a < labelled.length; a++) {
       labelled[a].setAttribute("aria-label", P.t(labelled[a].getAttribute("data-i18n-aria")));
     }
     var nodes = scope.querySelectorAll("[data-i18n], [data-i18n-html]");
-    for (var i = 0; i < nodes.length; i++){
+    for (var i = 0; i < nodes.length; i++) {
       var el = nodes[i];
       var htmlKey = el.getAttribute("data-i18n-html");
       var key = htmlKey || el.getAttribute("data-i18n");
@@ -184,10 +162,9 @@ window.PM = window.PM || {};
       else el.textContent = text;
     }
   };
-
-  if (typeof document !== "undefined"){
-    if (document.readyState === "loading"){
-      document.addEventListener("DOMContentLoaded", function(){ P.applyStrings(); });
+  if (typeof document !== "undefined") {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", function () { P.applyStrings(); });
     } else {
       P.applyStrings();
     }

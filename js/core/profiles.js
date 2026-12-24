@@ -1,68 +1,43 @@
-/* ============ PER-KID PROFILES ============
-   Local only. Nothing leaves the device.
-   pokemath_profiles = { version:1, order:[id..], active:id|null, migrated:bool }
-   pokemath_p_<id>   = { name, avatar, grade:0|1|2|3, collection, order, score, caught, stats }
-   order = caught Pokémon ids in catch order (oldest first); used by the caught strip.
-   Legacy keys pokemath_profile_g0 / _g2 are never modified (rollback safety).
-   Depends on PM.store (js/core/store.js). No DOM access, so unit tests run in Node. */
 window.PM = window.PM || {};
-(function(P){
-  var VERSION = 1;
-  var MAX = 4;
-  var NAME_MAX = 12;
+(function (P) {
+  var VERSION = 1, MAX = 4, NAME_MAX = 12;
   var ID_RE = /^[a-z0-9]{1,24}$/;
   var POKE_RE = /^[a-z0-9-]{1,40}$/;
-  var SUBJECTS = ["math", "ukr", "nature", "en"];  // same keys as PM.session.SUBJECTS
-  var GRADES = [0, 1, 2, 3];  // school grades in the game (0 = age 5 ... 3 = age 9)
+  var SUBJECTS = ["math", "ukr", "nature", "en"];
+  var GRADES = [0, 1, 2, 3];
   var AVATARS = ["🦊", "🐸", "🐼", "🦁", "🐯", "🐨", "🐵", "🦄"];
-
-  function isObj(v){ return v !== null && typeof v === "object" && !Array.isArray(v); }
-
-  // Visible name: no control characters or angle brackets, single spaces,
-  // at most `max` code points. Returns "" when nothing usable is left.
-  // Kid input is capped at NAME_MAX in create(); stored names get a wider
-  // cap so the migrated labels (e.g. the 0-grade label) are never cut.
-  var STORED_NAME_MAX = 40;
-  function sanitizeName(raw, max){
+  var ORDER_MAX = 500, STORED_NAME_MAX = 40;
+  function isObj(v) { return v !== null && typeof v === "object" && !Array.isArray(v); }
+  function sanitizeName(raw, max) {
     if (typeof raw !== "string") return "";
     var s = raw.replace(/[\u0000-\u001F\u007F-\u009F<>]/g, " ").replace(/\s+/g, " ").trim();
     return Array.from(s).slice(0, max || NAME_MAX).join("").trim();
   }
-
-  function cleanCollection(c){
+  function cleanCollection(c) {
     var out = {};
     if (!isObj(c)) return out;
-    Object.keys(c).forEach(function(id){
+    Object.keys(c).forEach(function (id) {
       var v = c[id];
-      if (POKE_RE.test(id) && typeof v === "number" && isFinite(v) && v >= 0 && v <= 20 && Math.floor(v) === v){
+      if (POKE_RE.test(id) && typeof v === "number" && isFinite(v) && v >= 0 && v <= 20 && Math.floor(v) === v) {
         out[id] = v;
       }
     });
     return out;
   }
-
-  // Catch order: ids as strings, de-duplicated, capped. Unknown ids are
-  // dropped later by the strip, which knows the catalogue.
-  var ORDER_MAX = 500;
-  function cleanOrder(o){
+  function cleanOrder(o) {
     var out = [];
     if (!Array.isArray(o)) return out;
-    for (var i = 0; i < o.length && out.length < ORDER_MAX; i++){
+    for (var i = 0; i < o.length && out.length < ORDER_MAX; i++) {
       var id = o[i];
       if (typeof id === "string" && POKE_RE.test(id) && out.indexOf(id) === -1) out.push(id);
     }
     return out;
   }
-
-  // Last played subject: unknown values fall back to Math.
-  function cleanSubject(s){ return SUBJECTS.indexOf(s) >= 0 ? s : "math"; }
-
-  function count(v){
+  function cleanSubject(s) { return SUBJECTS.indexOf(s) >= 0 ? s : "math"; }
+  function count(v) {
     return (typeof v === "number" && isFinite(v) && v >= 0) ? Math.floor(v) : 0;
   }
-
-  // Returns a safe profile record or null when the stored shape is unusable.
-  function normalizeRecord(r){
+  function normalizeRecord(r) {
     if (!isObj(r)) return null;
     var name = sanitizeName(r.name, STORED_NAME_MAX);
     if (!name) return null;
@@ -80,23 +55,18 @@ window.PM = window.PM || {};
       lastSubject: cleanSubject(r.lastSubject)
     };
   }
-
-  function emptyIndex(){
+  function emptyIndex() {
     return { version: VERSION, order: [], active: null, migrated: false };
   }
-
-  function readRecord(id){
+  function readRecord(id) {
     if (typeof id !== "string" || !ID_RE.test(id)) return null;
     return normalizeRecord(P.store.get("p_" + id, null));
   }
-
-  // Reads the index and drops anything corrupt: bad ids, duplicates,
-  // missing or unusable records, and anything beyond MAX.
-  function readIndex(){
+  function readIndex() {
     var raw = P.store.get("profiles", null);
     if (!isObj(raw) || !Array.isArray(raw.order)) return emptyIndex();
     var order = [];
-    for (var i = 0; i < raw.order.length && order.length < MAX; i++){
+    for (var i = 0; i < raw.order.length && order.length < MAX; i++) {
       var id = raw.order[i];
       if (order.indexOf(id) !== -1) continue;
       if (readRecord(id)) order.push(id);
@@ -104,43 +74,35 @@ window.PM = window.PM || {};
     var active = (order.indexOf(raw.active) !== -1) ? raw.active : null;
     return { version: VERSION, order: order, active: active, migrated: raw.migrated === true };
   }
-
-  function writeIndex(idx){
+  function writeIndex(idx) {
     P.store.set("profiles", {
       version: VERSION, order: idx.order, active: idx.active, migrated: idx.migrated
     });
   }
-
-  function newId(){
+  function newId() {
     return "k" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   }
-
-  function list(){
+  function list() {
     var idx = readIndex();
-    return idx.order.map(function(id){
+    return idx.order.map(function (id) {
       var r = readRecord(id);
       return { id: id, name: r.name, avatar: r.avatar, grade: r.grade };
     });
   }
-
-  function get(id){
+  function get(id) {
     var r = readRecord(id);
     return r ? { id: id, name: r.name, avatar: r.avatar, grade: r.grade,
-                  collection: r.collection, order: r.order, score: r.score, caught: r.caught, stats: r.stats,
-                  lastSubject: r.lastSubject } : null;
+                 collection: r.collection, order: r.order, score: r.score, caught: r.caught, stats: r.stats,
+                 lastSubject: r.lastSubject } : null;
   }
-
-  function activeId(){
+  function activeId() {
     return readIndex().active;
   }
-
-  function active(){
+  function active() {
     var id = activeId();
     return id ? get(id) : null;
   }
-
-  // opts: { name, avatar, grade }. Returns {ok:true,id} or {ok:false,reason}.
-  function create(opts){
+  function create(opts) {
     opts = opts || {};
     var idx = readIndex();
     if (idx.order.length >= MAX) return { ok: false, reason: "full" };
@@ -148,7 +110,6 @@ window.PM = window.PM || {};
     if (!name) return { ok: false, reason: "name" };
     if (AVATARS.indexOf(opts.avatar) === -1) return { ok: false, reason: "avatar" };
     if (GRADES.indexOf(opts.grade) < 0) return { ok: false, reason: "grade" };
-
     var id = newId();
     while (idx.order.indexOf(id) !== -1) id = newId();
     P.store.set("p_" + id, {
@@ -160,17 +121,14 @@ window.PM = window.PM || {};
     writeIndex(idx);
     return { ok: true, id: id };
   }
-
-  function setActive(id){
+  function setActive(id) {
     var idx = readIndex();
     if (idx.order.indexOf(id) === -1) return false;
     idx.active = id;
     writeIndex(idx);
     return true;
   }
-
-  // Merges game progress into the active profile. Returns false if none.
-  function saveActive(data){
+  function saveActive(data) {
     var id = activeId();
     if (!id) return false;
     var r = readRecord(id);
@@ -187,16 +145,12 @@ window.PM = window.PM || {};
     });
     return true;
   }
-
-  // One-time import of the old per-grade saves into profiles.
-  // labels: { g0: "...", g2: "..." } (display names, passed in from strings).
-  // Old keys are left untouched. Returns the number of profiles created.
-  function migrate(labels){
+  function migrate(labels) {
     var idx = readIndex();
     if (idx.migrated) return 0;
     labels = isObj(labels) ? labels : {};
     var created = 0;
-    [[0, "profile_g0", labels.g0], [2, "profile_g2", labels.g2]].forEach(function(entry){
+    [[0, "profile_g0", labels.g0], [2, "profile_g2", labels.g2]].forEach(function (entry) {
       if (idx.order.length >= MAX) return;
       var legacy = P.store.get(entry[1], null);
       var r = normalizeRecord({
@@ -220,7 +174,6 @@ window.PM = window.PM || {};
     writeIndex(idx);
     return created;
   }
-
   P.profiles = {
     MAX: MAX,
     NAME_MAX: NAME_MAX,
