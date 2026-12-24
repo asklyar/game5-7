@@ -1,24 +1,12 @@
-/* ============ DAILY SESSION UI ============
-   Menu start button and size picker, progress dots on the game screen, and the
-   two end screens: catch reveal (#sessionEnd), then the goodbye screen (#sessionBye).
-   Question flow stays in js/ui/game.js, which calls the hooks below. Text is set
-   with textContent only; the list of caught names is built with createElement. */
 (function(){
   var P = window.PM;
   if (!P || !P.session) return;
-
-  var state = null;  // running session, or null
-  var lastRun = null;  // {subject, level} of the latest session, for "again"
-
+  var state = null;
+  var lastRun = null;
   function $(id){ return document.getElementById(id); }
-
   function currentSize(){
     return P.session.normalizeSize(P.settings ? P.settings.get("sessionSize") : undefined);
   }
-
-  // Daily badge: the medal plate on the menu. Today's key in the stored days
-  // list earns the glow; the count line keeps the history. Built with textContent
-  // only, like the weekly row.
   function renderBadge(){
     var box = $("dailyBadge");
     if (!box) return;
@@ -31,9 +19,6 @@
     box.setAttribute("aria-label", P.t("badge.aria"));
     $("badgeLine").textContent = P.t(view.earned ? "badge.earned" : "badge.none", { n: view.count });
   }
-
-  // Weekly streak row: 7 dots for this Monday-start week and a gentle line.
-  // Built with createElement and textContent only.
   function renderWeek(){
     var box = $("weekStreak");
     if (!box || !P.streak) return;
@@ -54,9 +39,6 @@
     });
     $("weekLine").textContent = P.t(view.goalMet ? "streak.goalMet" : "streak.onWay", { goal: view.goal });
   }
-
-  // Menu: subject tiles and the play button follow the active profile.
-  // Grade 0..3 -> LEVEL 5..8; data-arg / data-testid carry the level.
   function refreshMenu(){
     renderBadge();
     renderWeek();
@@ -75,20 +57,15 @@
       play.setAttribute("data-arg", level + "," + last);
     }
   }
-
-  // "Play": continue with the last played subject of the active kid (default Math).
   function playLast(){
     var kid = P.profiles ? P.profiles.active() : null;
     var level = P.session.levelForGrade(kid ? kid.grade : 0);
     start(kid ? kid.lastSubject : null, level);
   }
-
   function setSize(arg){
     if (P.settings) P.settings.set("sessionSize", P.session.normalizeSize(arg));
     refreshMenu();
   }
-
-  // Progress dots: one per question, filled when answered. Not a timer.
   function renderDots(){
     var box = $("sessionDots");
     if (!box) return;
@@ -105,15 +82,11 @@
       box.appendChild(dot);
     }
   }
-
-  // Ends the session without stats (menu, catalog or a fresh start).
   function reset(){
     state = null;
     if (window.MODE === "session") window.MODE = "math";
     renderDots();
   }
-
-  // Starts a session of one subject. level: 5..8 (grade 0..3); default from the profile.
   function start(subject, level){
     var kid = P.profiles ? P.profiles.active() : null;
     subject = P.session.normalizeSubject(subject);
@@ -131,12 +104,9 @@
     renderDots();
     window.newQuestion();
   }
-
-  // Subject of the question on screen (used by newQuestion to pick a skill group).
   function currentSubject(){
     return P.session.current(state) || "math";
   }
-
   function isSeen(subject, key){ return P.session.isSeen(state, subject, key); }
   function markSeen(subject, key){ P.session.markSeen(state, subject, key); }
   function onWrong(){ P.session.answerWrong(state); }
@@ -145,33 +115,24 @@
     renderDots();
   }
   function onCatch(name, dex){ P.session.noteCatch(state, name, dex); }
-
-  // Catch cadence (random 3-5 first-try correct answers), see core/session.js.
   function catchDue(firstTry){ return P.session.catchDue(state, firstTry); }
-
-  // A correct answer without a catch: short pause so the praise shows, then go on.
   function afterNoCatch(){
     var mine = state;
     if (!mine){ window.newQuestion(); return; }
     setTimeout(function(){
-      if (state !== mine) return;  // menu or another session in between
+      if (state !== mine) return;
       if (P.session.isDone(state)) finish();
       else window.newQuestion();
     }, 900);
   }
-
-  // Called when the catch popup closes during a session.
   function afterCatch(){
     if (P.session.isDone(state)) finish();
     else window.newQuestion();
   }
-
-  // "Again" button: a new session of the same subject.
   function again(){
     if (lastRun) start(lastRun.subject, lastRun.level);
     else playLast();
   }
-
   function renderEnd(result){
     var caught = $("sessionEndCaught");
     var list = $("sessionEndList");
@@ -185,7 +146,6 @@
       list.appendChild(li);
     });
   }
-
   function finish(){
     var kid = P.profiles ? P.profiles.active() : null;
     var result = P.session.summary(state);
@@ -200,7 +160,6 @@
     renderEnd(result);
     window.show("sessionEnd");
   }
-
   P.sessionUI = {
     refreshMenu: refreshMenu,
     setSize: setSize,
@@ -219,6 +178,5 @@
     afterNoCatch: afterNoCatch,
     afterCatch: afterCatch
   };
-
   refreshMenu();
 })();

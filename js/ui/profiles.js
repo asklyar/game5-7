@@ -1,27 +1,19 @@
-/* ============ PROFILES UI ============
-   Start screen ("who plays"), the new-kid form and the menu switcher.
-   Kid names are written with textContent only (never innerHTML). */
 (function(){
   var P = window.PM;
   if (!P || !P.profiles) return;
-
   var chosenAvatar = null;
   var chosenGrade = null;
   var GRADE_IDS = [0, 1, 2, 3];
-
   function $(id){ return document.getElementById(id); }
-
   function enterMenu(){
     onProfileChanged();
     updateSwitchButton();
     show("menu");
   }
-
   function choose(id){
     P.profiles.setActive(id);
     enterMenu();
   }
-
   function renderCards(){
     var box = $("profileCards");
     box.innerHTML = "";
@@ -47,14 +39,12 @@
     $("profileFull").hidden = list.length < P.profiles.MAX;
     $("profileBackRow").hidden = !P.profiles.activeId();
   }
-
   function showPicker(){
     $("profileForm").hidden = true;
     $("profileCards").hidden = false;
     renderCards();
     show("profiles");
   }
-
   function setPressed(buttons, value){
     buttons.forEach(function(b){
       var on = b.getAttribute("data-value") === String(value);
@@ -62,11 +52,9 @@
       b.classList.toggle("selected", on);
     });
   }
-
   function setError(key){
     $("profileError").textContent = key ? P.t(key) : "";
   }
-
   function showForm(){
     chosenAvatar = P.profiles.AVATARS[0];
     chosenGrade = null;
@@ -81,14 +69,12 @@
     $("profileForm").hidden = false;
     show("profiles");
   }
-
   function avatarButtons(){
     return Array.prototype.slice.call($("profileAvatars").querySelectorAll("button"));
   }
   function gradeButtons(){
     return Array.prototype.slice.call($("profileGradeRow").querySelectorAll("button"));
   }
-
   function buildAvatarGrid(){
     var grid = $("profileAvatars");
     P.profiles.AVATARS.forEach(function(emoji){
@@ -104,7 +90,6 @@
       grid.appendChild(b);
     });
   }
-
   function saveNewKid(){
     var name = P.profiles.sanitizeName($("profileName").value);
     if (!name){ setError("profiles.nameError"); return; }
@@ -114,19 +99,16 @@
     if (res.reason === "full"){ showPicker(); return; }
     setError(res.reason === "name" ? "profiles.nameError" : "profiles.gradeError");
   }
-
   function updateSwitchButton(){
     var btn = $("profileSwitch");
     var kid = P.profiles.active();
     btn.hidden = !kid;
     if (kid){
-      // Avatar + name; the aria-label says that a tap switches the player.
       $("whoAvatar").textContent = kid.avatar;
       $("whoName").textContent = kid.name;
       btn.setAttribute("aria-label", P.t("profiles.switch", { name: kid.name }));
     }
   }
-
   function wire(){
     buildAvatarGrid();
     $("profileName").placeholder = P.t("profiles.namePlaceholder");
@@ -142,9 +124,6 @@
       b.setAttribute("data-value", String(g));
     });
   }
-
-  // Start-up routing: no kid -> create one; one kid -> straight to the menu;
-  // several kids -> the start-screen picker.
   function boot(){
     P.profiles.migrate({ g0: P.t("profiles.legacy0"), g2: P.t("profiles.legacy2") });
     wire();
@@ -157,7 +136,6 @@
     }
     showPicker();
   }
-
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
 })();

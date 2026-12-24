@@ -1,27 +1,17 @@
-/* ============ QUESTION FLOW ============
-   Every subject (math, Ukrainian, Nature, English) shows the same thing:
-   the question text and exactly 4 answer buttons in 2 columns. */
 function rnd(a,b){ return PM.rndInt(a, b); }
-
-var missedThisQuestion = false;  // a wrong try on the current question (no catch then)
-
+var missedThisQuestion = false;
 function newQuestion(){
   missedThisQuestion = false;
   document.getElementById("feedback").textContent = "";
   document.getElementById("feedback").className = "feedback";
   renderPromptEmoji(null);
   document.getElementById("englishArea").style.display = "block";
-
-  // In a daily session the subject comes from the session plan.
   var subject = (MODE === "session") ? PM.sessionUI.currentSubject() : MODE;
   if (subject === "en"){ newEnglishQuestion(); return; }
   if (subject === "nature"){ newChoiceQuestion("nature", 0); return; }
   if (subject === "ukr"){ newChoiceQuestion("ukr", 0); return; }
   newMathQuestion();
 }
-
-// Math: grades 0-1 use math.add20; grade 2 uses math.addsub60 twice and math.times10 once;
-// grade 3 uses the table skills (math.tables3, math.divide3).
 function newMathQuestion(){
   var ids;
   if (LEVEL <= 6) ids = ['math.add20'];
@@ -29,22 +19,16 @@ function newMathQuestion(){
   else ids = ['math.tables3', 'math.tables3', 'math.divide3'];
   newChoiceFromIds(ids, 'math', 0);
 }
-
-/* ============ ENGLISH QUESTION ============ */
-// Grade 2 English mixes word questions and sentence-translation questions.
-// The sentence skill is used on every other question so both get equal practice.
 function englishSkillIds(){
   var grade = gradeForLevel(LEVEL);
   var ids = ['eng.vocab.g' + grade];
   if (grade === 2 && PM.skills.get && PM.skills.get('eng.sent.g2')) ids.push('eng.sent.g2');
   return ids;
 }
-
 function newEnglishQuestion(){
   var ids = englishSkillIds();
   var item = PM.skills.next(ids, { tier: 0 });
   var options = item.options.map(function(o){ return o.label; });
-
   question = { key: item.key, uk: item.prompt.text, en: item.answer, options: options };
   var seenInSession = PM.sessionUI.isSeen("en", item.key);
   if (!seenInSession && PM.noRepeat.check(question, 'en')) {
@@ -66,8 +50,6 @@ function newEnglishQuestion(){
     newEnglishQuestion();
   }
 }
-
-// Tile text size: long labels get a smaller class so they stay inside the tile.
 function optionClass(label){
   return "en-option" + (String(label).length > 11 ? " long" : "");
 }
@@ -76,7 +58,6 @@ function setQuestionText(text){
   el.textContent = text;
   el.classList.toggle("long", String(text).length > 16);
 }
-
 function checkEnglish(opt, btn){
   var buttons = document.getElementById("enOptions").querySelectorAll(".en-option");
   if (opt === question.en){
@@ -97,24 +78,16 @@ function checkEnglish(opt, btn){
     if (PM && PM.emit) PM.emit("answer:wrong");
   }
 }
-
-/* ============ FEEDBACK ============ */
 function fb(msg, cls){
   var el = document.getElementById("feedback");
   el.textContent = msg;
   el.className = "feedback " + cls;
 }
-
-/* ============ CATCH + EVOLUTION ============ */
-// A correct answer catches a Pokémon only on a random 3-5 cadence and only when the
-// first try was right. Otherwise the praise shows and the session simply moves on.
 function rewardCorrect(){
   if (PM.sessionUI.catchDue(!missedThisQuestion)) catchPokemon();
   else PM.sessionUI.afterNoCatch();
 }
-
 function starsFor(stageIndex){
-  // 1 star for stage 0, +1 per evolution, max 5
   return Math.min(5, 1 + stageIndex);
 }
 function starsStr(n){
@@ -122,67 +95,41 @@ function starsStr(n){
   for (var i=0;i<5;i++) s += (i < n ? "★" : "☆");
   return s;
 }
-
 function stageOf(p, index){ return p.stages[index]; }
 function imgUrl(dex){ return PM.data.artUrl(dex); }
 function enName(dex){ return PM.data.nameEn(dex); }
-
-/* ============ CATCH MODAL (AND-38, shared component AND-40) ============
-   The modal itself — big square 3D viewer on the left, info on the right —
-   lives in js/ui/pokemonmodal.js and is shared with the detail flow, so the
-   two screens can never drift apart. This file only wires the catch-side
-   orchestration: the collection update, opening the modal and the session
-   advance when it closes. */
-
-// Advancing the session on close is the game flow's job, not the modal's:
-// register the hook the component calls on every close path (button, Escape,
-// backdrop). In the detail flow there is no session, so there is nothing to
-// advance and the hook simply does nothing.
 PM.pokemonModal.setOnClose(function(){
   if (PM.sessionUI.active()) PM.sessionUI.afterCatch();
 });
-
 function catchPokemon(){
-  // Only pokemon that can still evolve may be caught.
-  // A pokemon that already reached its strongest form is excluded,
-  // so it can never be caught again.
   var available = [];
   for (var i=0;i<POKEMON.length;i++){
     var p = POKEMON[i];
     var cur = (collection[p.id] === undefined) ? -1 : collection[p.id];
     if (cur < p.stages.length - 1) available.push(p.id);
   }
-
-  // Nothing left to evolve — the whole collection is complete.
   if (available.length === 0){
     showCollectionComplete();
     return;
   }
-
   var pickId = available[rnd(0, available.length - 1)];
-
   var p = null;
   for (var j=0;j<POKEMON.length;j++){ if (POKEMON[j].id === pickId){ p = POKEMON[j]; break; } }
-
   var cur = (collection[p.id] === undefined) ? -1 : collection[p.id];
   var newStage;
   var evolved = false;
   if (cur === -1){
     newStage = 0;
   } else {
-    newStage = cur + 1;          // always < stages.length-1 here, so it always evolves
+    newStage = cur + 1;
     evolved = (newStage > cur);
   }
-  // Catch order: backfill older saves in id order, then append the new catch.
   if (cur === -1){
     caughtOrder = PM.strip.orderIds(collection, POKEMON, caughtOrder);
     caughtOrder.push(p.id);
   }
   collection[p.id] = newStage;
-
   var st = stageOf(p, newStage);
-  // The shared modal renders the info column and the chain; a first catch gets
-  // the "new Pokémon" note instead of the next-form note.
   var opts = {};
   if (cur === -1) opts.evoNote = PM.t("modal.newPokemon");
   PM.pokemonModal.open(p.id, collection, POKEMON, opts);
@@ -191,13 +138,9 @@ function catchPokemon(){
   saveGame();
   refreshStrip(cur === -1 ? p.id : null);
 }
-
 function showCollectionComplete(){
-  // The trophy is a plain emoji: no model, and any viewer left from a previous
-  // catch is unmounted so the modal never shows a stale model.
   PM.pokemonModal.showTrophy();
 }
-
 function closeModal(){
   PM.pokemonModal.close();
 }
@@ -206,21 +149,13 @@ function closeModalOpenCatalog(){
   PM.pokemonModal.close();
   openCatalog();
 }
-
-
-/* ============ CHOICE QUESTIONS ============ */
-var NATURE_MAX_TRIES = 10;  // bounded re-roll when no-repeat keeps matching
-var CHOICE_BUCKET = { math: "math", nature: "nat", ukr: "ukr" };  // no-repeat history per subject
-
-// Choice question drawn from the skills of the current grade (Nature, Ukrainian).
+var NATURE_MAX_TRIES = 10;
+var CHOICE_BUCKET = { math: "math", nature: "nat", ukr: "ukr" };
 function newChoiceQuestion(subject, tries){
   var ids = PM.skills.list({ subject: subject, grade: gradeForLevel(LEVEL) })
     .map(function(s){ return s.id; });
   newChoiceFromIds(ids, subject, tries);
 }
-
-// Shared flow for every 4-option choice question (math, Nature, Ukrainian).
-// Wrong answer: gentle retry, nothing is lost. Correct: normal catch flow.
 function newChoiceFromIds(ids, subject, tries){
   var item = PM.skills.next(ids, { tier: 0 });
   var bucket = CHOICE_BUCKET[subject];
@@ -232,7 +167,6 @@ function newChoiceFromIds(ids, subject, tries){
   PM.noRepeat.record(repeatArg, bucket);
   PM.sessionUI.markSeen(subject, item.key);
   question = { key: item.key, answer: String(item.answer) };
-
   renderPromptEmoji(item.prompt.emoji);
   setQuestionText(item.prompt.text);
   var box = document.getElementById("enOptions");
@@ -245,15 +179,12 @@ function newChoiceFromIds(ids, subject, tries){
     box.appendChild(btn);
   });
 }
-
-// Big picture above the question (pre-readers can answer from the picture).
 function renderPromptEmoji(emoji){
   var el = document.getElementById("questionEmoji");
   if (!el) return;
   if (emoji){ el.textContent = emoji; el.style.display = "block"; }
   else { el.textContent = ""; el.style.display = "none"; }
 }
-
 function checkChoice(label, btn){
   if (String(label) === question.answer){
     var buttons = document.getElementById("enOptions").querySelectorAll(".en-option");
