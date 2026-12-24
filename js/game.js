@@ -1,66 +1,33 @@
-/* ============ THIN DATA ALIASES ============ */
 var POKEMON = PM.data.pokemon;
 var imgUrl = PM.data.artUrl;
 var EN_WORDS_5 = PM.data.words.grade0.map(function(w){ return [w.uk, w.en]; });
 var EN_WORDS_7 = PM.data.words.grade2.map(function(w){ return [w.uk, w.en]; });
-
-/* ============ STATE ============ */
-var LEVEL = 5;           // 5 = grade 0, 6 = grade 1, 7 = grade 2, 8 = grade 3
-var MODE = "math";       // "math", "en", "nature", "ukr" or "session" (mixed round)
-var question = null;     // choice: {key, answer}   en: {uk, en, options:[...]}
-var score = 0;
-var caught = 0;
-// collection: id -> current stage index (0-based). -1 / undefined = not caught
-var collection = {};
-// caught Pokémon ids in catch order; saved per kid
-var caughtOrder = [];
+var LEVEL = 5, MODE = "math", question = null, score = 0, caught = 0, collection = {}, caughtOrder = [];
 
 function show(id){
   var screens = document.querySelectorAll(".screen");
-  for (var i=0;i<screens.length;i++) screens[i].classList.remove("active");
+  for (var i = 0; i < screens.length; i++) screens[i].classList.remove("active");
   document.getElementById(id).classList.add("active");
 }
-
-function gradeForLevel(level){ return PM.session.gradeForLevel(level); }  // 5..8 -> grade 0..3
-
-/* ============ PERSISTENCE (per-kid profiles) ============ */
-// Progress belongs to the active kid (PM.profiles), not to the grade.
-function saveGame(){
-  PM.profiles.saveActive({ collection: collection, order: caughtOrder, score: score, caught: caught });
-}
+function gradeForLevel(level){ return PM.session.gradeForLevel(level); }
+function saveGame(){ PM.profiles.saveActive({ collection: collection, order: caughtOrder, score: score, caught: caught }); }
 function loadGame(){
   var p = PM.profiles.active();
-  if (p){
-    collection = p.collection;
-    caughtOrder = p.order || [];
-    score = p.score;
-    caught = p.caught;
-  } else {
-    collection = {}; caughtOrder = []; score = 0; caught = 0;
-  }
+  if (p){ collection = p.collection; caughtOrder = p.order || []; score = p.score; caught = p.caught; }
+  else { collection = {}; caughtOrder = []; score = 0; caught = 0; }
 }
-// Called by the profile screens after a kid is chosen or created.
 function onProfileChanged(){
-  loadGame();
-  updateLevelLabel();
-  updateStats();
-  refreshStrip(null);
+  loadGame(); updateLevelLabel(); updateStats(); refreshStrip(null);
   if (PM.sessionUI) PM.sessionUI.refreshMenu();
 }
-
-/* ============ CAUGHT STRIP ============ */
-// Re-renders the strip from the active kid's collection. newId marks a fresh catch.
 function refreshStrip(newId){
   if (!PM.strip) return;
   PM.strip.render(PM.strip.model(collection, POKEMON, caughtOrder), { newId: newId, total: POKEMON.length });
 }
-
-/* ============ THEME (day / night) ============ */
 function applyTheme(night){
   var body = document.body;
   if (night) body.classList.add("night");
   else body.classList.remove("night");
-  // Icon-only buttons; the aria-label names what a tap will do.
   var label = PM.t(night ? "u01.aria.day" : "u01.aria.night");
   var shortLabel = night ? "☀️" : "🌙";
   var ids = ["menuThemeBtn", "catalogThemeBtn"];
@@ -85,19 +52,11 @@ function restoreTheme(){
 }
 restoreTheme();
 updateLevelLabel();
-
-/* ============ MENU / NAV ============ */
-// Every play is a session of one subject (8 questions), see js/ui/session.js.
-function startGame(level, mode){
-  PM.sessionUI.start(mode, level);
-}
+function startGame(level, mode){ PM.sessionUI.start(mode, level); }
 function updateLevelLabel(){
   var label = document.getElementById("levelLabel");
-  if (!label) return;  // the level text is gone from the game screen
-  label.textContent = PM.t("game.level", {
-    level: LEVEL,
-    suffix: modeSuffix()
-  });
+  if (!label) return;
+  label.textContent = PM.t("game.level", { level: LEVEL, suffix: modeSuffix() });
 }
 function modeSuffix(){
   if (MODE === "session") return PM.t("session.label");
@@ -107,21 +66,16 @@ function modeSuffix(){
   return "";
 }
 function goMenu(){
-  if (PM.sessionUI) { PM.sessionUI.abort(); PM.sessionUI.refreshMenu(); }
+  if (PM.sessionUI){ PM.sessionUI.abort(); PM.sessionUI.refreshMenu(); }
   show("menu");
 }
 function openCatalog(){ buildCatalog(); show("catalog"); }
-
 function updateStats(){
   var scoreEl = document.getElementById("score");
   var caughtEl = document.getElementById("caughtCount");
   if (scoreEl) scoreEl.textContent = score;
   if (caughtEl) caughtEl.textContent = caught;
 }
-
-
-
-/* ============ ACTION DELEGATION ============ */
 (function(){
   var ACTIONS = {
     "start": function(el){
@@ -137,7 +91,6 @@ function updateStats(){
     "close-modal-catalog": function(){ closeModalOpenCatalog(); },
     "open-poke": function(el){ PM.pokemonModal.open(el.getAttribute("data-arg"), collection, POKEMON); }
   };
-
   document.addEventListener("click", function(e){
     var el = e.target && e.target.closest ? e.target.closest("[data-action]") : null;
     if (!el) return;
